@@ -133,10 +133,28 @@ def fetch_bmnu_snapshot():
         px = meta.get("regularMarketPrice") or (bars[-1]["c"] if bars else None)
         prev = meta.get("chartPreviousClose") or (bars[-2]["c"] if len(bars) >= 2 else px)
         chg_pct = round((px - prev) / prev * 100.0, 2) if (px and prev) else 0.0
-        return {"price": round(float(px), 2), "chg_1d_pct": chg_pct} if px else None
+        return {"price": round(float(px), 3), "chg_1d_pct": chg_pct} if px else None
     except Exception as e:
         print(f"  WARN: BMNU quote skipped: {e}")
         return None
+
+
+def fetch_usd_cny_rate():
+    try:
+        meta, bars = fetch_yahoo_chart("CNY=X", "5d", "1d", prepost=False)
+        px = meta.get("regularMarketPrice") or (bars[-1]["c"] if bars else None)
+        if px and 5.0 < float(px) < 10.0:
+            return round(float(px), 4)
+    except Exception as e:
+        print(f"  WARN: USD/CNY rate skipped: {e}")
+    return 7.25
+
+
+def get_other_assets_usd(treasury: dict) -> float:
+    aff = treasury.get("affiliated_stock_usd")
+    if aff is None:
+        aff = treasury.get("beast_stake_usd", 0) + treasury.get("eightco_orbs_usd", 0)
+    return float(aff) + float(treasury.get("cash_and_securities_usd", 0))
 
 
 def calc_rank_pctile(series_vals: list[float], current: float):
@@ -203,7 +221,7 @@ def build_tf_bundle(bmnr_bars, eth_bars, treasury, btc_price, is_date_key=False,
 
     eth_held = treasury["eth_held"]
     btc_held = treasury["btc_held"]
-    other_usd = treasury["beast_stake_usd"] + treasury["eightco_orbs_usd"] + treasury["cash_and_securities_usd"]
+    other_usd = get_other_assets_usd(treasury)
     shares = treasury["shares_outstanding"]
 
     def mnav_calc(b_px, e_px):
@@ -287,7 +305,8 @@ def main():
     _, bmnr_1h = fetch_yahoo_chart("BMNR", "60d", "1h", prepost=True)
     _, bmnr_15m = fetch_yahoo_chart("BMNR", "5d", "15m", prepost=True)
     bmnu_snap = fetch_bmnu_snapshot()
-    print(f"      BMNR 1D={len(bmnr_1d)}, 1H={len(bmnr_1h)}, 15m={len(bmnr_15m)}, BMNU={bmnu_snap}")
+    fx_rate = fetch_usd_cny_rate()
+    print(f"      BMNR 1D={len(bmnr_1d)}, 1H={len(bmnr_1h)}, 15m={len(bmnr_15m)}, BMNU={bmnu_snap}, USD/CNY={fx_rate}")
 
     print("[2/5] Fetching Binance ETH (15m / 1H / 4H / 1D) & BTC...")
     eth_1d = fetch_binance_klines("ETHUSDT", "1d", 370)
@@ -358,7 +377,7 @@ def main():
 
     eth_val = treasury["eth_held"] * eth_px
     btc_val = treasury["btc_held"] * btc_px
-    other_val = treasury["beast_stake_usd"] + treasury["eightco_orbs_usd"] + treasury["cash_and_securities_usd"]
+    other_val = get_other_assets_usd(treasury)
     nav_usd = eth_val + btc_val + other_val
     shares = treasury["shares_outstanding"]
     mcap_usd = shares * bmnr_px
@@ -377,6 +396,7 @@ def main():
             "bmnr_1w_pct": pct_change_lookback(bmnr_1d, 5),
             "bmnr_1m_pct": pct_change_lookback(bmnr_1d, 21),
             "bmnu": bmnu_snap,
+            "fx_rate": fx_rate,
             "eth_price": round(eth_px, 2),
             "eth_1d_pct": pct_change_lookback(eth_1d, 1),
             "eth_1w_pct": pct_change_lookback(eth_1d, 7),
