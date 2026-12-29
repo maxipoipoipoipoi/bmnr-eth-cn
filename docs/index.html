@@ -218,7 +218,128 @@
     font-weight: 900;
     letter-spacing: -0.5px;
     line-height: 1.15;
-    transition: opacity 0.18s;
+    transition: color 0.25s, transform 0.2s;
+  }
+  .tick-up { color: #10b981 !important; transform: scale(1.03); }
+  .tick-dn { color: #e11d48 !important; transform: scale(1.03); }
+
+  /* CMC Crypto Fear & Greed Widget (Inspired by bmnrmnavtracker.com) */
+  .fng-card {
+    background: #0d121c;
+    border: 1px solid #1e293b;
+    border-radius: 16px;
+    padding: 16px 22px 18px;
+    color: #f8fafc;
+    box-shadow: 0 4px 18px rgba(15, 23, 42, 0.14);
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .fng-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .fng-kicker {
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 1.4px;
+    color: #c8f628;
+    text-transform: uppercase;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .fng-kicker a {
+    color: #94a3b8;
+    text-decoration: none;
+    font-size: 10.5px;
+    letter-spacing: 0.2px;
+    font-weight: 600;
+    border-bottom: 1px dotted #475569;
+  }
+  .fng-kicker a:hover { color: #e2e8f0; }
+  .fng-meta {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 11px;
+    color: #94a3b8;
+    font-weight: 600;
+    flex-wrap: wrap;
+  }
+  .fng-main {
+    display: flex;
+    align-items: baseline;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .fng-score {
+    font-size: 34px;
+    font-weight: 800;
+    line-height: 1;
+    letter-spacing: -1px;
+  }
+  .fng-label {
+    font-size: 14.5px;
+    font-weight: 700;
+  }
+  .fng-bar-wrap {
+    position: relative;
+    padding: 6px 0 2px;
+  }
+  .fng-bar-track {
+    height: 6px;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #dc5c53 0%, #e58e52 28%, #e2c74b 55%, #b8e334 80%, #a3f01b 100%);
+    width: 100%;
+  }
+  .fng-dot {
+    position: absolute;
+    top: 50%;
+    left: 12%;
+    transform: translate(-50%, -35%);
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 2.5px solid #0d121c;
+    box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35), 0 2px 6px rgba(0, 0, 0, 0.5);
+    transition: left 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fng-ends {
+    display: flex;
+    justify-content: space-between;
+    font-size: 10px;
+    letter-spacing: 1px;
+    color: #64748b;
+    font-weight: 700;
+    text-transform: uppercase;
+  }
+
+  /* Compact Collapsible Asset Bar */
+  .deck-compact {
+    padding: 12px 18px !important;
+    gap: 12px !important;
+  }
+  .deck-summary-inline {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    font-size: 12px;
+    color: var(--slate);
+    font-weight: 700;
+  }
+  .deck-summary-chip {
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    padding: 3px 9px;
+    border-radius: 999px;
+    font-size: 11.5px;
+    color: var(--slate);
   }
   .k-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
 
@@ -698,7 +819,7 @@
       <div class="k-sub mono" id="hdrEthSub">DVOL --</div>
     </div>
     <div class="k-card" style="--accent: var(--cyan);">
-      <div class="k-top"><span class="k-lbl">BMNR 正股锚定</span><span class="k-badge" style="color:var(--cyan);background:var(--cyan-bg);border-color:var(--cyan-bd);">1X 标的</span></div>
+      <div class="k-top"><span class="k-lbl">BMNR 正股锚定</span><span class="k-badge" id="hdrBmnrChgBadge" style="color:var(--cyan);background:var(--cyan-bg);border-color:var(--cyan-bd);">1X 实时</span></div>
       <div class="k-val mono c-c" id="hdrBmnrVal">$--</div>
       <div class="k-sub mono" id="hdrBmnrSub">IV -- · HV --</div>
     </div>
@@ -727,21 +848,47 @@
     </div>
   </section>
 
-  <!-- ASSET TREASURY & 2X LEVERAGE ENGINE BENTO DECK -->
-  <section class="card">
-    <div class="deck-toggle-bar">
-      <div>
-        <div class="card-title">🏛️ 底层 BMNR 核心资产底座 & 2X 杠杆引擎参数</div>
-        <div class="card-sub">已按你的资产表默认填入（6,117,059 ETH · 216 BTC · 6.20亿股 · $1.85亿现金 · $2.90亿关联股），点击 🔒 可随时解锁微调并自动本地记忆</div>
+  <!-- CMC CRYPTO FEAR & GREED INDEX BAR (INSPIRED BY BMNRMNAVTRACKER.COM) -->
+  <section class="fng-card" id="fngCard">
+    <div class="fng-top">
+      <div class="fng-kicker mono">
+        <span>CMC CRYPTO FEAR &amp; GREED · 加密恐慌贪婪指数</span>
+        <a href="https://coinmarketcap.com/charts/fear-and-greed-index/" target="_blank" rel="noopener">CoinMarketCap ↗</a>
       </div>
-      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-        <span class="pill-tag pill-violet">BMNU 有效杠杆敞口 = 2.00x 底层资产</span>
-        <button class="act-btn" onclick="resetDefaultParams()" title="恢复默认资产底座参数">↺ 恢复默认参数</button>
-        <button class="act-btn" id="toggleDeckBtn" onclick="toggleAssetDeck()">收起参数面板</button>
+      <div class="fng-meta mono">
+        <span id="fngComp">昨日 -- · 上周 --</span>
+        <span id="fngTime">--</span>
+      </div>
+    </div>
+    <div class="fng-main">
+      <div class="fng-score mono" id="fngScore" style="color:#e26b5b;">--</div>
+      <div class="fng-label" id="fngLabel" style="color:#e26b5b;">加载中...</div>
+    </div>
+    <div class="fng-bar-wrap">
+      <div class="fng-bar-track"></div>
+      <div class="fng-dot" id="fngDot" style="left:12%;"></div>
+    </div>
+    <div class="fng-ends mono">
+      <span>极度恐慌 · EXTREME FEAR</span>
+      <span>中性 · NEUTRAL</span>
+      <span>极度贪婪 · EXTREME GREED</span>
+    </div>
+  </section>
+
+  <!-- COLLAPSIBLE ASSET TREASURY & 2X LEVERAGE ENGINE BENTO DECK (HIDDEN BY DEFAULT FOR CLEAN FIRST SCREEN) -->
+  <section class="card deck-compact">
+    <div class="deck-toggle-bar">
+      <div class="deck-summary-inline">
+        <span style="font-weight:900;color:var(--text);">🏛️ 底层资产底座</span>
+        <span class="deck-summary-chip mono" id="deckSummaryChip">611.71万 ETH · 216 BTC · 6.20亿股 · 总NAV $-- · 纯ETH账面 $--</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button class="act-btn" id="resetDeckBtn" style="display:none;" onclick="resetDefaultParams()" title="恢复默认资产底座参数">↺ 恢复默认</button>
+        <button class="act-btn is-blue" id="toggleDeckBtn" onclick="toggleAssetDeck()">⚙️ 展开编辑资产参数</button>
       </div>
     </div>
 
-    <div id="assetDeckBody" class="bento-2">
+    <div id="assetDeckBody" class="bento-2" style="display:none;">
       <!-- Left: Core Crypto Holdings & Implied Floors -->
       <div style="display:flex;flex-direction:column;gap:10px;">
         <div class="sub-grid-2">
@@ -1521,9 +1668,11 @@ function toggleLock(id, el) {
 function toggleAssetDeck() {
   const body = G('assetDeckBody');
   const btn = G('toggleDeckBtn');
+  const rst = G('resetDeckBtn');
   const hidden = body.style.display === 'none';
   body.style.display = hidden ? '' : 'none';
-  btn.textContent = hidden ? '收起参数面板' : '展开参数面板';
+  btn.textContent = hidden ? '收起参数面板' : '⚙️ 展开编辑资产参数';
+  if (rst) rst.style.display = hidden ? 'inline-flex' : 'none';
 }
 
 function toggleCloudSync() {
@@ -1531,11 +1680,22 @@ function toggleCloudSync() {
   const chip = G('cloudSyncChip');
   const txt = G('cloudSyncText');
   chip.classList.toggle('paused', !cloudSyncEnabled);
-  txt.textContent = cloudSyncEnabled ? '云端实时同步中' : '实时同步已暂停';
+  txt.textContent = cloudSyncEnabled ? '全市场实时同步中' : '实时同步已暂停';
   if (cloudSyncEnabled) {
     pollBinanceLive();
+    pollStocksLive();
     pollCloudSnapshot();
   }
+}
+
+function flashTick(id, prev, next) {
+  const el = G(id);
+  if (!el || !prev || prev === next) return;
+  const cls = next > prev ? 'tick-up' : 'tick-dn';
+  el.classList.remove('tick-up', 'tick-dn');
+  void el.offsetWidth;
+  el.classList.add(cls);
+  setTimeout(() => el.classList.remove('tick-up', 'tick-dn'), 420);
 }
 
 // =========================================================
@@ -1817,7 +1977,6 @@ function runAll(fromAutoTick = false) {
   G('dBtcAssetValCn').textContent = `≈ ${formatCn(btcVal)} USD`;
   G('dNavTotalVal').textContent = `$${fNum(totalNav)}`;
   G('dNavTotalYi').textContent = `≈ ${formatCn(totalNav)} USD`;
-
   const ethPerSh = ethQty / sh;
   const atmEthPerSh = ethQty / atmSh;
   const pureEthStk = (ethQty * eth) / sh;
@@ -1825,6 +1984,10 @@ function runAll(fromAutoTick = false) {
   const mCap = curStk * sh;
   const impliedNet = ethQty > 0 ? (mCap - cash - btcVal - aff) / ethQty : 0;
   const impliedGross = atmEthPerSh > 0 ? curStk / atmEthPerSh : 0;
+
+  if (G('deckSummaryChip')) {
+    G('deckSummaryChip').textContent = `${formatCn(rawEthQty)} ETH · ${rawBtcQty} BTC · ${formatCn(sh)}股 · 总NAV $${(totalNav/1e8).toFixed(2)}亿 · 纯ETH账面 $${impliedNet>0?fNum(impliedNet):'--'}`;
+  }
 
   if (impliedNet > 0 && isFinite(impliedNet)) {
     G('dImpliedNet').textContent = fNum(impliedNet);
@@ -2430,7 +2593,136 @@ function setIvHvWin(w) {
 }
 
 // =========================================================
-// CLOUD REAL-TIME SYNC ENGINE (BINANCE 3S + SNAPSHOT 60S)
+// CMC FEAR & GREED RENDERER
+// =========================================================
+function renderFearGreed(fg) {
+  if (!fg || fg.score === undefined || fg.score === null) return;
+  const sc = Math.max(0, Math.min(100, Number(fg.score)));
+  let cn = '中性', en = fg.name || 'Neutral', col = '#e2c74b';
+  if (sc <= 24) { cn = '极度恐慌'; en = 'Extreme Fear'; col = '#e26b5b'; }
+  else if (sc <= 44) { cn = '恐慌'; en = 'Fear'; col = '#e89852'; }
+  else if (sc <= 55) { cn = '中性'; en = 'Neutral'; col = '#e2c74b'; }
+  else if (sc <= 74) { cn = '贪婪'; en = 'Greed'; col = '#b8e334'; }
+  else { cn = '极度贪婪'; en = 'Extreme Greed'; col = '#a3f01b'; }
+
+  G('fngScore').textContent = sc;
+  G('fngScore').style.color = col;
+  G('fngLabel').textContent = `${cn} · ${en}`;
+  G('fngLabel').style.color = col;
+  G('fngDot').style.left = `${sc}%`;
+  const parts = [];
+  if (fg.yesterday !== undefined) parts.push(`昨日 ${fg.yesterday}`);
+  if (fg.week_ago !== undefined) parts.push(`上周 ${fg.week_ago}`);
+  G('fngComp').textContent = parts.length ? parts.join(' · ') : (fg.source || 'CMC');
+  G('fngTime').textContent = fg.updated_et || fg.updated_bjt || '--';
+}
+
+async function pollLiveFearGreedFallback() {
+  if (DATA && DATA.fear_greed && DATA.fear_greed.score !== undefined) return;
+  try {
+    const r = await fetch('https://api.alternative.me/fng/?limit=2');
+    if (!r.ok) return;
+    const j = await r.json();
+    if (j.data && j.data.length) {
+      renderFearGreed({
+        source: 'Alternative.me',
+        score: parseInt(j.data[0].value, 10),
+        name: j.data[0].value_classification,
+        yesterday: j.data[1] ? parseInt(j.data[1].value, 10) : undefined,
+        updated_et: new Date(parseInt(j.data[0].timestamp, 10) * 1000).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }).toUpperCase() + ' ET'
+      });
+    }
+  } catch (e) {}
+}
+
+// =========================================================
+// REAL-TIME STOCK QUOTES ENGINE (CNBC PRIMARY + TENCENT FALLBACK, 4S LIVE)
+// =========================================================
+let stockLiveSource = '';
+async function pollStocksLive() {
+  if (!cloudSyncEnabled) return;
+  let bmnrPx = null, bmnrPct = null, bmnrTag = '';
+  let bmnuPx = null, bmnuPct = null, bmnuTag = '';
+
+  // 1) Primary: CNBC Real-Time Quote API (ACAO: *, includes Regular + Pre/Post Extended Hours)
+  try {
+    const ctrl = new AbortController();
+    const tid = setTimeout(() => ctrl.abort(), 3500);
+    const r = await fetch('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=BMNR|BMNU&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=' + Date.now(), { signal: ctrl.signal });
+    clearTimeout(tid);
+    if (r.ok) {
+      const j = await r.json();
+      const list = (j.FormattedQuoteResult && j.FormattedQuoteResult.FormattedQuote) || [];
+      list.forEach(q => {
+        const useExt = (q.curmktstatus === 'PRE_MKT' || q.curmktstatus === 'POST_MKT') && q.ExtendedMktQuote && parseFloat(q.ExtendedMktQuote.last) > 0;
+        const px = parseFloat(useExt ? q.ExtendedMktQuote.last : q.last);
+        const pctRaw = useExt ? q.ExtendedMktQuote.change_pct : q.change_pct;
+        const pct = pctRaw ? parseFloat(String(pctRaw).replace('%', '').replace('+', '')) : null;
+        const tag = useExt ? (q.curmktstatus === 'PRE_MKT' ? '盘前实时' : '盘后实时') : '实时直连';
+        if (q.symbol === 'BMNR' && px > 0) { bmnrPx = px; bmnrPct = pct; bmnrTag = tag; }
+        if (q.symbol === 'BMNU' && px > 0) { bmnuPx = px; bmnuPct = pct; bmnuTag = tag; }
+      });
+      if (bmnrPx || bmnuPx) stockLiveSource = 'CNBC';
+    }
+  } catch (e) {}
+
+  // 2) Fallback: Tencent Finance US Live Quote API (ACAO: *, ultra-fast in China & Global)
+  if (!bmnrPx && !bmnuPx) {
+    try {
+      const ctrl = new AbortController();
+      const tid = setTimeout(() => ctrl.abort(), 3500);
+      const r = await fetch('https://qt.gtimg.cn/q=usBMNR,usBMNU&_=' + Date.now(), { signal: ctrl.signal });
+      clearTimeout(tid);
+      if (r.ok) {
+        const txt = await r.text();
+        txt.split('\n').forEach(line => {
+          const m = line.match(/v_us(BMNR|BMNU)="([^"]+)"/);
+          if (!m) return;
+          const p = m[2].split('~');
+          const px = parseFloat(p[3]), pct = parseFloat(p[32]);
+          if (m[1] === 'BMNR' && px > 0) { bmnrPx = px; bmnrPct = isFinite(pct) ? pct : null; bmnrTag = '实时直连'; }
+          if (m[1] === 'BMNU' && px > 0) { bmnuPx = px; bmnuPct = isFinite(pct) ? pct : null; bmnuTag = '实时直连'; }
+        });
+        if (bmnrPx || bmnuPx) stockLiveSource = '腾讯美股';
+      }
+    } catch (e) {}
+  }
+
+  let updated = false;
+  if (bmnrPx && G('t1Stk').dataset.manual !== 'true') {
+    const prev = gN('pStk');
+    G('pStk').value = bmnrPx.toFixed(3);
+    G('pBmnrBase').value = bmnrPx.toFixed(3);
+    flashTick('hdrBmnrVal', prev, bmnrPx);
+    if (bmnrPct !== null && isFinite(bmnrPct)) {
+      const b = G('hdrBmnrChgBadge');
+      b.textContent = `${bmnrPct >= 0 ? '+' : ''}${bmnrPct.toFixed(2)}%`;
+      b.style.cssText = bmnrPct >= 0
+        ? 'color:var(--teal);background:var(--emerald-bg);border-color:var(--emerald-bd);'
+        : 'color:var(--rose);background:var(--rose-bg);border-color:var(--rose-bd);';
+    }
+    updated = true;
+  }
+  if (bmnuPx && G('t1Bmnu').dataset.manual !== 'true') {
+    const prev = gN('pBmnu');
+    G('pBmnu').value = bmnuPx.toFixed(3);
+    flashTick('hdrBmnuVal', prev, bmnuPx);
+    if (bmnuPct !== null && isFinite(bmnuPct)) {
+      const el = G('hdrBmnuSub');
+      el.textContent = `${bmnuTag} ${bmnuPct >= 0 ? '+' : ''}${bmnuPct.toFixed(2)}% · ${stockLiveSource}`;
+      el.className = `k-sub mono ${bmnuPct >= 0 ? 'c-g' : 'c-r'}`;
+    }
+    updated = true;
+  }
+  if (updated) {
+    const tStr = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    G('cloudSyncText').textContent = `全市场实时同步 (${tStr})`;
+    runAll(true);
+  }
+}
+
+// =========================================================
+// CLOUD REAL-TIME SYNC ENGINE (BINANCE 3S + STOCKS 4S + SNAPSHOT 60S)
 // =========================================================
 async function pollBinanceLive() {
   if (!cloudSyncEnabled) return;
@@ -2442,17 +2734,21 @@ async function pollBinanceLive() {
     arr.forEach(item => {
       const px = parseFloat(item.price);
       if (item.symbol === 'BTCUSDT' && px > 0) {
+        const prev = gN('pBtc');
         G('pBtc').value = px.toFixed(2);
+        flashTick('hdrBtcVal', prev, px);
         changed = true;
       }
       if (item.symbol === 'ETHUSDT' && px > 0 && G('t1Eth').dataset.manual !== 'true') {
+        const prev = gN('pEth');
         G('pEth').value = px.toFixed(2);
+        flashTick('hdrEthVal', prev, px);
         changed = true;
       }
     });
     if (changed) {
       const tStr = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-      G('cloudSyncText').textContent = `云端实时同步 (${tStr})`;
+      G('cloudSyncText').textContent = `全市场实时同步 (${tStr})`;
       runAll(true);
     }
   } catch (e) {}
@@ -2466,13 +2762,16 @@ async function pollCloudSnapshot(isBoot = false) {
     DATA = await r.json();
     const sn = DATA.snapshot, vb = DATA.volatility.bmnr, ve = DATA.volatility.eth_dvol;
 
-    if (G('t1Stk').dataset.manual !== 'true' && sn.bmnr_price) {
+    if (DATA.fear_greed) renderFearGreed(DATA.fear_greed);
+    else pollLiveFearGreedFallback();
+
+    if (isBoot && G('t1Stk').dataset.manual !== 'true' && sn.bmnr_price) {
       G('pStk').value = Number(sn.bmnr_price).toFixed(3);
       G('pBmnrBase').value = Number(sn.bmnr_price).toFixed(3);
     }
-    if (G('t1Bmnu').dataset.manual !== 'true' && sn.bmnu && sn.bmnu.price) {
+    if (isBoot && G('t1Bmnu').dataset.manual !== 'true' && sn.bmnu && sn.bmnu.price) {
       G('pBmnu').value = Number(sn.bmnu.price).toFixed(3);
-      if (isBoot && !localStorage.getItem(STORAGE_PREFIX + 'pCost')) {
+      if (!localStorage.getItem(STORAGE_PREFIX + 'pCost')) {
         G('pCost').value = Number(sn.bmnu.price).toFixed(3);
       }
     }
@@ -2490,12 +2789,12 @@ async function pollCloudSnapshot(isBoot = false) {
     G('hdrEthChg').style.color = sn.eth_1d_pct >= 0 ? 'var(--emerald)' : 'var(--rose)';
     G('hdrEthSub').textContent = `DVOL ${ve.current.toFixed(1)} (${fmtPct(ve.chg_1d)})`;
     G('hdrBmnrSub').textContent = `IV ${vb.iv30.toFixed(1)}% · HV ${vb.hv30.toFixed(1)}%`;
-    if (sn.bmnu) {
+    if (isBoot && sn.bmnu) {
       G('hdrBmnuSub').textContent = `日内 ${fmtPct2(sn.bmnu.chg_1d_pct)} · 2X做多`;
       G('hdrBmnuSub').className = `k-sub mono ${sn.bmnu.chg_1d_pct >= 0 ? 'c-g' : 'c-r'}`;
     }
     G('volSyncSub').textContent = `BMNR IV30 ${vb.iv30.toFixed(1)}% / HV30 ${vb.hv30.toFixed(1)}% ｜ ETH DVOL ${ve.current.toFixed(1)}`;
-    G('footerSync').textContent = `云端最近更新：${DATA.updated_at_bjt} ｜ 手机与电脑浏览器直开即用，无需本地 Futu OpenD ｜ 仅作量化参考，不构成投资建议`;
+    G('footerSync').textContent = `云端最近更新：${DATA.updated_at_bjt} ｜ 美股(CNBC/腾讯) + 币价(Binance) 浏览器秒级直连 ｜ 仅作量化参考，不构成投资建议`;
 
     if (isBoot) {
       initCharts();
@@ -2518,7 +2817,9 @@ updateEthTgtSyncUI();
 updateMatrixLiveUI();
 pollCloudSnapshot(true).then(() => {
   pollBinanceLive();
+  pollStocksLive();
   setInterval(pollBinanceLive, 3000);
+  setInterval(pollStocksLive, 4000);
   setInterval(() => pollCloudSnapshot(false), 60000);
 });
 </script>
