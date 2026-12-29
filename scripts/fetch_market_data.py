@@ -150,6 +150,57 @@ def fetch_usd_cny_rate():
     return 7.25
 
 
+def fetch_cmc_fear_greed():
+    """Fetch official CoinMarketCap Crypto Fear & Greed Index (with alternative.me fallback)."""
+    now_ts = int(datetime.now(timezone.utc).timestamp())
+    start_ts = now_ts - 35 * 86400
+    url = f"https://api.coinmarketcap.com/data-api/v3/fear-greed/chart?start={start_ts}&end={now_ts}"
+    try:
+        data = http_get_json(url, timeout=15)
+        dl = data.get("data", {}).get("dataList", [])
+        if dl:
+            dl.sort(key=lambda x: int(x["timestamp"]))
+            cur = dl[-1]
+            yest = dl[-2] if len(dl) >= 2 else cur
+            wk = dl[-8] if len(dl) >= 8 else dl[0]
+            ts_int = int(cur["timestamp"])
+            dt_et = datetime.fromtimestamp(ts_int, tz=timezone(timedelta(hours=-5)))
+            dt_bjt = datetime.fromtimestamp(ts_int, tz=BJT)
+            return {
+                "source": "CoinMarketCap",
+                "score": int(round(float(cur["score"]))),
+                "name": str(cur.get("name", "")),
+                "yesterday": int(round(float(yest["score"]))),
+                "week_ago": int(round(float(wk["score"]))),
+                "updated_et": dt_et.strftime("%b %d, %I:%M %p ET").upper(),
+                "updated_bjt": dt_bjt.strftime("%Y-%m-%d %H:%M BJT"),
+            }
+    except Exception as e:
+        print(f"  WARN: CMC FNG skipped ({e}), trying alternative.me...")
+    try:
+        alt = http_get_json("https://api.alternative.me/fng/?limit=8", timeout=12)
+        rows = alt.get("data", [])
+        if rows:
+            cur = rows[0]
+            yest = rows[1] if len(rows) >= 2 else cur
+            wk = rows[-1]
+            ts_int = int(cur["timestamp"])
+            dt_et = datetime.fromtimestamp(ts_int, tz=timezone(timedelta(hours=-5)))
+            dt_bjt = datetime.fromtimestamp(ts_int, tz=BJT)
+            return {
+                "source": "Alternative.me",
+                "score": int(cur["value"]),
+                "name": str(cur.get("value_classification", "")),
+                "yesterday": int(yest["value"]),
+                "week_ago": int(wk["value"]),
+                "updated_et": dt_et.strftime("%b %d, %I:%M %p ET").upper(),
+                "updated_bjt": dt_bjt.strftime("%Y-%m-%d %H:%M BJT"),
+            }
+    except Exception as e:
+        print(f"  WARN: Fallback FNG skipped: {e}")
+    return None
+
+
 def get_other_assets_usd(treasury: dict) -> float:
     aff = treasury.get("affiliated_stock_usd")
     if aff is None:
@@ -333,8 +384,10 @@ def main():
     dvol_rank_1y, dvol_pct_1y = calc_rank_pctile(dvol_1y_vals, dvol_cur)
     dvol_rank_3m, dvol_pct_3m = calc_rank_pctile(dvol_1y_vals[-90:], dvol_cur)
 
-    print("[4/5] Fetching CBOE BMNR IV30 & computing HV30 history...")
+    print("[4/5] Fetching CBOE BMNR IV30, CMC Fear & Greed, & computing HV30 history...")
     cboe_iv30 = fetch_cboe_bmnr_iv30()
+    fear_greed = fetch_cmc_fear_greed()
+    print(f"      CMC Fear & Greed = {fear_greed}")
     hv_series = compute_rolling_hv(bmnr_1d, window=30)
     hv30_cur = hv_series[-1]["hv"] if hv_series else 90.0
     iv30_cur = cboe_iv30 if cboe_iv30 is not None else round(hv30_cur * 1.03, 2)
@@ -390,6 +443,7 @@ def main():
         "updated_at_bjt": now_bjt.strftime("%Y-%m-%d %H:%M BJT"),
         "updated_epoch": int(now_bjt.timestamp()),
         "treasury": treasury,
+        "fear_greed": fear_greed,
         "snapshot": {
             "bmnr_price": round(bmnr_px, 2),
             "bmnr_1d_pct": pct_change_lookback(bmnr_1d, 1),
