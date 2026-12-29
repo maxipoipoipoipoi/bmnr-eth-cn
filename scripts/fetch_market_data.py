@@ -1,13 +1,17 @@
 """
-Zero-cost public market data aggregator for BMNR·ETH Chinese Web App.
-Runs cleanly in GitHub Actions (and locally) with ZERO login / ZERO API keys / ZERO CAPTCHA!
+Zero-cost public market data aggregator for BMNR·ETH Chinese Web App (mNAV Historical Review Edition).
+Runs cleanly in GitHub Actions (and locally) with ZERO login / ZERO Futu OpenD / ZERO API keys!
 
-Public Data Sources:
-  1. Yahoo Finance (BMNR stock 1Y daily + 60d hourly OHLC, prev close, 30d HV curve)
-  2. Binance / CoinGecko (ETH & BTC spot + 1Y daily & hourly ETH OHLC for BMNR/ETH & mNAV charts)
-  3. Deribit Public API (ETH DVOL 1-year daily history -> exact 1Y/3M IV Rank & IV Percentile)
-  4. CBOE Public Delayed Quotes (BMNR 30d IV, archived daily into data/bmnr_iv_history.json for 1Y/3M IV Rank & Percentile)
-  5. BitMine Digital Asset Treasury (data/treasury.json, plus optional auto-check)
+Timeframes built for BMNR mNAV Review & BMNR/ETH Ratio:
+  - 15m (5 days, incl. pre/post market)
+  - 1H  (60 days, incl. pre/post market)
+  - 4H  (60 days aggregated)
+  - 1D  (1 year)
+  - 1W  (1 year weekly aggregated)
+
+Each bar includes BOTH:
+  - mNAV OHLC (open/high/low/close) + exact bmnr_close, eth_close, nav_per_share, discount_pct
+  - BMNR/ETH ratio OHLC
 
 Outputs: docs/data/market_data.json
 """
@@ -15,7 +19,6 @@ import json
 import math
 import os
 import subprocess
-import sys
 from datetime import datetime, timezone, timedelta
 import numpy as np
 import requests
@@ -59,14 +62,15 @@ def http_get_json(url: str, headers=None, timeout: int = 20):
     raise RuntimeError(f"Failed to fetch {url}: rc={res.returncode}, out={res.stdout[:180]}")
 
 
-def fetch_yahoo_chart(symbol: str, range_str: str, interval: str):
-    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range={range_str}&interval={interval}&includePrePost=false"
+def fetch_yahoo_chart(symbol: str, range_str: str, interval: str, prepost: bool = False):
+    pp = "true" if prepost else "false"
+    url = f"https://query1.finance.yahoo.com/v8/finance/chart/{symbol}?range={range_str}&interval={interval}&includePrePost={pp}"
     data = http_get_json(url)
     res = data["chart"]["result"][0]
     meta = res.get("meta", {})
     ts_list = res.get("timestamp", []) or []
     q = res["indicators"]["quote"][0]
-    opens, highs, lows, closes, vols = q.get("open", []), q.get("high", []), q.get("low", []), q.get("close", []), q.get("volume", [])
+    opens, highs, lows, closes = q.get("open", []), q.get("high", []), q.get("low", []), q.get("close", [])
     bars = []
     for i, ts in enumerate(ts_list):
         o, h, l, c = opens[i], highs[i], lows[i], closes[i]
@@ -78,30 +82,22 @@ def fetch_yahoo_chart(symbol: str, range_str: str, interval: str):
             "h": round(float(h), 4),
             "l": round(float(l), 4),
             "c": round(float(c), 4),
-            "v": int(vols[i] or 0) if i < len(vols) else 0,
         })
     return meta, bars
 
 
-def fetch_binance_klines(symbol: str, interval: str, limit: int = 365):
-    # Try multiple Binance public endpoints (api.binance.com, data-api.binance.vision works globally incl. US GitHub Actions!)
+def fetch_binance_klines(symbol: str, interval: str, limit: int = 1000):
     for base in ["https://data-api.binance.vision", "https://api.binance.com"]:
         url = f"{base}/api/v3/klines?symbol={symbol}&interval={interval}&limit={limit}"
         try:
             rows = http_get_json(url, timeout=15)
-            if isinstance(rows, list) and len(rows) > 10:
-                bars = []
-                for r in rows:
-                    bars.append({
-                        "t": int(r[0] // 1000),
-                        "o": float(r[1]),
-                        "h": float(r[2]),
-                        "l": float(r[3]),
-                        "c": float(r[4]),
-                    })
-                return bars
+            if isinstance(rows, list) and len(rows) > 5:
+                return [
+                    {"t": int(r[0] // 1000), "o": float(r[1]), "h": float(r[2]), "l": float(r[3]), "c": float(r[4])}
+                    for r in rows
+                ]
         except Exception as e:
-            print(f"  Binance {base} skipped: {e}")
+            print(f"  Binance {base} ({interval}) skipped: {e}")
     return []
 
 
@@ -114,10 +110,7 @@ def fetch_deribit_dvol_1y():
     )
     data = http_get_json(url, timeout=20)
     rows = data.get("result", {}).get("data", [])
-    # Each row: [timestamp_ms, open, high, low, close]
-    out = []
-    for r in rows:
-        out.append({"t": int(r[0] // 1000), "c": round(float(r[4]), 2)})
+    out = [{"t": int(r[0] // 1000), "c": round(float(r[4]), 2)} for r in rows]
     out.sort(key=lambda x: x["t"])
     return out
 
@@ -128,11 +121,22 @@ def fetch_cboe_bmnr_iv30():
         data = http_get_json(url, headers={"Referer": "https://www.cboe.com/"}, timeout=20)
         d = data.get("data", {})
         iv30 = d.get("iv30")
-        spot = d.get("current_price") or d.get("close")
-        return (round(float(iv30), 2) if iv30 is not None else None), (round(float(spot), 4) if spot is not None else None)
+        return round(float(iv30), 2) if iv30 is not None else None
     except Exception as e:
         print(f"  WARN: CBOE IV30 skipped: {e}")
-        return None, None
+        return None
+
+
+def fetch_bmnu_snapshot():
+    try:
+        meta, bars = fetch_yahoo_chart("BMNU", "5d", "1d", prepost=True)
+        px = meta.get("regularMarketPrice") or (bars[-1]["c"] if bars else None)
+        prev = meta.get("chartPreviousClose") or (bars[-2]["c"] if len(bars) >= 2 else px)
+        chg_pct = round((px - prev) / prev * 100.0, 2) if (px and prev) else 0.0
+        return {"price": round(float(px), 2), "chg_1d_pct": chg_pct} if px else None
+    except Exception as e:
+        print(f"  WARN: BMNU quote skipped: {e}")
+        return None
 
 
 def calc_rank_pctile(series_vals: list[float], current: float):
@@ -152,21 +156,49 @@ def compute_rolling_hv(daily_bars: list[dict], window: int = 30):
     log_rets = np.diff(np.log(closes))
     out = []
     for i in range(window, len(daily_bars)):
-        w_rets = log_rets[i - window:i]
-        hv = float(np.std(w_rets, ddof=1) * math.sqrt(252.0) * 100.0)
+        hv = float(np.std(log_rets[i - window:i], ddof=1) * math.sqrt(252.0) * 100.0)
         out.append({"t": daily_bars[i]["t"], "hv": round(hv, 2)})
     return out
 
 
-def build_ratio_and_mnav_series(bmnr_bars, eth_bars, treasury, btc_price, is_daily=True):
-    """Align BMNR bars with closest ETH bar to produce BMNR/ETH candles + mNAV line."""
+def agg_bars(bars, bucket_sec: int):
+    buckets = {}
+    for b in bars:
+        bk = (b["t"] // bucket_sec) * bucket_sec
+        if bk not in buckets:
+            buckets[bk] = {"t": bk, "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"]}
+        else:
+            buckets[bk]["h"] = max(buckets[bk]["h"], b["h"])
+            buckets[bk]["l"] = min(buckets[bk]["l"], b["l"])
+            buckets[bk]["c"] = b["c"]
+    return [buckets[k] for k in sorted(buckets.keys())]
+
+
+def agg_weekly(daily_bars):
+    buckets = {}
+    for b in daily_bars:
+        dt = datetime.fromtimestamp(b["t"], tz=timezone.utc)
+        mon = dt - timedelta(days=dt.weekday())
+        wk_key = mon.strftime("%Y-%m-%d")
+        wk_ts = int(datetime(mon.year, mon.month, mon.day, tzinfo=timezone.utc).timestamp())
+        if wk_key not in buckets:
+            buckets[wk_key] = {"t": wk_ts, "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"]}
+        else:
+            buckets[wk_key]["h"] = max(buckets[wk_key]["h"], b["h"])
+            buckets[wk_key]["l"] = min(buckets[wk_key]["l"], b["l"])
+            buckets[wk_key]["c"] = b["c"]
+    return [buckets[k] for k in sorted(buckets.keys())]
+
+
+def build_tf_bundle(bmnr_bars, eth_bars, treasury, btc_price, is_date_key=False, max_gap_sec=7200):
+    """Build synchronized mNAV OHLC + BMNR/ETH Ratio OHLC + rich hover/table rows for a timeframe."""
     if not bmnr_bars or not eth_bars:
-        return [], []
+        return {"mnav_ohlc": [], "mnav_line": [], "ratio_ohlc": [], "details": []}
+
     eth_map_day = {}
-    if is_daily:
+    if is_date_key:
         for eb in eth_bars:
-            day_key = datetime.fromtimestamp(eb["t"], tz=timezone.utc).strftime("%Y-%m-%d")
-            eth_map_day[day_key] = eb
+            eth_map_day[datetime.fromtimestamp(eb["t"], tz=timezone.utc).strftime("%Y-%m-%d")] = eb
     eth_ts = np.array([eb["t"] for eb in eth_bars], dtype=np.int64)
 
     eth_held = treasury["eth_held"]
@@ -174,53 +206,67 @@ def build_ratio_and_mnav_series(bmnr_bars, eth_bars, treasury, btc_price, is_dai
     other_usd = treasury["beast_stake_usd"] + treasury["eightco_orbs_usd"] + treasury["cash_and_securities_usd"]
     shares = treasury["shares_outstanding"]
 
-    ratio_candles = []
-    mnav_line = []
+    def mnav_calc(b_px, e_px):
+        nav = eth_held * e_px + btc_held * btc_price + other_usd
+        return (shares * b_px) / nav if nav > 0 else 0.0, (nav / shares) if shares > 0 else 0.0
+
+    mnav_ohlc, mnav_line, ratio_ohlc, details = [], [], [], []
+    seen = set()
+
     for b in bmnr_bars:
-        if is_daily:
+        if is_date_key:
             dk = datetime.fromtimestamp(b["t"], tz=timezone.utc).strftime("%Y-%m-%d")
             eb = eth_map_day.get(dk)
             if eb is None:
-                # fallback nearest timestamp
                 idx = int(np.argmin(np.abs(eth_ts - b["t"])))
                 eb = eth_bars[idx]
+            t_key = dk
+            bjt_lbl = dk
         else:
             idx = int(np.argmin(np.abs(eth_ts - b["t"])))
-            if abs(int(eth_ts[idx]) - b["t"]) > 7200:
+            if abs(int(eth_ts[idx]) - b["t"]) > max_gap_sec:
                 continue
             eb = eth_bars[idx]
+            # Offset timestamp by +8h for Lightweight Charts axis display OR keep standard UTC unix & format BJT in tooltip!
+            t_key = int(b["t"])
+            bjt_lbl = datetime.fromtimestamp(b["t"], tz=BJT).strftime("%m-%d %H:%M")
 
-        ec = eb["c"]
-        if ec <= 0:
+        if t_key in seen:
             continue
-        ro = b["o"] / eb["o"] if eb["o"] > 0 else b["o"] / ec
-        rh = max(b["h"] / ec, ro, b["c"] / ec)
-        rl = min(b["l"] / ec, ro, b["c"] / ec)
+        seen.add(t_key)
+
+        eo, eh, el, ec = eb["o"], eb["h"], eb["l"], eb["c"]
+        if ec <= 0 or eo <= 0:
+            continue
+
+        # Ratio OHLC
+        ro = b["o"] / eo
         rc = b["c"] / ec
+        rh = max(ro, rc, b["h"] / ec)
+        rl = min(ro, rc, b["l"] / ec)
 
-        nav_usd = eth_held * ec + btc_held * btc_price + other_usd
-        mcap_usd = shares * b["c"]
-        mnav_val = mcap_usd / nav_usd if nav_usd > 0 else 1.0
+        # mNAV OHLC (open = b.o vs e.o, close = b.c vs e.c, high/low bounded cleanly using bar extrema)
+        mo, _ = mnav_calc(b["o"], eo)
+        mc, nav_sh = mnav_calc(b["c"], ec)
+        m_hi_cand, _ = mnav_calc(b["h"], ec)
+        m_lo_cand, _ = mnav_calc(b["l"], ec)
+        mh = max(mo, mc, m_hi_cand)
+        ml = min(mo, mc, m_lo_cand)
 
-        t_key = datetime.fromtimestamp(b["t"], tz=timezone.utc).strftime("%Y-%m-%d") if is_daily else int(b["t"])
-        ratio_candles.append({
-            "time": t_key,
-            "open": round(ro, 6),
-            "high": round(rh, 6),
-            "low": round(rl, 6),
-            "close": round(rc, 6),
+        mnav_ohlc.append({"time": t_key, "open": round(mo, 4), "high": round(mh, 4), "low": round(ml, 4), "close": round(mc, 4)})
+        mnav_line.append({"time": t_key, "value": round(mc, 4)})
+        ratio_ohlc.append({"time": t_key, "open": round(ro, 6), "high": round(rh, 6), "low": round(rl, 6), "close": round(rc, 6)})
+        details.append({
+            "t": t_key,
+            "lbl": bjt_lbl,
+            "b": round(b["c"], 2),
+            "e": round(ec, 1),
+            "n": round(nav_sh, 2),
+            "m": round(mc, 4),
+            "d": round((mc - 1.0) * 100.0, 2),
         })
-        mnav_line.append({"time": t_key, "value": round(mnav_val, 4)})
 
-    # Deduplicate by time (Lightweight Charts requires strictly ascending unique timestamps)
-    seen = set()
-    rc_clean, ml_clean = [], []
-    for rc_item, ml_item in zip(ratio_candles, mnav_line):
-        if rc_item["time"] not in seen:
-            seen.add(rc_item["time"])
-            rc_clean.append(rc_item)
-            ml_clean.append(ml_item)
-    return rc_clean, ml_clean
+    return {"mnav_ohlc": mnav_ohlc, "mnav_line": mnav_line, "ratio_ohlc": ratio_ohlc, "details": details}
 
 
 def pct_change_lookback(bars, steps_back):
@@ -236,95 +282,76 @@ def main():
     with open(TREASURY_PATH, "r", encoding="utf-8") as f:
         treasury = json.load(f)
 
-    print("[1/5] Fetching Yahoo Finance BMNR 1Y daily & 30d hourly charts...")
-    bmnr_meta, bmnr_1d = fetch_yahoo_chart("BMNR", "1y", "1d")
-    _, bmnr_1h = fetch_yahoo_chart("BMNR", "1mo", "1h")
-    print(f"      BMNR 1D bars: {len(bmnr_1d)}, 1H bars: {len(bmnr_1h)}, live={bmnr_meta.get('regularMarketPrice')}")
+    print("[1/5] Fetching Yahoo Finance BMNR (15m / 1H / 1D) & BMNU snapshot...")
+    bmnr_meta, bmnr_1d = fetch_yahoo_chart("BMNR", "1y", "1d", prepost=False)
+    _, bmnr_1h = fetch_yahoo_chart("BMNR", "60d", "1h", prepost=True)
+    _, bmnr_15m = fetch_yahoo_chart("BMNR", "5d", "15m", prepost=True)
+    bmnu_snap = fetch_bmnu_snapshot()
+    print(f"      BMNR 1D={len(bmnr_1d)}, 1H={len(bmnr_1h)}, 15m={len(bmnr_15m)}, BMNU={bmnu_snap}")
 
-    print("[2/5] Fetching Binance ETH & BTC klines...")
-    eth_1d = fetch_binance_klines("ETHUSDT", "1d", 365)
-    eth_1h = fetch_binance_klines("ETHUSDT", "1h", 720)
+    print("[2/5] Fetching Binance ETH (15m / 1H / 4H / 1D) & BTC...")
+    eth_1d = fetch_binance_klines("ETHUSDT", "1d", 370)
+    eth_4h = fetch_binance_klines("ETHUSDT", "4h", 500)
+    eth_1h = fetch_binance_klines("ETHUSDT", "1h", 1000)
+    eth_15m = fetch_binance_klines("ETHUSDT", "15m", 600)
     btc_1d = fetch_binance_klines("BTCUSDT", "1d", 5)
-    # Fallback to Yahoo ETH-USD / BTC-USD if Binance blocked
     if not eth_1d:
         _, eth_1d = fetch_yahoo_chart("ETH-USD", "1y", "1d")
     if not eth_1h:
-        _, eth_1h = fetch_yahoo_chart("ETH-USD", "1mo", "1h")
+        _, eth_1h = fetch_yahoo_chart("ETH-USD", "60d", "1h")
+    if not eth_4h:
+        eth_4h = agg_bars(eth_1h, 14400)
+    if not eth_15m:
+        _, eth_15m = fetch_yahoo_chart("ETH-USD", "5d", "15m")
     if not btc_1d:
         _, btc_1d = fetch_yahoo_chart("BTC-USD", "5d", "1d")
-    print(f"      ETH 1D bars: {len(eth_1d)}, 1H bars: {len(eth_1h)}, ETH=${eth_1d[-1]['c']:.2f}, BTC=${btc_1d[-1]['c']:.2f}")
+    print(f"      ETH 1D={len(eth_1d)}, 4H={len(eth_4h)}, 1H={len(eth_1h)}, 15m={len(eth_15m)}, ETH=${eth_1d[-1]['c']:.2f}, BTC=${btc_1d[-1]['c']:.2f}")
 
     print("[3/5] Fetching Deribit ETH DVOL 1Y history...")
     dvol_1y = fetch_deribit_dvol_1y()
-    dvol_cur = dvol_1y[-1]["c"] if dvol_1y else 70.0
+    dvol_cur = dvol_1y[-1]["c"] if dvol_1y else 67.5
     dvol_1y_vals = [x["c"] for x in dvol_1y]
-    dvol_3m_vals = [x["c"] for x in dvol_1y[-90:]]
     dvol_rank_1y, dvol_pct_1y = calc_rank_pctile(dvol_1y_vals, dvol_cur)
-    dvol_rank_3m, dvol_pct_3m = calc_rank_pctile(dvol_3m_vals, dvol_cur)
-    dvol_chg_1d = pct_change_lookback(dvol_1y, 1)
-    dvol_chg_1w = pct_change_lookback(dvol_1y, 7)
-    dvol_chg_1m = pct_change_lookback(dvol_1y, 30)
-    print(f"      ETH DVOL={dvol_cur}, 1Y Rank={dvol_rank_1y}, Pctile={dvol_pct_1y}%")
+    dvol_rank_3m, dvol_pct_3m = calc_rank_pctile(dvol_1y_vals[-90:], dvol_cur)
 
     print("[4/5] Fetching CBOE BMNR IV30 & computing HV30 history...")
-    cboe_iv30, cboe_spot = fetch_cboe_bmnr_iv30()
+    cboe_iv30 = fetch_cboe_bmnr_iv30()
     hv_series = compute_rolling_hv(bmnr_1d, window=30)
-    hv30_cur = hv_series[-1]["hv"] if hv_series else 86.0
+    hv30_cur = hv_series[-1]["hv"] if hv_series else 90.0
     iv30_cur = cboe_iv30 if cboe_iv30 is not None else round(hv30_cur * 1.03, 2)
 
-    # Update persistent BMNR IV30 history archive (seeded from rolling HV scaled lightly for historical context if first run)
     iv_hist = {}
     if os.path.exists(IV_HIST_PATH):
         with open(IV_HIST_PATH, "r", encoding="utf-8") as f:
             iv_hist = json.load(f)
-    today_ymd = now_bjt.strftime("%Y-%m-%d")
-    iv_hist[today_ymd] = iv30_cur
+    iv_hist[now_bjt.strftime("%Y-%m-%d")] = iv30_cur
     with open(IV_HIST_PATH, "w", encoding="utf-8") as f:
         json.dump(iv_hist, f, indent=2, sort_keys=True)
 
-    # Build combined IV vs HV series (uses real archived IV where available, smooth proxy before archive start)
-    iv_hv_chart = []
-    iv_1y_vals = []
+    iv_hv_chart, iv_1y_vals = [], []
     for pt in hv_series[-252:]:
         d_str = datetime.fromtimestamp(pt["t"], tz=timezone.utc).strftime("%Y-%m-%d")
-        iv_pt = iv_hist.get(d_str)
-        if iv_pt is None:
-            # Smooth historical proxy before daily archive began (marked in UI tooltip)
-            iv_pt = round(pt["hv"] * 1.04, 2)
+        iv_pt = iv_hist.get(d_str, round(pt["hv"] * 1.04, 2))
         iv_1y_vals.append(iv_pt)
         iv_hv_chart.append({"time": d_str, "iv": iv_pt, "hv": pt["hv"]})
-    # Ensure final point reflects today's exact CBOE IV30
     if iv_hv_chart:
         iv_hv_chart[-1]["iv"] = iv30_cur
         iv_1y_vals[-1] = iv30_cur
 
     bmnr_iv_rank_1y, bmnr_iv_pct_1y = calc_rank_pctile(iv_1y_vals, iv30_cur)
     bmnr_iv_rank_3m, bmnr_iv_pct_3m = calc_rank_pctile(iv_1y_vals[-63:], iv30_cur)
-    print(f"      BMNR IV30={iv30_cur}%, HV30={hv30_cur}%, 1Y Rank={bmnr_iv_rank_1y}, Pctile={bmnr_iv_pct_1y}%")
 
-    print("[5/5] Aligning BMNR/ETH candles & mNAV curves (1D / 4H / 1H)...")
+    print("[5/5] Building 5-timeframe mNAV OHLC & BMNR/ETH bundles (15m / 1H / 4H / 1D / 1W)...")
     bmnr_px = float(bmnr_meta.get("regularMarketPrice") or bmnr_1d[-1]["c"])
     eth_px = float(eth_1d[-1]["c"])
     btc_px = float(btc_1d[-1]["c"])
 
-    # Aggregate 1H into 4H cleanly for 4H toggle
-    def agg_4h(bars_1h):
-        buckets = {}
-        for b in bars_1h:
-            b4 = (b["t"] // 14400) * 14400
-            if b4 not in buckets:
-                buckets[b4] = {"t": b4, "o": b["o"], "h": b["h"], "l": b["l"], "c": b["c"]}
-            else:
-                buckets[b4]["h"] = max(buckets[b4]["h"], b["h"])
-                buckets[b4]["l"] = min(buckets[b4]["l"], b["l"])
-                buckets[b4]["c"] = b["c"]
-        return [buckets[k] for k in sorted(buckets.keys())]
+    tf_15m = build_tf_bundle(bmnr_15m[-260:], eth_15m, treasury, btc_px, is_date_key=False, max_gap_sec=1800)
+    tf_1h = build_tf_bundle(bmnr_1h[-420:], eth_1h, treasury, btc_px, is_date_key=False, max_gap_sec=5400)
+    tf_4h = build_tf_bundle(agg_bars(bmnr_1h, 14400), eth_4h, treasury, btc_px, is_date_key=False, max_gap_sec=21600)
+    tf_1d = build_tf_bundle(bmnr_1d[-252:], eth_1d, treasury, btc_px, is_date_key=True)
+    tf_1w = build_tf_bundle(agg_weekly(bmnr_1d), agg_weekly(eth_1d), treasury, btc_px, is_date_key=True)
 
-    ratio_1d, mnav_1d = build_ratio_and_mnav_series(bmnr_1d[-140:], eth_1d, treasury, btc_px, is_daily=True)
-    ratio_4h, mnav_4h = build_ratio_and_mnav_series(agg_4h(bmnr_1h), agg_4h(eth_1h), treasury, btc_px, is_daily=False)
-    ratio_1h, mnav_1h = build_ratio_and_mnav_series(bmnr_1h[-180:], eth_1h, treasury, btc_px, is_daily=False)
-
-    # Current valuation snapshot
     eth_val = treasury["eth_held"] * eth_px
     btc_val = treasury["btc_held"] * btc_px
     other_val = treasury["beast_stake_usd"] + treasury["eightco_orbs_usd"] + treasury["cash_and_securities_usd"]
@@ -334,6 +361,7 @@ def main():
     nav_per_share = nav_usd / shares
     mnav = mcap_usd / nav_usd
     discount_pct = (mnav - 1.0) * 100.0
+    r1d = tf_1d["ratio_ohlc"]
 
     payload = {
         "updated_at_bjt": now_bjt.strftime("%Y-%m-%d %H:%M BJT"),
@@ -344,6 +372,7 @@ def main():
             "bmnr_1d_pct": pct_change_lookback(bmnr_1d, 1),
             "bmnr_1w_pct": pct_change_lookback(bmnr_1d, 5),
             "bmnr_1m_pct": pct_change_lookback(bmnr_1d, 21),
+            "bmnu": bmnu_snap,
             "eth_price": round(eth_px, 2),
             "eth_1d_pct": pct_change_lookback(eth_1d, 1),
             "eth_1w_pct": pct_change_lookback(eth_1d, 7),
@@ -355,39 +384,36 @@ def main():
             "mnav": round(mnav, 4),
             "discount_pct": round(discount_pct, 2),
             "ratio_bmnr_eth": round(bmnr_px / eth_px, 6),
-            "ratio_1d_pct": round((ratio_1d[-1]["close"] - ratio_1d[-2]["close"]) / ratio_1d[-2]["close"] * 100.0, 2) if len(ratio_1d) >= 2 else 0.0,
+            "ratio_1d_pct": round((r1d[-1]["close"] - r1d[-2]["close"]) / r1d[-2]["close"] * 100.0, 2) if len(r1d) >= 2 else 0.0,
         },
         "volatility": {
             "bmnr": {
-                "iv30": iv30_cur,
-                "hv30": hv30_cur,
-                "rank_1y": bmnr_iv_rank_1y,
-                "pctile_1y": bmnr_iv_pct_1y,
-                "rank_3m": bmnr_iv_rank_3m,
-                "pctile_3m": bmnr_iv_pct_3m,
+                "iv30": iv30_cur, "hv30": hv30_cur,
+                "rank_1y": bmnr_iv_rank_1y, "pctile_1y": bmnr_iv_pct_1y,
+                "rank_3m": bmnr_iv_rank_3m, "pctile_3m": bmnr_iv_pct_3m,
             },
             "eth_dvol": {
                 "current": dvol_cur,
-                "chg_1d": dvol_chg_1d,
-                "chg_1w": dvol_chg_1w,
-                "chg_1m": dvol_chg_1m,
-                "rank_1y": dvol_rank_1y,
-                "pctile_1y": dvol_pct_1y,
-                "rank_3m": dvol_rank_3m,
-                "pctile_3m": dvol_pct_3m,
+                "chg_1d": pct_change_lookback(dvol_1y, 1),
+                "chg_1w": pct_change_lookback(dvol_1y, 7),
+                "chg_1m": pct_change_lookback(dvol_1y, 30),
+                "rank_1y": dvol_rank_1y, "pctile_1y": dvol_pct_1y,
+                "rank_3m": dvol_rank_3m, "pctile_3m": dvol_pct_3m,
             },
             "iv_hv_series": iv_hv_chart,
         },
         "charts": {
-            "1D": {"ratio": ratio_1d, "mnav": mnav_1d},
-            "4H": {"ratio": ratio_4h, "mnav": mnav_4h},
-            "1H": {"ratio": ratio_1h, "mnav": mnav_1h},
+            "15m": tf_15m,
+            "1H": tf_1h,
+            "4H": tf_4h,
+            "1D": tf_1d,
+            "1W": tf_1w,
         },
     }
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False)
-    print(f"DONE! Wrote {OUT_JSON} ({os.path.getsize(OUT_JSON)} bytes) | BMNR=${bmnr_px:.2f}, ETH=${eth_px:.2f}, mNAV={mnav:.3f} ({discount_pct:+.2f}%)")
+    print(f"DONE! {OUT_JSON} ({os.path.getsize(OUT_JSON)//1024} KB) | bars: 15m={len(tf_15m['mnav_ohlc'])}, 1H={len(tf_1h['mnav_ohlc'])}, 4H={len(tf_4h['mnav_ohlc'])}, 1D={len(tf_1d['mnav_ohlc'])}, 1W={len(tf_1w['mnav_ohlc'])}")
 
 
 if __name__ == "__main__":
