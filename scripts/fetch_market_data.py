@@ -322,8 +322,12 @@ def main():
 
     iv_hist = {}
     if os.path.exists(IV_HIST_PATH):
-        with open(IV_HIST_PATH, "r", encoding="utf-8") as f:
-            iv_hist = json.load(f)
+        try:
+            with open(IV_HIST_PATH, "r", encoding="utf-8") as f:
+                iv_hist = json.load(f)
+        except Exception as e:
+            print(f"  WARN: Resetting malformed IV history file: {e}")
+            iv_hist = {}
     iv_hist[now_bjt.strftime("%Y-%m-%d")] = iv30_cur
     with open(IV_HIST_PATH, "w", encoding="utf-8") as f:
         json.dump(iv_hist, f, indent=2, sort_keys=True)
