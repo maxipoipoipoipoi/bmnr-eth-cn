@@ -662,7 +662,10 @@
 
       <div class="readout-bar mono">
         <div class="ro-item"><span class="ro-k" data-i18n="roTime">时间(BJT)</span><span class="ro-v" id="roTime">--</span></div>
-        <div class="ro-item"><span class="ro-k">mNAV</span><span class="ro-v c-g" id="roMnav">--×</span></div>
+        <div class="ro-item"><span class="ro-k" data-i18n="roHigh">最高 mNAV</span><span class="ro-v c-g" id="roHigh">--×</span></div>
+        <div class="ro-item"><span class="ro-k" data-i18n="roLow">最低 mNAV</span><span class="ro-v c-r" id="roLow">--×</span></div>
+        <div class="ro-item"><span class="ro-k" data-i18n="roClose">收盘 mNAV</span><span class="ro-v" id="roMnav">--×</span></div>
+        <div class="ro-item"><span class="ro-k" data-i18n="roOpen">开盘</span><span class="ro-v c-m" id="roOpen">--×</span></div>
         <div class="ro-item"><span class="ro-k" data-i18n="roDisc">折溢价</span><span class="ro-v" id="roDisc">--%</span></div>
         <div class="ro-item"><span class="ro-k">BMNR</span><span class="ro-v c-c" id="roBmnr">$--</span></div>
         <div class="ro-item"><span class="ro-k">ETH</span><span class="ro-v c-b" id="roEth">$--</span></div>
@@ -715,8 +718,8 @@
       </div>
       <div class="table-wrap">
         <table class="clean-tbl mono">
-          <thead><tr><th data-i18n="thTime">时间 (北京时间)</th><th data-i18n="thBmnr">BMNR 股价</th><th data-i18n="thEth">ETH 现货</th><th data-i18n="thNav">每股 NAV</th><th data-i18n="thMnav">mNAV 倍数</th><th data-i18n="thDisc">折溢价率</th></tr></thead>
-          <tbody id="histTableBody"><tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">...</td></tr></tbody>
+          <thead><tr><th data-i18n="thTime">时间 (北京时间)</th><th class="c-g" data-i18n="thHighMnav">最高 mNAV</th><th class="c-r" data-i18n="thLowMnav">最低 mNAV</th><th data-i18n="thCloseMnav">收盘 mNAV</th><th data-i18n="thDisc">折溢价率</th><th data-i18n="thBmnr">BMNR 股价</th><th data-i18n="thEth">ETH 现货</th><th data-i18n="thNav">每股 NAV</th></tr></thead>
+          <tbody id="histTableBody"><tr><td colspan="8" style="text-align:center;color:var(--muted);padding:20px;">...</td></tr></tbody>
         </table>
       </div>
     </div>
@@ -962,8 +965,8 @@
         <div class="field">
           <label><span data-i18n="mxFmt">数值格式</span></label>
           <select class="inp" id="mFormat" onchange="onMatrixControlChange(false)">
-            <option value="single" selected data-i18n="optSingle">单价中轴 ($X.XX)</option>
-            <option value="range" data-i18n="optRange">完整区间 ($X-$Y)</option>
+            <option value="range" selected data-i18n="optRange">完整区间 ($X–$Y)</option>
+            <option value="single" data-i18n="optSingle">单价中轴 ($X.XX)</option>
           </select>
         </div>
       </div>
@@ -1100,7 +1103,8 @@ const I18N = {
     tabHist: '📈 mNAV 历史多周期 & CBOE 期权', tabQuant: '🧮 BMNU 2X 双向实时量化模型', tabMatrix: '🎯 mNAV 核心防线矩阵', tabBtc: '📐 ETH/BTC 历史比值矩阵', tabWp: '📖 2X 杠杆量化白皮书',
     chartTitle: 'BMNR 历史 mNAV 多周期回顾走势图', modeMnav: 'mNAV K线', modeRatio: 'BMNR/ETH 双轴',
     tf15m: '15分', tf1H: '1小时', tf4H: '4小时', tf1D: '1天', tf1W: '1周',
-    roTime: '时间(BJT)', roDisc: '折溢价', roNav: '每股NAV',
+    roTime: '时间(BJT)', roHigh: '最高 mNAV', roLow: '最低 mNAV', roClose: '收盘 mNAV', roOpen: '开盘', roDisc: '折溢价', roNav: '每股NAV',
+    thHighMnav: '最高 mNAV', thLowMnav: '最低 mNAV', thCloseMnav: '收盘 mNAV',
     stCurLbl: '当前周期收盘 mNAV', stHighLbl: '区间最高 mNAV', stLowLbl: '区间最低 mNAV', stAvgLbl: '区间平均 mNAV', stPctLbl: '当前区间分位', stPctSub: '越低越接近区间底', stChgLbl: '区间 mNAV 变化',
     optTitle: '📊 CBOE 官方 BMNR 实盘期权结构与隐含波动率', optSub: '直接解析 CBOE 全链期权合约的实时 IV30、总持仓 OI、P/C 情绪比与近月关键结构', optBadge: 'CBOE 实盘零估算',
     optIvLbl: 'CBOE 30日隐含 IV30', optOiLbl: '全链期权总持仓 (OI)', optPcLbl: '全链 P/C 持仓比', optCwLbl: '近月看涨阻力墙 (Call Wall)', optPwLbl: '近月看跌支撑墙 (Put Wall)',
@@ -1181,7 +1185,8 @@ const I18N = {
     tabHist: '📈 mNAV History & CBOE Options', tabQuant: '🧮 Bidirectional 2X Quant Model', tabMatrix: '🎯 mNAV Defense Matrix', tabBtc: '📐 ETH/BTC Ratio Matrix', tabWp: '📖 2X Quant Whitepaper',
     chartTitle: 'BMNR Historical mNAV Multi-Timeframe Chart', modeMnav: 'mNAV Candles', modeRatio: 'BMNR/ETH Dual Axis',
     tf15m: '15m', tf1H: '1H', tf4H: '4H', tf1D: '1D', tf1W: '1W',
-    roTime: 'Time (BJT)', roDisc: 'Prem/Disc', roNav: 'NAV/sh',
+    roTime: 'Time (BJT)', roHigh: 'High mNAV', roLow: 'Low mNAV', roClose: 'Close mNAV', roOpen: 'Open', roDisc: 'Prem/Disc', roNav: 'NAV/sh',
+    thHighMnav: 'High mNAV', thLowMnav: 'Low mNAV', thCloseMnav: 'Close mNAV',
     stCurLbl: 'Period Close mNAV', stHighLbl: 'Period High', stLowLbl: 'Period Low', stAvgLbl: 'Period Average', stPctLbl: 'Range Percentile', stPctSub: 'Lower = closer to period low', stChgLbl: 'Period Change',
     optTitle: '📊 Live CBOE BMNR Options Chain & Implied Volatility', optSub: 'Direct aggregation of live CBOE contracts: IV30, Total OI, P/C Ratio, Nearest Expiry Max Pain & Walls', optBadge: '100% Real CBOE Data',
     optIvLbl: 'CBOE 30d IV30', optOiLbl: 'Total Options OI', optPcLbl: 'Total P/C OI Ratio', optCwLbl: 'Nearest Call Wall', optPwLbl: 'Nearest Put Wall',
@@ -1261,7 +1266,8 @@ const I18N = {
     tabHist: '📈 История mNAV и опционы CBOE', tabQuant: '🧮 Двусторонняя квант-модель 2X', tabMatrix: '🎯 Матрица уровней mNAV', tabBtc: '📐 Матрица ETH/BTC', tabWp: '📖 Квант-методология 2X',
     chartTitle: 'Исторический график BMNR mNAV по таймфреймам', modeMnav: 'Свечи mNAV', modeRatio: 'BMNR/ETH (2 оси)',
     tf15m: '15м', tf1H: '1Ч', tf4H: '4Ч', tf1D: '1Д', tf1W: '1Н',
-    roTime: 'Время(BJT)', roDisc: 'Диск/Прем', roNav: 'NAV/акц',
+    roTime: 'Время(BJT)', roHigh: 'Макс mNAV', roLow: 'Мин mNAV', roClose: 'Закр mNAV', roOpen: 'Откр', roDisc: 'Диск/Прем', roNav: 'NAV/акц',
+    thHighMnav: 'Макс mNAV', thLowMnav: 'Мин mNAV', thCloseMnav: 'Закр mNAV',
     stCurLbl: 'Закрытие mNAV', stHighLbl: 'Максимум', stLowLbl: 'Минимум', stAvgLbl: 'Средний mNAV', stPctLbl: 'Перцентиль', stPctSub: 'Ниже = ближе ко дну', stChgLbl: 'Изменение',
     optTitle: '📊 Реальные опционы CBOE по BMNR и волатильность', optSub: 'Прямой расчёт по контрактам CBOE: IV30, общий OI, P/C, Max Pain и стены ближней экспирации', optBadge: '100% данные CBOE',
     optIvLbl: 'CBOE 30д IV30', optOiLbl: 'Общий OI опционов', optPcLbl: 'Соотношение P/C (OI)', optCwLbl: 'Стена Call (Сопротивление)', optPwLbl: 'Стена Put (Поддержка)',
@@ -1357,7 +1363,7 @@ const DEFAULTS = {
   pEthQty: 6117059, pBtcQty: 216, pShares: 620000000, pCash: 185000000, pAffStock: 290000000,
   pAtmNew: 0, pDehyd: 0, pFx: 6.66, pInv: 100000, pInvUsd: 15015.02,
   mCustomMnav: 1.00, pTargetMnav: 1.00, levMode: 'linear', pVol: 81.4, pHoldDays: 30,
-  currencyMode: 'dual', mMatrixDisplay: 'both', mFormat: 'single'
+  currencyMode: 'dual', mMatrixDisplay: 'both', mFormat: 'range'
 };
 const QUICK_MNAVS = [0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00, 1.10, 1.20, 1.30, 1.50, 1.80, 2.00, 2.50, 3.00];
 const ALL_RATIOS = [
@@ -1375,7 +1381,7 @@ const ALL_RATIOS = [
   [0.250,'0.250','#f5f3ff','#6d28d9']
 ];
 
-const STORAGE_PREFIX = 'bmnr_quant_v3_';
+const STORAGE_PREFIX = 'bmnr_quant_v4_';
 const PERSIST_IDS = ['pEthQty','pBtcQty','pShares','pCash','pAffStock','pAtmNew','pDehyd','pFx','pInv','pInvUsd','pCost','currencyMode','mCustomRatio','mCustomMnav','pTargetMnav','levMode','pVol','pHoldDays','mMatrixDisplay','mFormat','mPageSize'];
 
 let DATA = null;
@@ -1868,43 +1874,30 @@ function runAll(fromAutoTick = false) {
 }
 
 // =========================================================
-// TAB 3: WIDE mNAV-COLUMN-PAGINATED INSTITUTIONAL MATRIX
+// TAB 3: STRICTLY 6-COL-PER-PAGE FULL-RANGE mNAV MATRIX
 // =========================================================
-const MNAV_COL_PAGES = [
-  { tag: '0.50–1.10x', bands: [
-    { type: 'disc', mn: 0.50, mx: 0.55 }, { type: 'disc', mn: 0.60, mx: 0.65 },
-    { type: 'disc', mn: 0.70, mx: 0.75 }, { type: 'disc', mn: 0.80, mx: 0.85 },
-    { type: 'disc', mn: 0.90, mx: 0.95 }, { type: 'floor', mn: 1.00, mx: 1.10, isGreen: true }
-  ]},
-  { tag: '1.10–1.70x', bands: [
-    { type: 'bull', mn: 1.10, mx: 1.20 }, { type: 'bull', mn: 1.20, mx: 1.30 },
-    { type: 'bull', mn: 1.30, mx: 1.40 }, { type: 'bull', mn: 1.40, mx: 1.50 },
-    { type: 'bull', mn: 1.50, mx: 1.60 }, { type: 'bull', mn: 1.60, mx: 1.70 }
-  ]},
-  { tag: '1.70–2.30x', bands: [
-    { type: 'bull', mn: 1.70, mx: 1.80 }, { type: 'bull', mn: 1.80, mx: 1.90 },
-    { type: 'bull', mn: 1.90, mx: 2.00 }, { type: 'super', mn: 2.00, mx: 2.10 },
-    { type: 'super', mn: 2.10, mx: 2.20 }, { type: 'super', mn: 2.20, mx: 2.30 }
-  ]},
-  { tag: '2.30–3.00x', bands: [
-    { type: 'super', mn: 2.30, mx: 2.40 }, { type: 'super', mn: 2.40, mx: 2.50 },
-    { type: 'super', mn: 2.50, mx: 2.60 }, { type: 'super', mn: 2.60, mx: 2.70 },
-    { type: 'super', mn: 2.70, mx: 2.80 }, { type: 'super', mn: 2.80, mx: 3.00 }
-  ]},
-  { tag: '3.00–4.00x', bands: [
-    { type: 'crazy', mn: 3.00, mx: 3.20 }, { type: 'crazy', mn: 3.20, mx: 3.40 },
-    { type: 'crazy', mn: 3.40, mx: 3.60 }, { type: 'crazy', mn: 3.60, mx: 3.80 },
-    { type: 'crazy', mn: 3.80, mx: 4.00 }
-  ]}
+const MNAV_ALL_BANDS = [
+  { type: 'disc',  mn: 0.50, mx: 0.55 }, { type: 'disc',  mn: 0.60, mx: 0.65 },
+  { type: 'disc',  mn: 0.70, mx: 0.75 }, { type: 'disc',  mn: 0.80, mx: 0.85 },
+  { type: 'disc',  mn: 0.90, mx: 0.95 }, { type: 'floor', mn: 1.00, mx: 1.10, isGreen: true },
+  { type: 'bull',  mn: 1.10, mx: 1.20 }, { type: 'bull',  mn: 1.20, mx: 1.30 },
+  { type: 'bull',  mn: 1.30, mx: 1.40 }, { type: 'bull',  mn: 1.40, mx: 1.50 },
+  { type: 'bull',  mn: 1.50, mx: 1.60 }, { type: 'bull',  mn: 1.60, mx: 1.70 },
+  { type: 'bull',  mn: 1.70, mx: 1.80 }, { type: 'bull',  mn: 1.80, mx: 1.90 },
+  { type: 'bull',  mn: 1.90, mx: 2.00 }, { type: 'super', mn: 2.00, mx: 2.20 },
+  { type: 'super', mn: 2.20, mx: 2.40 }, { type: 'super', mn: 2.40, mx: 2.60 },
+  { type: 'super', mn: 2.60, mx: 2.80 }, { type: 'super', mn: 2.80, mx: 3.00 },
+  { type: 'crazy', mn: 3.00, mx: 3.50 }, { type: 'crazy', mn: 3.50, mx: 4.00 }
 ];
+const MATRIX_COLS_PER_PAGE = 6;
 
 function setMatrixPage(p) {
-  matrixPage = Math.max(0, Math.min(MNAV_COL_PAGES.length - 1, p));
+  matrixPage = Math.max(0, Math.min(matrixTotalPages - 1, p));
   buildMatrix(false);
 }
 function stepMatrixPage(d) { setMatrixPage(matrixPage + d); }
 function jumpToMatrixLivePage() { buildMatrix(true); }
-function lockMatrixPar() { G('mCustomMnav').value = '1.00'; saveData(); matrixPage = 0; buildMatrix(true); }
+function lockMatrixPar() { G('mCustomMnav').value = '1.00'; saveData(); buildMatrix('par'); }
 function toggleMatrixLiveSync() {
   isMatrixLiveSync = !isMatrixLiveSync;
   updateMatrixActionTexts();
@@ -1941,21 +1934,45 @@ function buildMatrix(scrollToLive = false) {
     infoEl.innerHTML = `ETH <strong class="c-b">$${fNum(curEth)}</strong> × <strong class="c-b">${customMnav.toFixed(2)}x</strong> ⇒ BMNU 2X: <strong class="c-p">$${f3(cU)}</strong> <span class="${dU>=0?'c-g':'c-r'}">(${dU>=0?'+':''}${dU.toFixed(1)}%)</span> ｜ ${T('stockLbl')}: <strong class="c-c">$${f3(cB)}</strong> <span class="${dB>=0?'c-g':'c-r'}">(${dB>=0?'+':''}${dB.toFixed(1)}%)</span>`;
   }
 
-  // Auto-select mNAV page containing live mNAV when locating live
-  matrixTotalPages = MNAV_COL_PAGES.length;
-  if (scrollToLive && curMnav > 0) {
-    const found = MNAV_COL_PAGES.findIndex(pg => curMnav >= pg.bands[0].mn && curMnav <= pg.bands[pg.bands.length - 1].mx);
-    if (found >= 0) matrixPage = found;
+  // Build unified sorted mNAV columns (22 bands + Live + Custom = 24 cols -> 4 crisp pages of EXACTLY 6 columns!)
+  const typeLbl = { disc: T('mxColDisc'), floor: T('mxColFloor'), bull: T('mxColBull'), super: T('mxColSuper'), crazy: T('mxColCrazy') };
+  const allCols = MNAV_ALL_BANDS.map(b => ({
+    l: typeLbl[b.type], sub: `${b.mn.toFixed(2)}–${b.mx.toFixed(2)}x`, mn: b.mn, mx: b.mx, isGreen: !!b.isGreen
+  }));
+  let activeBand = null;
+  for (const c of allCols) if (curMnav >= c.mn && curMnav <= c.mx) { activeBand = c.sub; break; }
+  if (isMatrixLiveSync && curMnav > 0) {
+    allCols.push({ l: T('mxColLive'), sub: `${curMnav.toFixed(3)}x`, mn: curMnav, mx: curMnav, isLiveMnav: true, isExact: true });
+  }
+  if (customMnav > 0) {
+    allCols.push({ l: customMnav === 1.0 ? `1.00x ${T('parWord')}★` : T('mxColCustom'), sub: `${customMnav.toFixed(2)}x`, mn: customMnav, mx: customMnav, isCustom: true, isExact: true });
+  }
+  allCols.sort((a, b) => ((a.mn + a.mx) / 2) - ((b.mn + b.mx) / 2));
+
+  matrixTotalPages = Math.max(1, Math.ceil(allCols.length / MATRIX_COLS_PER_PAGE));
+  if (scrollToLive === true) {
+    const liveColIdx = allCols.findIndex(c => c.isLiveMnav || c.sub === activeBand);
+    if (liveColIdx >= 0) matrixPage = Math.floor(liveColIdx / MATRIX_COLS_PER_PAGE);
+  } else if (scrollToLive === 'par') {
+    const parIdx = allCols.findIndex(c => c.isCustom || c.isGreen);
+    if (parIdx >= 0) matrixPage = Math.floor(parIdx / MATRIX_COLS_PER_PAGE);
   }
   matrixPage = Math.max(0, Math.min(matrixTotalPages - 1, matrixPage));
-  const curPageObj = MNAV_COL_PAGES[matrixPage];
+
+  const pageSlices = [];
+  for (let p = 0; p < matrixTotalPages; p++) {
+    const sl = allCols.slice(p * MATRIX_COLS_PER_PAGE, (p + 1) * MATRIX_COLS_PER_PAGE);
+    pageSlices.push({ tag: `${sl[0].mn.toFixed(2)}–${sl[sl.length - 1].mx.toFixed(2)}x`, cols: sl });
+  }
+  const curSlice = pageSlices[matrixPage];
+  const finalCols = curSlice.cols;
 
   // Update mNAV Pager Bar & Quick Band Pills
-  const pTxt = `mNAV ${T('pageFmt')(matrixPage + 1, matrixTotalPages)} (${curPageObj.tag})`;
+  const pTxt = `mNAV ${T('pageFmt')(matrixPage + 1, matrixTotalPages)} (${curSlice.tag})`;
   G('mxPageInfo').textContent = pTxt; G('mxPageInfo2').textContent = pTxt;
   G('mxPrevBtn').disabled = matrixPage === 0; G('mxPrevBtn2').disabled = matrixPage === 0;
   G('mxNextBtn').disabled = matrixPage >= matrixTotalPages - 1; G('mxNextBtn2').disabled = matrixPage >= matrixTotalPages - 1;
-  G('mxMnavPagePills').innerHTML = MNAV_COL_PAGES.map((pg, idx) =>
+  G('mxMnavPagePills').innerHTML = pageSlices.map((pg, idx) =>
     `<button class="act-btn${idx === matrixPage ? ' sel-dark' : ''}" onclick="setMatrixPage(${idx})">${pg.tag}</button>`
   ).join('');
 
@@ -1971,30 +1988,7 @@ function buildMatrix(scrollToLive = false) {
     if (ex !== -1) allRows[ex].isLiveRow = true;
     else { allRows.push({ ep: curEth, isLiveRow: true }); allRows.sort((a, b) => a.ep - b.ep); }
   }
-  G('mxRangeSummary').textContent = `mNAV ${curPageObj.tag} · ${allRows.length} ETH ($${Math.round(allRows[0].ep).toLocaleString()} – $${Math.round(allRows[allRows.length - 1].ep).toLocaleString()})`;
-
-  // Build mNAV columns for the active page + pinned Live mNAV & Custom mNAV columns
-  const typeLbl = { disc: T('mxColDisc'), floor: T('mxColFloor'), bull: T('mxColBull'), super: T('mxColSuper'), crazy: T('mxColCrazy') };
-  const pageCols = curPageObj.bands.map(b => ({
-    l: typeLbl[b.type], sub: `${b.mn.toFixed(2)}–${b.mx.toFixed(2)}x`, mn: b.mn, mx: b.mx, isGreen: !!b.isGreen
-  }));
-  let activeBand = null;
-  for (const c of pageCols) if (curMnav >= c.mn && curMnav <= c.mx) { activeBand = c.sub; break; }
-
-  const pinnedLeft = [];
-  const cols = pageCols.slice();
-  if (isMatrixLiveSync && curMnav > 0) {
-    const liveCol = { l: T('mxColLive'), sub: `${curMnav.toFixed(3)}x`, mn: curMnav, mx: curMnav, isLiveMnav: true, isExact: true };
-    if (curMnav >= curPageObj.bands[0].mn - 0.15 && curMnav <= curPageObj.bands[curPageObj.bands.length - 1].mx + 0.15) cols.push(liveCol);
-    else pinnedLeft.push(liveCol);
-  }
-  if (customMnav > 0) {
-    const custCol = { l: customMnav === 1.0 ? `1.00x ${T('parWord')}★` : T('mxColCustom'), sub: `${customMnav.toFixed(2)}x`, mn: customMnav, mx: customMnav, isCustom: true, isExact: true };
-    if (customMnav >= curPageObj.bands[0].mn - 0.15 && customMnav <= curPageObj.bands[curPageObj.bands.length - 1].mx + 0.15) cols.push(custCol);
-    else pinnedLeft.push(custCol);
-  }
-  cols.sort((a, b) => ((a.mn + a.mx) / 2) - ((b.mn + b.mx) / 2));
-  const finalCols = pinnedLeft.concat(cols);
+  G('mxRangeSummary').textContent = `mNAV ${curSlice.tag} (${finalCols.length} cols) · ${allRows.length} ETH ($${Math.round(allRows[0].ep).toLocaleString()} – $${Math.round(allRows[allRows.length - 1].ep).toLocaleString()})`;
 
   let html = `<thead><tr><th class="th-first">${T('mxEthCol')}</th>` + finalCols.map(c => {
     const cls = c.isLiveMnav ? 'col-live' : c.isCustom ? 'col-custom' : `${c.sub===activeBand?'col-hl ':''}${c.isGreen?'col-green':''}`.trim();
@@ -2019,7 +2013,7 @@ function buildMatrix(scrollToLive = false) {
       else if (disp === 'bmnr') cell = single ? `<strong>$${f3(bM)}</strong>` : `<strong>$${b1.toFixed(2)}–${b2.toFixed(2)}</strong>`;
       else cell = single
         ? `<div class="mx-2x">$${f3(uM)} ${pctBadge}</div><div class="mx-sub">${T('stockLbl')} $${f3(bM)}</div>`
-        : `<div class="mx-2x" style="font-size:11.5px;">$${u1.toFixed(2)}–${u2.toFixed(2)}</div><div class="mx-sub">${T('stockLbl')} $${b1.toFixed(2)}–${b2.toFixed(2)}</div>`;
+        : `<div class="mx-2x" style="font-size:12px;">$${u1.toFixed(2)}–${u2.toFixed(2)}</div><div class="mx-sub">${T('stockLbl')} $${b1.toFixed(2)}–${b2.toFixed(2)}</div>`;
       html += `<td${hit?' id="matrixLiveHitCell"':''}${cls?` class="${cls}"`:''} onclick="pickMatrixCell(${ep.toFixed(2)}, ${mid.toFixed(2)})">${cell}</td>`;
     });
     html += `</tr>`;
@@ -2090,7 +2084,14 @@ function formatBjtAxis(time) {
 function normTimeKey(time) { return typeof time === 'number' || typeof time === 'string' ? String(time) : (time && time.year ? `${time.year}-${String(time.month).padStart(2,'0')}-${String(time.day).padStart(2,'0')}` : ''); }
 function updateReadout(r) {
   if (!r) return;
-  G('roTime').textContent = r.lbl; G('roMnav').textContent = `${r.m.toFixed(4)}×`;
+  const oVal = r.o != null ? r.o : r.m;
+  const hVal = r.h != null ? r.h : r.m;
+  const lVal = r.l != null ? r.l : r.m;
+  G('roTime').textContent = r.lbl;
+  G('roHigh').textContent = `${hVal.toFixed(4)}×`;
+  G('roLow').textContent = `${lVal.toFixed(4)}×`;
+  G('roMnav').textContent = `${r.m.toFixed(4)}×`;
+  G('roOpen').textContent = `${oVal.toFixed(4)}×`;
   G('roDisc').textContent = fmtPct2(r.d); G('roDisc').className = `ro-v ${r.d>=0?'c-r':'c-g'}`;
   G('roBmnr').textContent = `$${r.b.toFixed(2)}`; G('roEth').textContent = `$${Number(r.e).toLocaleString(undefined,{maximumFractionDigits:1})}`; G('roNav').textContent = `$${r.n.toFixed(2)}`;
 }
@@ -2139,7 +2140,12 @@ function setTableLimit(n) { currentTableLimit = n; ['24','60','All'].forEach(k =
 function renderActiveTf() {
   if (!DATA || !mainChart) return;
   const ch = DATA.charts[currentTf] || DATA.charts['1D'], details = ch.details || [], ohlc = ch.mnav_ohlc || [];
-  detailMap = new Map(); details.forEach(r => detailMap.set(String(r.t), r));
+  detailMap = new Map();
+  details.forEach((r, i) => {
+    const bar = ohlc[i];
+    const merged = bar ? Object.assign({}, r, { o: r.o != null ? r.o : bar.open, h: r.h != null ? r.h : bar.high, l: r.l != null ? r.l : bar.low }) : r;
+    detailMap.set(String(r.t), merged);
+  });
   const tfLbl = (T('tfNames') || {})[currentTf] || currentTf;
   if (currentMode === 'mnav') {
     mainChart.applyOptions({ leftPriceScale: { visible: false } });
@@ -2156,7 +2162,8 @@ function renderActiveTf() {
   }
   mainChart.priceScale('right').applyOptions({ autoScale: true }); mainChart.timeScale().fitContent();
   if (details.length) {
-    const last = details[details.length - 1], first = details[0];
+    const lastKey = String(details[details.length - 1].t);
+    const last = detailMap.get(lastKey) || details[details.length - 1], first = details[0];
     updateReadout(last);
     let hi = -Infinity, lo = Infinity, sum = 0, hiL = '--', loL = '--';
     ohlc.forEach((b, i) => { const l = details[i] ? details[i].lbl : String(b.time); if (b.high > hi) { hi = b.high; hiL = l; } if (b.low < lo) { lo = b.low; loL = l; } sum += b.close; });
@@ -2173,13 +2180,19 @@ function renderActiveTf() {
 }
 function renderHistoryTable() {
   if (!DATA) return;
-  const all = ((DATA.charts[currentTf] || DATA.charts['1D']).details || []).slice().reverse();
+  const ch = DATA.charts[currentTf] || DATA.charts['1D'];
+  const ohlc = ch.mnav_ohlc || [];
+  const all = (ch.details || []).map((r, i) => {
+    const b = ohlc[i];
+    return b ? Object.assign({}, r, { h: r.h != null ? r.h : b.high, l: r.l != null ? r.l : b.low }) : r;
+  }).reverse();
   const rows = all.slice(0, currentTableLimit);
   const tfLbl = (T('tfNames') || {})[currentTf] || currentTf;
   G('tblTitle').textContent = `${T('thMnav')} (${tfLbl} · ${rows.length}/${all.length})`;
   G('histTableBody').innerHTML = rows.map(r => {
     const cls = r.m < 0.995 ? 'badge-disc' : r.m > 1.005 ? 'badge-prem' : 'badge-par';
-    return `<tr><td>${r.lbl}</td><td class="c-c">$${r.b.toFixed(2)}</td><td class="c-b">$${Number(r.e).toLocaleString(undefined,{maximumFractionDigits:1})}</td><td>$${r.n.toFixed(2)}</td><td><span class="badge-mnav ${cls}">${r.m.toFixed(4)}×</span></td><td class="${r.d<0?'c-g':'c-r'}">${fmtPct2(r.d)}</td></tr>`;
+    const hv = r.h != null ? r.h : r.m, lv = r.l != null ? r.l : r.m;
+    return `<tr><td>${r.lbl}</td><td class="c-g" style="font-weight:800;">${hv.toFixed(4)}×</td><td class="c-r" style="font-weight:800;">${lv.toFixed(4)}×</td><td><span class="badge-mnav ${cls}">${r.m.toFixed(4)}×</span></td><td class="${r.d<0?'c-g':'c-r'}">${fmtPct2(r.d)}</td><td class="c-c">$${r.b.toFixed(2)}</td><td class="c-b">$${Number(r.e).toLocaleString(undefined,{maximumFractionDigits:1})}</td><td>$${r.n.toFixed(2)}</td></tr>`;
   }).join('');
 }
 function renderOptionsSummary(opt, vb) {
