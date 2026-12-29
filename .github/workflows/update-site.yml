@@ -20,9 +20,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 8
     steps:
-      - name: Checkout repository
+      - name: Checkout repository (latest main)
         uses: actions/checkout@v4
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Set up Python 3.12
@@ -37,16 +38,23 @@ jobs:
       - name: Fetch latest public market data (Yahoo + Binance + Deribit + CBOE)
         run: python scripts/fetch_market_data.py
 
-      - name: Commit updated market_data.json & IV archive
+      - name: Validate & commit updated market_data.json cleanly (zero merge conflicts)
         run: |
+          python -c "import json; d = json.load(open('docs/data/market_data.json', encoding='utf-8')); assert 'charts' in d and '1H' in d['charts'], 'Invalid payload'"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp docs/data/market_data.json /tmp/market_data.json
+          cp data/bmnr_iv_history.json /tmp/bmnr_iv_history.json
+          git fetch origin main
+          git checkout main
+          git reset --hard origin/main
+          cp /tmp/market_data.json docs/data/market_data.json
+          cp /tmp/bmnr_iv_history.json data/bmnr_iv_history.json
           git add docs/data/market_data.json data/bmnr_iv_history.json
           if ! git diff --cached --quiet; then
             STAMP=$(TZ=Asia/Shanghai date +"%Y-%m-%d %H:%M BJT")
             git commit -m "chore: refresh market data (${STAMP})"
-            git pull --rebase origin main || true
-            git push origin HEAD:main
+            git push origin main
           fi
 
       - name: Configure GitHub Pages
