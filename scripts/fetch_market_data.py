@@ -115,16 +115,95 @@ def fetch_deribit_dvol_1y():
     return out
 
 
-def fetch_cboe_bmnr_iv30():
+def fetch_cboe_bmnr_options():
+    """Fetch 100% real CBOE BMNR options chain summary: IV30, OI, P/C ratio, nearest Max Pain, Call/Put Wall."""
     url = "https://cdn.cboe.com/api/global/delayed_quotes/options/BMNR.json"
     try:
         data = http_get_json(url, headers={"Referer": "https://www.cboe.com/"}, timeout=20)
         d = data.get("data", {})
-        iv30 = d.get("iv30")
-        return round(float(iv30), 2) if iv30 is not None else None
+        iv30 = round(float(d["iv30"]), 2) if d.get("iv30") is not None else None
+        iv30_chg = round(float(d["iv30_change"]), 2) if d.get("iv30_change") is not None else 0.0
+        spot = float(d.get("current_price") or 0)
+        opts = d.get("options", []) or []
+
+        import re
+        pat = re.compile(r"^BMNR(\d{6})([CP])(\d{8})$")
+        tot_c_oi = tot_p_oi = tot_c_vol = tot_p_vol = 0
+        by_exp = {}
+
+        for o in opts:
+            m = pat.match(str(o.get("option", "")))
+            if not m:
+                continue
+            yymmdd, side, strike_raw = m.group(1), m.group(2), m.group(3)
+            exp = f"20{yymmdd[:2]}-{yymmdd[2:4]}-{yymmdd[4:6]}"
+            strike = int(strike_raw) / 1000.0
+            oi = int(float(o.get("open_interest") or 0))
+            vol = int(float(o.get("volume") or 0))
+            iv = float(o.get("iv") or 0) * 100.0
+            if side == "C":
+                tot_c_oi += oi
+                tot_c_vol += vol
+            else:
+                tot_p_oi += oi
+                tot_p_vol += vol
+            by_exp.setdefault(exp, []).append((side, strike, oi, vol, iv))
+
+        nearest = None
+        today_str = datetime.now(timezone(timedelta(hours=-5))).strftime("%Y-%m-%d")
+        valid_exps = sorted([e for e in by_exp.keys() if e >= today_str]) or sorted(by_exp.keys())
+        if valid_exps:
+            exp0 = valid_exps[0]
+            rows = by_exp[exp0]
+            c_by_k, p_by_k = {}, {}
+            atm_ivs = []
+            for side, k, oi, vol, iv in rows:
+                if side == "C":
+                    c_by_k[k] = c_by_k.get(k, 0) + oi
+                else:
+                    p_by_k[k] = p_by_k.get(k, 0) + oi
+                if spot > 0 and abs(k - spot) <= max(1.0, spot * 0.08) and iv > 1.0:
+                    atm_ivs.append(iv)
+            strikes = sorted(set(c_by_k.keys()) | set(p_by_k.keys()))
+            mp_strike = None
+            mp_val = float("inf")
+            for k in strikes:
+                pain = sum(max(0.0, k - s) * oi for s, oi in c_by_k.items()) + sum(max(0.0, s - k) * oi for s, oi in p_by_k.items())
+                if pain < mp_val:
+                    mp_val = pain
+                    mp_strike = k
+            call_wall = max(c_by_k.items(), key=lambda x: x[1])[0] if c_by_k else None
+            put_wall = max(p_by_k.items(), key=lambda x: x[1])[0] if p_by_k else None
+            exp_c_oi = sum(c_by_k.values())
+            exp_p_oi = sum(p_by_k.values())
+            nearest = {
+                "expiry": exp0,
+                "max_pain": mp_strike,
+                "call_wall": call_wall,
+                "put_wall": put_wall,
+                "atm_iv": round(float(np.mean(atm_ivs)), 2) if atm_ivs else iv30,
+                "call_oi": exp_c_oi,
+                "put_oi": exp_p_oi,
+                "pc_oi": round(exp_p_oi / exp_c_oi, 2) if exp_c_oi > 0 else 0.0,
+            }
+
+        return {
+            "iv30": iv30,
+            "iv30_change": iv30_chg,
+            "total_call_oi": tot_c_oi,
+            "total_put_oi": tot_p_oi,
+            "total_oi": tot_c_oi + tot_p_oi,
+            "pc_oi_ratio": round(tot_p_oi / tot_c_oi, 2) if tot_c_oi > 0 else 0.0,
+            "total_call_vol": tot_c_vol,
+            "total_put_vol": tot_p_vol,
+            "total_vol": tot_c_vol + tot_p_vol,
+            "pc_vol_ratio": round(tot_p_vol / tot_c_vol, 2) if tot_c_vol > 0 else 0.0,
+            "expiries_count": len(by_exp),
+            "nearest": nearest,
+        }
     except Exception as e:
-        print(f"  WARN: CBOE IV30 skipped: {e}")
-        return None
+        print(f"  WARN: CBOE options skipped: {e}")
+        return {"iv30": None}
 
 
 def fetch_bmnu_snapshot():
@@ -384,9 +463,11 @@ def main():
     dvol_rank_1y, dvol_pct_1y = calc_rank_pctile(dvol_1y_vals, dvol_cur)
     dvol_rank_3m, dvol_pct_3m = calc_rank_pctile(dvol_1y_vals[-90:], dvol_cur)
 
-    print("[4/5] Fetching CBOE BMNR IV30, CMC Fear & Greed, & computing HV30 history...")
-    cboe_iv30 = fetch_cboe_bmnr_iv30()
+    print("[4/5] Fetching CBOE BMNR Options Chain (IV30/OI/MaxPain), CMC Fear & Greed, & HV30...")
+    cboe_opt = fetch_cboe_bmnr_options()
+    cboe_iv30 = cboe_opt.get("iv30")
     fear_greed = fetch_cmc_fear_greed()
+    print(f"      CBOE Options: IV30={cboe_iv30}%, OI={cboe_opt.get('total_oi')}, P/C={cboe_opt.get('pc_oi_ratio')}, Nearest={cboe_opt.get('nearest')}")
     print(f"      CMC Fear & Greed = {fear_greed}")
     hv_series = compute_rolling_hv(bmnr_1d, window=30)
     hv30_cur = hv_series[-1]["hv"] if hv_series else 90.0
@@ -445,7 +526,7 @@ def main():
         "treasury": treasury,
         "fear_greed": fear_greed,
         "snapshot": {
-            "bmnr_price": round(bmnr_px, 2),
+            "bmnr_price": round(bmnr_px, 3),
             "bmnr_1d_pct": pct_change_lookback(bmnr_1d, 1),
             "bmnr_1w_pct": pct_change_lookback(bmnr_1d, 5),
             "bmnr_1m_pct": pct_change_lookback(bmnr_1d, 21),
@@ -464,6 +545,7 @@ def main():
             "ratio_bmnr_eth": round(bmnr_px / eth_px, 6),
             "ratio_1d_pct": round((r1d[-1]["close"] - r1d[-2]["close"]) / r1d[-2]["close"] * 100.0, 2) if len(r1d) >= 2 else 0.0,
         },
+        "options_summary": cboe_opt,
         "volatility": {
             "bmnr": {
                 "iv30": iv30_cur, "hv30": hv30_cur,
