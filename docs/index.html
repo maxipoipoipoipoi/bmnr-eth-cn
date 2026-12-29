@@ -5,255 +5,357 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="theme-color" content="#ffffff"/>
-<title>bmnreth 中文版 · BMNR 历史 mNAV 多周期回顾与 ETH 国库实时看板</title>
+<title>BMNR · BMNU 2X 量化终端 — 多周期 mNAV 回顾 & 全维防线矩阵</title>
 <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
 <style>
   :root {
-    --bg: #f5f7fb;
-    --card: #ffffff;
-    --tile: #f3f6fa;
-    --border: #e6ecf2;
+    --bg: #f4f7fb;
+    --surface: #ffffff;
+    --subtle: #f8fafc;
+    --tile: #f1f5f9;
+    --border: #e2e8f0;
+    --border-soft: #eef2f6;
     --text: #0f172a;
+    --slate: #334155;
     --muted: #64748b;
-    --mint: #20c997;
-    --mint-soft: #e6faf4;
-    --green: #10b981;
-    --red: #e11d48;
-    --slate: #475569;
+
+    --emerald: #059669;
+    --emerald-bg: #ecfdf5;
+    --emerald-bd: #a7f3d0;
+    --teal: #0f766e;
+
+    --violet: #7c3aed;
+    --violet-bg: #f5f3ff;
+    --violet-bd: #ddd6fe;
+
     --blue: #2563eb;
+    --blue-bg: #eff6ff;
+    --blue-bd: #bfdbfe;
+
+    --cyan: #0891b2;
+    --cyan-bg: #ecfeff;
+    --cyan-bd: #a5f3fc;
+
     --amber: #d97706;
+    --amber-bg: #fffbeb;
+    --amber-bd: #fde68a;
+
+    --rose: #e11d48;
+    --rose-bg: #fff1f2;
+    --rose-bd: #fecdd3;
   }
+
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: smooth; }
   body {
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", "Inter", "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
+    font-size: 13px;
+    line-height: 1.55;
     min-height: 100vh;
   }
+  input[type=number]::-webkit-inner-spin-button,
+  input[type=number]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  input[type=number] { -moz-appearance: textfield; }
+  .mono { font-family: "SF Mono", "JetBrains Mono", Consolas, monospace; font-variant-numeric: tabular-nums; }
 
-  /* Top Sticky Header */
+  .c-g { color: var(--emerald) !important; }
+  .c-r { color: var(--rose) !important; }
+  .c-b { color: var(--blue) !important; }
+  .c-c { color: var(--cyan) !important; }
+  .c-o { color: var(--amber) !important; }
+  .c-p { color: var(--violet) !important; }
+  .c-t { color: var(--text) !important; }
+  .c-m { color: var(--muted) !important; }
+
+  /* Sticky Institutional Header */
   .topbar {
     position: sticky;
     top: 0;
-    z-index: 40;
-    background: rgba(255, 255, 255, 0.95);
-    backdrop-filter: blur(12px);
+    z-index: 60;
+    background: rgba(255, 255, 255, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
-    padding: 10px 22px;
+    padding: 10px 20px;
   }
   .topbar-inner {
-    max-width: 1360px;
+    max-width: 1420px;
     margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 14px;
+    gap: 12px;
     flex-wrap: wrap;
   }
-  .brand-area {
+  .brand-left {
     display: flex;
     align-items: center;
     gap: 10px;
     flex-wrap: wrap;
   }
-  .logo {
-    display: flex;
+  .brand-logo {
+    display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 18px;
+    gap: 8px;
+    font-size: 17px;
     font-weight: 900;
     letter-spacing: -0.4px;
-    color: #0f172a;
+    color: var(--text);
     text-decoration: none;
   }
-  .nav-pill {
-    background: var(--mint-soft);
-    color: #0f766e;
-    border: 1px solid #b5f2e1;
-    font-size: 12.5px;
-    font-weight: 700;
-    padding: 5px 12px;
+  .pill-tag {
+    font-size: 11px;
+    font-weight: 800;
+    padding: 3px 9px;
     border-radius: 999px;
-    text-decoration: none;
-  }
-  .nav-link-btn {
-    color: var(--muted);
-    font-size: 12.5px;
-    font-weight: 600;
-    text-decoration: none;
-    padding: 5px 9px;
-    border-radius: 999px;
-    transition: background 0.15s, color 0.15s;
-  }
-  .nav-link-btn:hover { background: #eef2f6; color: var(--text); }
-
-  /* Live Ticker Strip */
-  .ticker-strip {
-    display: flex;
-    align-items: center;
-    gap: 15px;
-    overflow-x: auto;
-    scrollbar-width: none;
-    font-family: "SF Mono", "JetBrains Mono", Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    max-width: 100%;
-    padding-bottom: 1px;
-  }
-  .ticker-strip::-webkit-scrollbar { display: none; }
-  .tk-group {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    flex-shrink: 0;
-  }
-  .tk-badge {
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
     display: inline-flex;
     align-items: center;
-    justify-content: center;
-    font-size: 10.5px;
-    font-weight: 900;
-    flex-shrink: 0;
+    gap: 4px;
+    white-space: nowrap;
   }
-  .tk-bmnr { background: #d9f99d; color: #365314; }
-  .tk-bmnu { background: #fef3c7; color: #b45309; }
-  .tk-eth  { background: #dbeafe; color: #1d4ed8; }
-  .tk-lines { display: flex; flex-direction: column; line-height: 1.25; }
-  .tk-top { display: flex; align-items: baseline; gap: 6px; font-size: 12px; white-space: nowrap; }
-  .tk-bot { display: flex; align-items: baseline; gap: 6px; font-size: 10.5px; color: var(--muted); white-space: nowrap; }
-  .tk-px { font-weight: 800; color: var(--text); font-size: 13px; }
-  .up { color: #10b981; font-weight: 700; }
-  .dn { color: #e11d48; font-weight: 700; }
-  .tk-divider { width: 1px; height: 24px; background: var(--border); flex-shrink: 0; }
-  .tk-mini { display: flex; flex-direction: column; line-height: 1.25; flex-shrink: 0; }
-  .tk-mini-lbl { font-size: 10px; color: var(--muted); font-family: inherit; }
-  .tk-mini-val { font-size: 13px; font-weight: 800; }
+  .pill-violet { background: var(--violet-bg); color: var(--violet); border: 1px solid var(--violet-bd); }
+  .pill-emerald { background: var(--emerald-bg); color: var(--teal); border: 1px solid var(--emerald-bd); }
+  .pill-slate { background: var(--tile); color: var(--slate); border: 1px solid var(--border); }
 
-  /* Main Content Grid */
-  .container {
-    max-width: 1360px;
-    margin: 18px auto 40px;
-    padding: 0 20px;
+  .hdr-right {
     display: flex;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .grid-2 {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-
-  .card {
-    background: var(--card);
-    border: 1px solid var(--border);
-    border-radius: 18px;
-    padding: 20px 22px;
-    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.025);
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-
-  /* Live Status & mNAV Hero Card */
-  .card-top-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
+    align-items: center;
+    gap: 10px;
     flex-wrap: wrap;
   }
-  .live-dot-wrap {
+  .clock-chip {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    font-size: 12.5px;
+    gap: 8px;
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    border-radius: 999px;
+    padding: 5px 12px;
+    font-size: 12px;
     font-weight: 700;
-    color: var(--slate);
+  }
+  .sync-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--emerald-bg);
+    border: 1px solid var(--emerald-bd);
+    border-radius: 999px;
+    padding: 4px 12px 4px 8px;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--teal);
+    cursor: pointer;
+    user-select: none;
+    transition: all 0.2s;
+  }
+  .sync-chip.paused {
+    background: var(--tile);
+    border-color: var(--border);
+    color: var(--muted);
   }
   .live-dot {
     width: 8px;
     height: 8px;
     border-radius: 50%;
-    background: var(--mint);
-    box-shadow: 0 0 0 4px rgba(32, 201, 151, 0.18);
+    background: var(--emerald);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22);
     animation: pulse 2s infinite;
-    flex-shrink: 0;
   }
-  @keyframes pulse {
-    0%, 100% { opacity: 1; transform: scale(1); }
-    50% { opacity: 0.65; transform: scale(0.92); }
-  }
-  .disc-block { text-align: right; }
-  .disc-lbl { font-size: 11px; font-weight: 700; color: var(--muted); letter-spacing: 0.4px; }
-  .disc-val {
-    font-size: 22px;
-    font-weight: 900;
-    font-family: "SF Mono", Consolas, monospace;
-    margin-top: 2px;
+  .sync-chip.paused .live-dot { background: #94a3b8; box-shadow: none; animation: none; }
+  @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.55; transform: scale(0.9); } }
+
+  /* Main Container */
+  .container {
+    max-width: 1420px;
+    margin: 16px auto 48px;
+    padding: 0 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
   }
 
-  /* Top KPI Strip (6 compact tiles on desktop, 2x3 on mobile) */
-  .kpi-strip {
+  /* 6-Card Live Command Strip */
+  .kpi-6 {
     display: grid;
     grid-template-columns: repeat(6, 1fr);
     gap: 10px;
   }
-  .tile {
-    background: var(--tile);
-    border-radius: 13px;
+  .k-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
     padding: 13px 15px;
+    box-shadow: 0 2px 10px rgba(15, 23, 42, 0.028);
     display: flex;
     flex-direction: column;
-    gap: 4px;
-    border: 1px solid transparent;
+    justify-content: space-between;
+    gap: 6px;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.15s, border-color 0.15s;
   }
-  .tile.highlight {
-    background: linear-gradient(135deg, #f0fdfa, #ecfeff);
-    border-color: #99f6e4;
+  .k-card:hover { transform: translateY(-1px); border-color: #cbd5e1; }
+  .k-card::before {
+    content: "";
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--accent, var(--border));
   }
-  .tile-lbl {
-    font-size: 11px;
-    font-weight: 700;
-    color: var(--muted);
+  .k-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  .k-lbl { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .k-badge {
+    font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--subtle); color: var(--slate);
+    white-space: nowrap;
   }
-  .tile-val {
+  .k-val {
     font-size: 22px;
-    font-weight: 800;
-    color: var(--text);
-    font-family: "SF Mono", Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
+    font-weight: 900;
+    letter-spacing: -0.5px;
+    line-height: 1.15;
+    transition: opacity 0.18s;
   }
-  .tile-sub {
-    font-size: 11px;
-    color: var(--muted);
-    font-family: "SF Mono", Consolas, monospace;
-  }
+  .k-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
 
-  /* Chart Header & Controls */
-  .chart-hdr {
+  .redline-rows { display: flex; flex-direction: column; gap: 5px; }
+  .rl-item {
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
+    padding: 4px 8px; border-radius: 8px; font-size: 11px; font-weight: 700;
+  }
+  .rl-up { background: var(--emerald-bg); border: 1px solid var(--emerald-bd); }
+  .rl-dn { background: var(--rose-bg); border: 1px solid var(--rose-bd); }
+
+  /* Generic White Card */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 18px 20px;
+    box-shadow: 0 2px 12px rgba(15, 23, 42, 0.028);
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .card-hdr {
     display: flex;
     justify-content: space-between;
-    align-items: flex-start;
-    gap: 12px;
-    flex-wrap: wrap;
-  }
-  .chart-kicker { font-size: 12.5px; font-weight: 800; color: var(--text); letter-spacing: 0.2px; }
-  .chart-sub-note { font-size: 12px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
-  .ctrl-row {
-    display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-wrap: wrap;
   }
+  .card-title { font-size: 14.5px; font-weight: 900; color: var(--text); display: flex; align-items: center; gap: 8px; }
+  .card-sub { font-size: 12px; color: var(--muted); margin-top: 2px; }
+
+  /* Asset & Leverage Bento Deck */
+  .deck-toggle-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+  .bento-2 {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+  }
+  .sub-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  .sub-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+
+  .param-box {
+    background: var(--subtle);
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    padding: 12px 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+  }
+  .param-box.tint-blue { background: var(--blue-bg); border-color: var(--blue-bd); }
+  .param-box.tint-amber { background: var(--amber-bg); border-color: var(--amber-bd); }
+  .param-box.tint-violet { background: var(--violet-bg); border-color: var(--violet-bd); }
+  .param-box.tint-emerald { background: var(--emerald-bg); border-color: var(--emerald-bd); }
+  .param-box.tint-rose { background: var(--rose-bg); border-color: var(--rose-bd); }
+
+  .pb-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; font-size: 11px; font-weight: 700; color: var(--muted); }
+  .lock-btn {
+    cursor: pointer;
+    font-size: 12px;
+    padding: 1px 5px;
+    border-radius: 6px;
+    background: rgba(255,255,255,0.75);
+    border: 1px solid var(--border);
+    user-select: none;
+    transition: all 0.15s;
+  }
+  .lock-btn:hover { background: #fff; border-color: var(--blue); }
+  .inline-input {
+    background: transparent;
+    border: none;
+    border-bottom: 1.5px solid transparent;
+    color: inherit;
+    font-size: 20px;
+    font-weight: 900;
+    width: 100%;
+    outline: none;
+    padding: 1px 0;
+  }
+  .inline-input:not([readonly]) {
+    background: rgba(255, 255, 255, 0.9);
+    border: 1px solid var(--blue);
+    border-radius: 7px;
+    padding: 3px 8px;
+  }
+  .inline-input.sm { font-size: 15.5px; }
+  .pb-div { border-top: 1px dashed var(--border); margin-top: 6px; padding-top: 8px; }
+
+  /* Primary Navigation Tabs */
+  .nav-tabs-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 15px;
+    padding: 6px;
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    box-shadow: 0 2px 8px rgba(15, 23, 42, 0.025);
+  }
+  .nav-tabs-wrap::-webkit-scrollbar { display: none; }
+  .nav-tab {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 13px;
+    font-weight: 800;
+    padding: 9px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    white-space: nowrap;
+    font-family: inherit;
+    transition: all 0.18s;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .nav-tab:hover { background: var(--tile); color: var(--text); }
+  .nav-tab.active {
+    background: #0f172a;
+    color: #ffffff;
+    box-shadow: 0 3px 10px rgba(15, 23, 42, 0.18);
+  }
+  .pane { display: none; flex-direction: column; gap: 16px; }
+  .pane.active { display: flex; }
+
+  /* Segmented Controls & Action Buttons */
   .seg-ctrl {
     display: inline-flex;
-    background: #eef2f6;
+    background: var(--tile);
     border-radius: 10px;
     padding: 3px;
     gap: 2px;
@@ -265,284 +367,282 @@
     color: var(--muted);
     font-size: 12px;
     font-weight: 700;
-    padding: 6px 12px;
+    padding: 6px 11px;
     border-radius: 8px;
     cursor: pointer;
     font-family: inherit;
-    transition: all 0.15s;
     white-space: nowrap;
+    transition: all 0.15s;
   }
-  .seg-btn.active {
-    background: #0f172a;
-    color: #ffffff;
-    box-shadow: 0 1px 3px rgba(15, 23, 42, 0.18);
-  }
-  .seg-btn.mode-active {
-    background: #0f766e;
-    color: #ffffff;
-  }
+  .seg-btn.active { background: #0f172a; color: #fff; }
+  .seg-btn.mode-active { background: var(--teal); color: #fff; }
 
-  /* Crosshair / Tap Readout Bar */
-  .readout-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 8px 18px;
-    background: #f8fafc;
-    border: 1px solid #e2e8f0;
-    border-radius: 12px;
-    padding: 9px 14px;
-    font-family: "SF Mono", Consolas, monospace;
-    font-variant-numeric: tabular-nums;
-    font-size: 12.5px;
-  }
-  .ro-item {
-    display: inline-flex;
-    align-items: baseline;
-    gap: 6px;
-  }
-  .ro-k {
-    font-size: 11px;
-    color: var(--muted);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-    font-weight: 600;
-  }
-  .ro-v { font-weight: 800; color: var(--text); }
-
-  .tv-chart-box {
-    width: 100%;
-    height: 380px;
-    position: relative;
-  }
-
-  /* Period Stats Strip under Chart */
-  .stats-strip {
-    display: grid;
-    grid-template-columns: repeat(6, 1fr);
-    gap: 8px;
-    padding-top: 2px;
-  }
-  .stat-pill {
-    background: var(--tile);
-    border-radius: 11px;
-    padding: 10px 12px;
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .stat-k { font-size: 10.5px; color: var(--muted); font-weight: 700; }
-  .stat-v {
-    font-size: 15px;
+  .act-btn {
+    border: 1px solid var(--border);
+    background: var(--surface);
+    color: var(--slate);
+    font-size: 11.5px;
     font-weight: 800;
-    font-family: "SF Mono", Consolas, monospace;
-    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: inherit;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    white-space: nowrap;
+    transition: all 0.15s;
+    user-select: none;
   }
-  .stat-s {
-    font-size: 10px;
-    color: var(--muted);
-    font-family: "SF Mono", Consolas, monospace;
-  }
+  .act-btn:hover { background: var(--tile); border-color: #cbd5e1; }
+  .act-btn.is-live { background: var(--emerald-bg); color: var(--teal); border-color: var(--emerald-bd); }
+  .act-btn.is-manual { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
+  .act-btn.is-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
+  .act-btn.is-violet { background: var(--violet-bg); color: var(--violet); border-color: var(--violet-bd); }
 
-  /* Mobile-friendly Historical mNAV Review Table */
+  /* Charts & Readout */
+  .readout-bar {
+    display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
+    gap: 8px 18px; background: var(--subtle); border: 1px solid var(--border);
+    border-radius: 12px; padding: 9px 14px; font-size: 12.5px;
+  }
+  .ro-item { display: inline-flex; align-items: baseline; gap: 6px; }
+  .ro-k { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .ro-v { font-weight: 800; color: var(--text); }
+  .tv-chart-box { width: 100%; height: 370px; position: relative; }
+
+  .stats-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
+  .stat-pill { background: var(--subtle); border: 1px solid var(--border-soft); border-radius: 11px; padding: 10px 12px; display: flex; flex-direction: column; gap: 2px; }
+  .stat-k { font-size: 10.5px; color: var(--muted); font-weight: 700; }
+  .stat-v { font-size: 15px; font-weight: 800; color: var(--text); }
+  .stat-s { font-size: 10px; color: var(--muted); }
+
+  /* Tables */
   .table-wrap {
     width: 100%;
     overflow-x: auto;
     border: 1px solid var(--border);
     border-radius: 13px;
-    max-height: 430px;
+    max-height: 440px;
     overflow-y: auto;
     -webkit-overflow-scrolling: touch;
+    background: var(--surface);
   }
-  table.hist-tbl {
+  table.clean-tbl {
     width: 100%;
     border-collapse: collapse;
-    font-family: "SF Mono", Consolas, monospace;
-    font-variant-numeric: tabular-nums;
     font-size: 12.5px;
-    min-width: 520px;
+    min-width: 540px;
   }
-  .hist-tbl thead th {
-    position: sticky;
-    top: 0;
-    z-index: 2;
-    background: #f8fafc;
-    color: var(--muted);
-    font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", sans-serif;
-    font-size: 11.5px;
-    font-weight: 700;
-    text-align: right;
-    padding: 10px 12px;
-    border-bottom: 1px solid var(--border);
-    white-space: nowrap;
+  .clean-tbl thead th {
+    position: sticky; top: 0; z-index: 3;
+    background: #f8fafc; color: var(--muted);
+    font-size: 11.5px; font-weight: 800;
+    text-align: right; padding: 10px 12px;
+    border-bottom: 1px solid var(--border); white-space: nowrap;
   }
-  .hist-tbl thead th:first-child { text-align: left; }
-  .hist-tbl tbody td {
-    padding: 9px 12px;
-    border-bottom: 1px solid #f1f5f9;
-    text-align: right;
-    white-space: nowrap;
+  .clean-tbl thead th:first-child { text-align: left; }
+  .clean-tbl tbody td {
+    padding: 9px 12px; border-bottom: 1px solid var(--border-soft);
+    text-align: right; white-space: nowrap; font-weight: 600;
   }
-  .hist-tbl tbody td:first-child {
-    text-align: left;
-    color: var(--slate);
-    font-weight: 600;
-  }
-  .hist-tbl tbody tr:hover { background: #f8fafc; }
-  .badge-mnav {
-    display: inline-block;
-    padding: 2px 8px;
-    border-radius: 999px;
-    font-weight: 800;
-    font-size: 12px;
-  }
-  .badge-disc { background: #fff1f2; color: #be123c; }
-  .badge-prem { background: #ecfdf5; color: #047857; }
-  .badge-par  { background: #f1f5f9; color: #334155; }
+  .clean-tbl tbody td:first-child { text-align: left; color: var(--slate); font-weight: 700; }
+  .clean-tbl tbody tr:hover { background: #f8fafc; }
+  .badge-mnav { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 12px; }
+  .badge-disc { background: var(--emerald-bg); color: var(--teal); }
+  .badge-prem { background: var(--rose-bg); color: var(--rose); }
+  .badge-par  { background: var(--tile); color: var(--slate); }
 
-  /* Volatility Gauge Cards */
-  .gauge-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 14px;
-    margin-top: 2px;
+  /* Controls & Inputs */
+  .ctrl-grid {
+    display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end;
+    background: var(--subtle); border: 1px solid var(--border);
+    border-radius: 13px; padding: 12px 14px;
   }
-  .gauge-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    text-align: center;
-    gap: 6px;
+  .field { flex: 1; min-width: 135px; display: flex; flex-direction: column; gap: 5px; }
+  .field label {
+    font-size: 11px; color: var(--muted); font-weight: 700;
+    display: flex; justify-content: space-between; align-items: center; gap: 6px;
   }
-  .gauge-title { font-size: 13.5px; font-weight: 800; color: var(--text); align-self: flex-start; }
-  .gauge-desc { font-size: 11px; color: var(--muted); text-align: left; align-self: flex-start; line-height: 1.45; min-height: 32px; }
-  .gauge-svg-wrap { width: 100%; max-width: 215px; margin-top: 2px; }
-  .gauge-readout {
-    font-size: 22px;
-    font-weight: 900;
-    color: #0f766e;
-    font-family: "SF Mono", Consolas, monospace;
-    margin-top: -6px;
-  }
-
-  /* Treasury Detail Table Card */
-  .detail-list { display: flex; flex-direction: column; gap: 9px; }
-  .detail-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    background: var(--tile);
-    border-radius: 12px;
-    padding: 11px 14px;
+  .inp, select.inp {
+    width: 100%;
+    background: var(--surface);
+    border: 1px solid #cbd5e1;
+    border-radius: 9px;
+    padding: 8px 11px;
     font-size: 13px;
-    gap: 10px;
-  }
-  .detail-k { color: var(--slate); font-weight: 600; display: flex; flex-direction: column; gap: 2px; }
-  .detail-k small { font-size: 11px; color: var(--muted); font-weight: 500; }
-  .detail-v {
-    font-weight: 800;
-    font-family: "SF Mono", Consolas, monospace;
-    text-align: right;
-    flex-shrink: 0;
-  }
-  .detail-v small { display: block; font-size: 11px; color: var(--muted); font-weight: 600; margin-top: 2px; }
-  .pr-box {
-    background: #f0fdfa;
-    border: 1px solid #ccfbf1;
-    border-radius: 12px;
-    padding: 11px 14px;
-    font-size: 12px;
-    color: #115e59;
-    line-height: 1.55;
-  }
-
-  /* Interactive mNAV Valuation Calculator */
-  .calc-grid {
-    display: grid;
-    grid-template-columns: 1.15fr 1fr;
-    gap: 16px;
-    align-items: center;
-  }
-  .slider-group { display: flex; flex-direction: column; gap: 14px; }
-  .slider-row { display: flex; flex-direction: column; gap: 6px; }
-  .slider-hdr { display: flex; justify-content: space-between; font-size: 13px; font-weight: 700; }
-  .slider-val { font-family: "SF Mono", Consolas, monospace; color: #0f766e; font-size: 14px; font-weight: 800; }
-  input[type="range"] { width: 100%; accent-color: #10b981; cursor: pointer; height: 6px; }
-  .preset-btns { display: flex; gap: 6px; flex-wrap: wrap; }
-  .preset-btn {
-    border: 1px solid var(--border);
-    background: #fff;
-    color: var(--slate);
-    font-size: 11.5px;
     font-weight: 700;
-    padding: 5px 10px;
-    border-radius: 999px;
-    cursor: pointer;
-    font-family: "SF Mono", Consolas, monospace;
+    color: var(--text);
+    outline: none;
+    font-family: inherit;
+    transition: border-color 0.15s, box-shadow 0.15s;
   }
-  .preset-btn:hover { background: var(--mint-soft); border-color: #99f6e4; color: #0f766e; }
+  .inp:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+  .inp-wrap { position: relative; }
+  .inp-pfx {
+    position: absolute; left: 11px; top: 50%; transform: translateY(-50%);
+    font-weight: 800; color: var(--muted); pointer-events: none;
+  }
+  .inp.has-pfx { padding-left: 28px; }
+  .inp.lg { font-size: 16px; font-weight: 900; padding-top: 10px; padding-bottom: 10px; }
 
-  .calc-result {
-    background: linear-gradient(135deg, #0d1629, #172542);
-    color: #fff;
-    border-radius: 15px;
-    padding: 18px 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 11px;
+  /* Sliders */
+  .slider-card {
+    flex: 1; min-width: 260px;
+    background: var(--subtle); border: 1px solid var(--border);
+    border-radius: 13px; padding: 12px 14px;
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
   }
-  .calc-res-lbl { font-size: 12px; color: #94a3b8; font-weight: 600; }
-  .calc-res-big {
-    font-size: 34px;
-    font-weight: 900;
-    color: #34d399;
-    font-family: "SF Mono", Consolas, monospace;
-    line-height: 1.1;
-  }
-  .calc-res-sub {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    padding-top: 10px;
-    border-top: 1px solid rgba(255,255,255,0.12);
-    font-size: 12px;
-    font-family: "SF Mono", Consolas, monospace;
-  }
-  .calc-res-sub span { display: block; color: #94a3b8; font-size: 11px; margin-bottom: 2px; font-family: inherit; }
-
-  .footer {
-    text-align: center;
-    font-size: 11.5px;
-    color: var(--muted);
-    padding: 8px 0 24px;
-    line-height: 1.7;
+  input[type=range] {
+    flex: 1; min-width: 110px; accent-color: var(--violet); cursor: pointer; height: 6px;
   }
 
-  /* Responsive Breakpoints (Tablet & Phone) */
-  @media (max-width: 1080px) {
-    .kpi-strip { grid-template-columns: repeat(3, 1fr); }
-    .stats-strip { grid-template-columns: repeat(3, 1fr); }
+  /* 42-Button mNAV Order Grid */
+  .mnav-42 { display: grid; grid-template-columns: repeat(14, 1fr); gap: 6px; }
+  .m42-btn {
+    background: var(--subtle); border: 1px solid var(--border); border-radius: 9px;
+    padding: 6px 3px; text-align: center; cursor: pointer;
+    display: flex; flex-direction: column; align-items: center; gap: 1px;
+    transition: all 0.15s;
+  }
+  .m42-btn:hover { background: var(--violet-bg); border-color: var(--violet-bd); transform: translateY(-1px); }
+  .m42-btn.sel {
+    background: var(--violet); border-color: var(--violet); color: #fff;
+    box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28);
+  }
+  .m42-m { font-size: 10.5px; font-weight: 800; color: var(--slate); }
+  .m42-p { font-size: 11.5px; font-weight: 900; color: var(--violet); }
+  .m42-s { font-size: 9px; font-weight: 600; color: var(--muted); }
+  .m42-btn.sel .m42-m, .m42-btn.sel .m42-p, .m42-btn.sel .m42-s { color: #fff; opacity: 0.96; }
+
+  /* Metrics & PnL Banner */
+  .metric-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
+  .m-box {
+    background: var(--subtle); border: 1px solid var(--border); border-radius: 12px;
+    padding: 13px 14px; display: flex; flex-direction: column; gap: 3px;
+  }
+  .m-box.accent-v { background: var(--violet-bg); border-color: var(--violet-bd); }
+  .m-lbl { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .m-val { font-size: 19px; font-weight: 900; line-height: 1.2; }
+  .m-sub { font-size: 11px; color: var(--muted); font-weight: 600; }
+
+  .detail-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 4px 28px; }
+  .dc-row {
+    display: flex; justify-content: space-between; align-items: center; gap: 10px;
+    padding: 9px 0; border-bottom: 1px dashed var(--border); font-size: 13px;
+  }
+  .pnl-banner {
+    border-radius: 13px; padding: 15px 18px;
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    font-weight: 800; border: 1.5px dashed var(--rose); background: var(--rose-bg); color: var(--rose);
+  }
+  .pnl-banner.prof { border-color: var(--emerald); background: var(--emerald-bg); color: var(--teal); }
+
+  /* Defense Matrix (Tab 3) & BTC Matrix (Tab 4) */
+  .custom-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;
+    background: linear-gradient(90deg, #eff6ff, #f5f3ff);
+    border: 1px solid var(--blue-bd); border-radius: 12px; padding: 10px 14px;
+  }
+  .legend-row { display: flex; flex-wrap: wrap; gap: 8px; font-size: 11.5px; }
+  .lg-chip {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: var(--subtle); border: 1px solid var(--border);
+    border-radius: 8px; padding: 4px 10px; font-weight: 600; color: var(--slate);
+  }
+  .lg-sw { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; }
+
+  .matrix-wrap {
+    overflow: auto; max-height: 70vh;
+    border: 1px solid var(--border); border-radius: 13px;
+    background: var(--surface);
+    -webkit-overflow-scrolling: touch;
+  }
+  table.t-matrix { width: 100%; border-collapse: collapse; text-align: center; font-size: 12.5px; }
+  .t-matrix th {
+    position: sticky; top: 0; z-index: 10;
+    background: #0f172a; color: #cbd5e1;
+    padding: 11px 9px; border: 1px solid #334155; font-weight: 800; white-space: nowrap;
+  }
+  .t-matrix th.th-first { left: 0; z-index: 13; text-align: left; color: #fff; background: #020617; }
+  .t-matrix td {
+    padding: 10px 9px; border: 1px solid #e2e8f0;
+    background: #ffffff; color: #1e293b; font-weight: 600; white-space: nowrap;
+  }
+  .t-matrix td.td-first {
+    position: sticky; left: 0; z-index: 5;
+    background: #f8fafc; color: #0f172a; border-right: 2px solid #cbd5e1;
+    text-align: left; font-weight: 800;
+  }
+  .t-matrix .row-hl td { background: #fef9c3; color: #0f172a; }
+  .t-matrix .row-hl td.td-first { background: #fde047; color: #0f172a; }
+  .t-matrix th.col-hl { background: #fff1f2; color: #be123c; border-top: 3px solid #e11d48; border-left: 2px solid #e11d48; border-right: 2px solid #e11d48; }
+  .t-matrix td.col-hl { background: #fff1f2; color: #9f1239; border-left: 2px solid #e11d48; border-right: 2px solid #e11d48; }
+  .t-matrix .row-hl td.col-hl { background: #fef08a; color: #be123c; }
+  .t-matrix th.col-green { color: #34d399; }
+  .t-matrix td.col-green { color: #047857; background: #f0fdf4; }
+
+  .t-matrix .row-live td { background: #d1fae5 !important; color: #064e3b; font-weight: 800; }
+  .t-matrix .row-live td.td-first { background: #059669 !important; color: #ffffff !important; border-right-color: #047857; }
+  .t-matrix th.col-live { background: #ecfdf5; color: #047857; border-top: 3px solid #10b981; border-left: 2px solid #10b981; border-right: 2px solid #10b981; }
+  .t-matrix td.col-live { background: #ecfdf5; color: #065f46; border-left: 2px solid #10b981; border-right: 2px solid #10b981; }
+  .t-matrix td.cell-live-hit { background: #059669 !important; color: #ffffff !important; box-shadow: inset 0 0 0 2px #064e3b; }
+  .t-matrix td.cell-live-hit div, .t-matrix td.cell-live-hit span { color: #ffffff !important; opacity: 1 !important; }
+  .t-matrix th.col-custom { background: #eff6ff; color: #1d4ed8; border-top: 3px solid #2563eb; border-left: 2px solid #2563eb; border-right: 2px solid #2563eb; }
+  .t-matrix td.col-custom { background: #eff6ff; color: #1e3a8a; border-left: 2px solid #2563eb; border-right: 2px solid #2563eb; }
+  .t-matrix .row-live td.col-custom { background: #bfdbfe !important; }
+  @keyframes rowFlash { 0%, 100% { filter: brightness(1); } 50% { filter: brightness(1.3); } }
+  .row-flash-anim { animation: rowFlash 0.6s ease-in-out 2; }
+
+  /* Volatility Gauges */
+  .gauge-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+  .gauge-col { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 5px; }
+  .gauge-title { font-size: 13px; font-weight: 800; align-self: flex-start; }
+  .gauge-desc { font-size: 11px; color: var(--muted); text-align: left; align-self: flex-start; min-height: 30px; }
+  .gauge-svg-wrap { width: 100%; max-width: 210px; }
+  .gauge-readout { font-size: 21px; font-weight: 900; color: var(--teal); margin-top: -6px; }
+
+  /* Whitepaper */
+  .wp-box { border: 1px solid var(--border); border-radius: 14px; overflow: hidden; background: var(--surface); }
+  .wp-hdr { padding: 14px 18px; border-bottom: 1px solid var(--border); background: var(--subtle); display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .wp-body { padding: 16px 18px; line-height: 1.75; color: var(--slate); font-size: 13px; }
+  .fw-row {
+    display: flex; align-items: stretch; border-radius: 11px; overflow: hidden;
+    border: 1px solid var(--border); margin-bottom: 9px; flex-wrap: wrap; background: var(--surface);
+  }
+  .fw-badge { width: 105px; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 13.5px; padding: 11px; }
+  .fw-title { width: 170px; display: flex; align-items: center; padding: 11px 16px; font-weight: 800; font-size: 13.5px; }
+  .fw-desc { flex: 1; min-width: 220px; display: flex; align-items: center; padding: 11px 16px; font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+  .footer { text-align: center; font-size: 11.5px; color: var(--muted); padding: 8px 0 24px; line-height: 1.7; }
+
+  /* Responsive */
+  @media (max-width: 1280px) {
+    .kpi-6 { grid-template-columns: repeat(3, 1fr); }
+    .metric-6 { grid-template-columns: repeat(3, 1fr); }
+    .mnav-42 { grid-template-columns: repeat(10, 1fr); }
   }
   @media (max-width: 960px) {
-    .grid-2 { grid-template-columns: 1fr; }
-    .calc-grid { grid-template-columns: 1fr; }
+    .bento-2 { grid-template-columns: 1fr; }
+    .stats-strip { grid-template-columns: repeat(3, 1fr); }
+    .detail-grid { grid-template-columns: 1fr; }
+    .mnav-42 { grid-template-columns: repeat(7, 1fr); }
   }
   @media (max-width: 640px) {
     .topbar { padding: 8px 12px; }
-    .nav-link-btn { display: none; }
     .container { padding: 0 10px; margin-top: 12px; gap: 12px; }
-    .card { padding: 14px 14px; border-radius: 15px; gap: 11px; }
-    .kpi-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .tile { padding: 10px 12px; }
-    .tile-val { font-size: 18px; }
-    .disc-val { font-size: 18px; }
-    .tv-chart-box { height: 290px; }
+    .card { padding: 14px; border-radius: 15px; gap: 11px; }
+    .kpi-6 { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .k-card { padding: 10px 11px; }
+    .k-val { font-size: 17px; }
+    .sub-grid-2, .sub-grid-3 { grid-template-columns: 1fr; }
     .stats-strip { grid-template-columns: repeat(2, 1fr); gap: 7px; }
-    .stat-v { font-size: 14px; }
-    .seg-btn { padding: 6px 9px; font-size: 11.5px; }
-    .readout-bar { font-size: 11.5px; padding: 8px 10px; gap: 6px 12px; }
-    .gauge-grid { gap: 10px; }
-    .gauge-readout { font-size: 19px; }
+    .metric-6 { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .mnav-42 { grid-template-columns: repeat(4, 1fr); }
+    .tv-chart-box { height: 290px; }
+    .seg-btn { padding: 5px 8px; font-size: 11.5px; }
+    .nav-tab { padding: 8px 12px; font-size: 12.5px; }
+    .clock-chip { font-size: 11px; padding: 4px 10px; }
   }
 </style>
 </head>
@@ -551,396 +651,783 @@
 <!-- STICKY TOP HEADER -->
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand-area">
-      <a class="logo" href="#">
+    <div class="brand-left">
+      <a class="brand-logo" href="#">
         <svg viewBox="0 0 24 24" width="21" height="21" fill="none">
           <path d="M12 2L4.5 12.2L12 16.5L19.5 12.2L12 2Z" fill="#0f172a"/>
-          <path d="M12 18L4.5 13.7L12 22L19.5 13.7L12 18Z" fill="#20c997"/>
+          <path d="M12 18L4.5 13.7L12 22L19.5 13.7L12 18Z" fill="#7c3aed"/>
         </svg>
-        bmnreth 中文版
+        BMNR · BMNU 2X 量化终端
       </a>
-      <a class="nav-pill" href="#mnav-chart-section">mNAV 历史</a>
-      <a class="nav-link-btn" href="#history-table-section">节点明细表</a>
-      <a class="nav-link-btn" href="#vol-section">波动率</a>
-      <a class="nav-link-btn" href="#treasury-section">国库明细</a>
-      <a class="nav-link-btn" href="#calc-section">估值推演</a>
+      <span class="pill-tag pill-violet">2X LEVERAGED LONG</span>
+      <span class="pill-tag pill-emerald">云端免本地 · 手机直看</span>
     </div>
 
-    <div class="ticker-strip">
-      <div class="tk-group">
-        <span class="tk-badge tk-bmnr">B</span>
-        <div class="tk-lines">
-          <div class="tk-top">
-            <span class="tk-px" id="hdrBmnrPx">$--</span>
-            <span id="hdrBmnr1d">--</span>
-            <span id="hdrBmnr1w">--</span>
-          </div>
-          <div class="tk-bot">
-            <span>BMNR · IV <strong id="hdrBmnrIv" style="color:#0f172a">--</strong></span>
-            <span>HV <strong id="hdrBmnrHv" style="color:#0f172a">--</strong></span>
-          </div>
-        </div>
+    <div class="hdr-right">
+      <div class="clock-chip mono">
+        <span id="estClock">EST --</span>
+        <span id="mktStatus" style="font-family:inherit;color:var(--muted);">--</span>
       </div>
-
-      <div class="tk-divider" id="hdrBmnuDiv" style="display:none;"></div>
-
-      <div class="tk-group" id="hdrBmnuWrap" style="display:none;">
-        <span class="tk-badge tk-bmnu">2X</span>
-        <div class="tk-lines">
-          <div class="tk-top">
-            <span class="tk-px" id="hdrBmnuPx">$--</span>
-            <span id="hdrBmnu1d">--</span>
-          </div>
-          <div class="tk-bot"><span>BMNU 2X 做多</span></div>
-        </div>
-      </div>
-
-      <div class="tk-divider"></div>
-
-      <div class="tk-group">
-        <span class="tk-badge tk-eth">Ξ</span>
-        <div class="tk-lines">
-          <div class="tk-top">
-            <span class="tk-px" id="hdrEthPx">$--</span>
-            <span id="hdrEth1d">--</span>
-            <span id="hdrEth1w">--</span>
-          </div>
-          <div class="tk-bot">
-            <span>ETH · DVOL <strong id="hdrDvol" style="color:#0f172a">--</strong></span>
-            <span id="hdrDvol1d">--</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="tk-divider"></div>
-
-      <div class="tk-mini">
-        <span class="tk-mini-lbl">实时 mNAV</span>
-        <span class="tk-mini-val" id="hdrMnav">--×</span>
-      </div>
-      <div class="tk-mini">
-        <span class="tk-mini-lbl">NAV 折溢价</span>
-        <span class="tk-mini-val" id="hdrDisc">--</span>
+      <div class="sync-chip" id="cloudSyncChip" onclick="toggleCloudSync()" title="点击切换云端实时行情同步 / 暂停">
+        <span class="live-dot"></span>
+        <span id="cloudSyncText">云端实时同步中</span>
       </div>
     </div>
   </div>
 </header>
 
+<!-- Hidden Core State Anchors -->
+<input type="hidden" id="pBtc" value="48154.62">
+<input type="hidden" id="pEth" value="1539.87">
+<input type="hidden" id="pStk" value="12.900">
+<input type="hidden" id="pBmnu" value="3.845">
+<input type="hidden" id="pBmnrBase" value="12.900">
+
 <main class="container">
 
-  <!-- SECTION 1: LIVE SNAPSHOT KPI BAR (Mobile-first 2x3, Desktop 6x1) -->
+  <!-- 6-CARD LIVE COMMAND DECK -->
+  <section class="kpi-6">
+    <div class="k-card" style="--accent: var(--amber);">
+      <div class="k-top"><span class="k-lbl">BTC 实时价 (USD)</span><span class="k-badge" id="hdrBtcSrc">实时</span></div>
+      <div class="k-val mono c-o" id="hdrBtcVal">$--</div>
+      <div class="k-sub mono" id="hdrBtcSub">Binance 3秒直连</div>
+    </div>
+    <div class="k-card" style="--accent: var(--blue);">
+      <div class="k-top"><span class="k-lbl">ETH 实时价 (USD)</span><span class="k-badge" id="hdrEthChg">--</span></div>
+      <div class="k-val mono c-b" id="hdrEthVal">$--</div>
+      <div class="k-sub mono" id="hdrEthSub">DVOL --</div>
+    </div>
+    <div class="k-card" style="--accent: var(--cyan);">
+      <div class="k-top"><span class="k-lbl">BMNR 正股锚定</span><span class="k-badge" style="color:var(--cyan);background:var(--cyan-bg);border-color:var(--cyan-bd);">1X 标的</span></div>
+      <div class="k-val mono c-c" id="hdrBmnrVal">$--</div>
+      <div class="k-sub mono" id="hdrBmnrSub">IV -- · HV --</div>
+    </div>
+    <div class="k-card" style="--accent: var(--violet); background: linear-gradient(180deg, #faf5ff 0%, #ffffff 70%);">
+      <div class="k-top"><span class="k-lbl c-p">BMNU 2X 实时价</span><span class="k-badge" id="hdrBmnuStateBadge">--</span></div>
+      <div class="k-val mono c-p" id="hdrBmnuVal">$--</div>
+      <div class="k-sub mono" id="hdrBmnuSub">日内 --</div>
+    </div>
+    <div class="k-card" style="--accent: var(--emerald); background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 70%);">
+      <div class="k-top"><span class="k-lbl">底层 BMNR mNAV</span><span class="k-badge" id="hdrMnavBadge">--</span></div>
+      <div class="k-val mono c-g" id="hdrMnavVal">0.000x</div>
+      <div class="k-sub mono" id="hdrNavPerShSub">每股 NAV $--</div>
+    </div>
+    <div class="k-card" style="--accent: var(--rose); padding: 10px 12px;">
+      <div class="k-top"><span class="k-lbl">BMNU 2X 套利与爆仓红线</span></div>
+      <div class="redline-rows mono">
+        <div class="rl-item rl-up">
+          <span>1xNAV回归: <strong id="hdrArbUp" class="c-g">--</strong></span>
+          <span class="c-m">BMNU <strong id="hdrArbUpTarget" class="c-p">$--</strong></span>
+        </div>
+        <div class="rl-item rl-dn">
+          <span class="c-r">-50%归零: <strong>正股$<span id="hdrWipeoutBmnr">--</span></strong></span>
+          <span class="c-m">ETH <strong id="hdrArbDownTarget" class="c-t">$--</strong></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ASSET TREASURY & 2X LEVERAGE ENGINE BENTO DECK -->
   <section class="card">
-    <div class="card-top-row">
-      <div class="live-dot-wrap">
-        <span class="live-dot"></span>
-        <span id="liveStatusText">实时报价加载中...</span>
-      </div>
-      <div class="disc-block">
-        <div class="disc-lbl" id="discLabel">较净资产折溢价 (DISCOUNT / PREMIUM)</div>
-        <div class="disc-val dn" id="cardDisc">--%</div>
-      </div>
-    </div>
-
-    <div class="kpi-strip">
-      <div class="tile highlight">
-        <div class="tile-lbl">实时 mNAV 倍数</div>
-        <div class="tile-val" id="cardMnav">--×</div>
-        <div class="tile-sub" id="cardMnavSub">1.000× 为平价线</div>
-      </div>
-      <div class="tile">
-        <div class="tile-lbl">BMNR 股价</div>
-        <div class="tile-val" id="cardBmnrPx">$--</div>
-        <div class="tile-sub" id="cardBmnrSub">1D -- · 1M --</div>
-      </div>
-      <div class="tile">
-        <div class="tile-lbl">每股净资产 (NAV/股)</div>
-        <div class="tile-val" id="cardNavSh">$--</div>
-        <div class="tile-sub" id="cardEthPerSh">含 -- ETH/股</div>
-      </div>
-      <div class="tile">
-        <div class="tile-lbl">ETH 实时现货</div>
-        <div class="tile-val" id="cardEthPx">$--</div>
-        <div class="tile-sub" id="cardEthSub">5秒自动刷新</div>
-      </div>
-      <div class="tile">
-        <div class="tile-lbl">BMNU (2X ETF)</div>
-        <div class="tile-val" id="cardBmnuPx">$--</div>
-        <div class="tile-sub" id="cardBmnuSub">2倍做多锚定参考</div>
-      </div>
-      <div class="tile">
-        <div class="tile-lbl">总市值 / 总 NAV</div>
-        <div class="tile-val" id="cardMcapNav">$--</div>
-        <div class="tile-sub" id="cardNavSub">总NAV $--</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 2: HERO FULL-WIDTH MULTI-TIMEFRAME BMNR mNAV HISTORICAL REVIEW CHART -->
-  <section class="card" id="mnav-chart-section">
-    <div class="chart-hdr">
+    <div class="deck-toggle-bar">
       <div>
-        <div class="chart-kicker">BMNR 历史 mNAV 多周期回顾走势图（免本地 OpenD · 手机/电脑通用）</div>
-        <div class="chart-sub-note" id="chartSubNote">绿涨红跌 K 线 = 历史 mNAV 波动区间 ｜ 虚线 = 1.000× 净资产平价线（悬停或手指点按查看各时间点明细）</div>
+        <div class="card-title">🏛️ 底层 BMNR 核心资产底座 & 2X 杠杆引擎参数</div>
+        <div class="card-sub">已按你的资产表默认填入（6,117,059 ETH · 216 BTC · 6.20亿股 · $1.85亿现金 · $2.90亿关联股），点击 🔒 可随时解锁微调并自动本地记忆</div>
       </div>
-      <div class="ctrl-row">
-        <div class="seg-ctrl" aria-label="图表模式">
-          <button class="seg-btn mode-active" data-mode="mnav" onclick="setChartMode('mnav')">mNAV K线</button>
-          <button class="seg-btn" data-mode="ratio" onclick="setChartMode('ratio')">BMNR/ETH 双轴</button>
-        </div>
-        <div class="seg-ctrl" aria-label="时间周期">
-          <button class="seg-btn" data-tf="15m" onclick="setTf('15m')">15分</button>
-          <button class="seg-btn" data-tf="1H" onclick="setTf('1H')">1小时</button>
-          <button class="seg-btn" data-tf="4H" onclick="setTf('4H')">4小时</button>
-          <button class="seg-btn active" data-tf="1D" onclick="setTf('1D')">1天</button>
-          <button class="seg-btn" data-tf="1W" onclick="setTf('1W')">1周</button>
-        </div>
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+        <span class="pill-tag pill-violet">BMNU 有效杠杆敞口 = 2.00x 底层资产</span>
+        <button class="act-btn" onclick="resetDefaultParams()" title="恢复默认资产底座参数">↺ 恢复默认参数</button>
+        <button class="act-btn" id="toggleDeckBtn" onclick="toggleAssetDeck()">收起参数面板</button>
       </div>
     </div>
 
-    <!-- Crosshair / Touch Live Readout Bar -->
-    <div class="readout-bar" id="readoutBar">
-      <div class="ro-item"><span class="ro-k">时间(BJT)</span><span class="ro-v" id="roTime">--</span></div>
-      <div class="ro-item"><span class="ro-k">mNAV</span><span class="ro-v" id="roMnav">--×</span></div>
-      <div class="ro-item"><span class="ro-k">折溢价</span><span class="ro-v" id="roDisc">--%</span></div>
-      <div class="ro-item"><span class="ro-k">BMNR</span><span class="ro-v" id="roBmnr">$--</span></div>
-      <div class="ro-item"><span class="ro-k">ETH</span><span class="ro-v" id="roEth">$--</span></div>
-      <div class="ro-item"><span class="ro-k">每股NAV</span><span class="ro-v" id="roNav">$--</span></div>
-    </div>
-
-    <!-- Interactive Chart Canvas -->
-    <div class="tv-chart-box" id="mainChart"></div>
-
-    <!-- Dynamic Period Statistics Strip -->
-    <div class="stats-strip">
-      <div class="stat-pill">
-        <div class="stat-k" id="stCurLbl">当前周期收盘 mNAV</div>
-        <div class="stat-v" id="stCur">--×</div>
-        <div class="stat-s" id="stCurDisc">折溢价 --%</div>
-      </div>
-      <div class="stat-pill">
-        <div class="stat-k">区间最高 mNAV</div>
-        <div class="stat-v up" id="stHigh">--×</div>
-        <div class="stat-s" id="stHighDt">--</div>
-      </div>
-      <div class="stat-pill">
-        <div class="stat-k">区间最低 mNAV</div>
-        <div class="stat-v dn" id="stLow">--×</div>
-        <div class="stat-s" id="stLowDt">--</div>
-      </div>
-      <div class="stat-pill">
-        <div class="stat-k">区间平均 mNAV</div>
-        <div class="stat-v" id="stAvg">--×</div>
-        <div class="stat-s" id="stCount">共 -- 根K线</div>
-      </div>
-      <div class="stat-pill">
-        <div class="stat-k">当前区间分位</div>
-        <div class="stat-v" id="stPct">--%</div>
-        <div class="stat-s">越低越接近区间底</div>
-      </div>
-      <div class="stat-pill">
-        <div class="stat-k">区间 mNAV 变化</div>
-        <div class="stat-v" id="stChg">--%</div>
-        <div class="stat-s" id="stTfRange">周期范围</div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 3: MOBILE-FRIENDLY HISTORICAL mNAV REVIEW TABLE -->
-  <section class="card" id="history-table-section">
-    <div class="chart-hdr">
-      <div>
-        <div class="chart-kicker" id="tblTitle">历史 mNAV 节点回顾明细表（当前周期：1天）</div>
-        <div class="chart-sub-note">手机端无需悬停即可直接按时间倒序回溯每个节点的 BMNR 股价、ETH 价格、每股 NAV 与 mNAV 折溢价</div>
-      </div>
-      <div class="seg-ctrl">
-        <button class="seg-btn active" id="tblLim24" onclick="setTableLimit(24)">最近24条</button>
-        <button class="seg-btn" id="tblLim60" onclick="setTableLimit(60)">最近60条</button>
-        <button class="seg-btn" id="tblLimAll" onclick="setTableLimit(999)">全部</button>
-      </div>
-    </div>
-
-    <div class="table-wrap">
-      <table class="hist-tbl">
-        <thead>
-          <tr>
-            <th>时间 (北京时间)</th>
-            <th>BMNR 股价</th>
-            <th>ETH 现货</th>
-            <th>每股 NAV</th>
-            <th>mNAV 倍数</th>
-            <th>折溢价率</th>
-          </tr>
-        </thead>
-        <tbody id="histTableBody">
-          <tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:24px;">数据加载中...</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- SECTION 4: VOLATILITY GAUGES (BMNR IV & ETH DVOL) -->
-  <section class="grid-2" id="vol-section">
-    <div class="card">
-      <div class="chart-hdr">
-        <div>
-          <div class="chart-kicker">BMNR 波动率分位（IV RANK / IV PERCENTILE）</div>
-          <div class="chart-sub-note">BMNR 30日隐含波动率（CBOE 实盘）与历史区间对比</div>
-        </div>
-        <div class="seg-ctrl">
-          <button class="seg-btn active" id="bmnrWin1Y" onclick="setBmnrVolWin('1Y')">1年</button>
-          <button class="seg-btn" id="bmnrWin3M" onclick="setBmnrVolWin('3M')">3月</button>
-        </div>
-      </div>
-      <div class="gauge-grid">
-        <div class="gauge-col">
-          <div class="gauge-title">IV 排名（IV Rank）</div>
-          <div class="gauge-desc">当前 IV 在所选周期高低区间内的相对位置。</div>
-          <div class="gauge-svg-wrap" id="gaugeBmnrRank"></div>
-          <div class="gauge-readout" id="valBmnrRank">--</div>
-        </div>
-        <div class="gauge-col">
-          <div class="gauge-title">IV 百分位（IV Percentile）</div>
-          <div class="gauge-desc">过去周期内波动率低于当前水平的交易日占比。</div>
-          <div class="gauge-svg-wrap" id="gaugeBmnrPct"></div>
-          <div class="gauge-readout" id="valBmnrPct">--%</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="chart-hdr">
-        <div>
-          <div class="chart-kicker">ETH DVOL 波动率分位（Deribit 官方指数）</div>
-          <div class="chart-sub-note">以太坊 30日隐含波动率指数 DVOL（过去 1 年实盘）</div>
-        </div>
-        <div class="seg-ctrl">
-          <button class="seg-btn active" id="ethWin1Y" onclick="setEthVolWin('1Y')">1年</button>
-          <button class="seg-btn" id="ethWin3M" onclick="setEthVolWin('3M')">3月</button>
-        </div>
-      </div>
-      <div class="gauge-grid">
-        <div class="gauge-col">
-          <div class="gauge-title">DVOL 排名（IV Rank）</div>
-          <div class="gauge-desc">当前 ETH DVOL 在所选时间窗口高低区间内的位置。</div>
-          <div class="gauge-svg-wrap" id="gaugeEthRank"></div>
-          <div class="gauge-readout" id="valEthRank">--</div>
-        </div>
-        <div class="gauge-col">
-          <div class="gauge-title">DVOL 百分位（IV Percentile）</div>
-          <div class="gauge-desc">过去周期内 ETH DVOL 低于当前值的天数百分比。</div>
-          <div class="gauge-svg-wrap" id="gaugeEthPct"></div>
-          <div class="gauge-readout" id="valEthPct">--%</div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- SECTION 5: IV vs HV CHART + BITMINE TREASURY BREAKDOWN -->
-  <section class="grid-2" id="treasury-section">
-    <div class="card">
-      <div class="chart-hdr">
-        <div>
-          <div class="chart-kicker">BMNR 波动率对比（30日隐含 IV vs 历史 HV）</div>
-          <div class="chart-sub-note" id="ivHvSub">薄荷绿线 = IV30 ｜ 靛蓝线 = HV30（当前 --% / --%）</div>
-        </div>
-        <div class="seg-ctrl">
-          <button class="seg-btn active" data-ivw="1Y" onclick="setIvHvWin('1Y')">1年</button>
-          <button class="seg-btn" data-ivw="6M" onclick="setIvHvWin('6M')">6月</button>
-          <button class="seg-btn" data-ivw="3M" onclick="setIvHvWin('3M')">3月</button>
-        </div>
-      </div>
-      <div class="tv-chart-box" id="ivHvChart" style="height:260px;"></div>
-    </div>
-
-    <div class="card">
-      <div class="chart-hdr">
-        <div>
-          <div class="chart-kicker">BitMine 数字资产国库明细（BitMine IR · SEC）</div>
-          <div class="chart-sub-note" id="treasuryAsOf">披露截止：-- ｜ 云端同步：--</div>
-        </div>
-        <span class="nav-pill" style="font-size:11px;padding:4px 10px;">无期权精简版</span>
-      </div>
-
-      <div class="detail-list">
-        <div class="detail-row">
-          <div class="detail-k">以太坊持仓（ETH）<small id="detEthSub">占全网总供应 --% · 1 ETH ≈ -- 股</small></div>
-          <div class="detail-v"><span id="detEthCnt">--</span><small id="detEthUsd">$--</small></div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-k">预计 ETH 质押年化产出<small>按 85% 质押 · 2.57% 年化估算</small></div>
-          <div class="detail-v" style="color:#0f766e;"><span id="detStakeEth">-- ETH/年</span><small id="detStakeUsd">$-- / 年</small></div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-k">比特币持仓（BTC）<small>按实时 BTC 现货计价</small></div>
-          <div class="detail-v"><span id="detBtcCnt">-- BTC</span><small id="detBtcUsd">$--</small></div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-k">战略投资与股权（Moonshots）<small>Beast Industries ($1.80亿) + Eightco / ORBS ($5,400万)</small></div>
-          <div class="detail-v"><span>$2.34亿</span><small>$234,000,000</small></div>
-        </div>
-        <div class="detail-row">
-          <div class="detail-k">现金及有价证券（Cash）<small>公司账面流动资金</small></div>
-          <div class="detail-v"><span id="detCash">$2.11亿</span><small>用于日常运营与回购/增持</small></div>
-        </div>
-      </div>
-
-      <div class="pr-box" id="prBox">最新公告加载中...</div>
-    </div>
-  </section>
-
-  <!-- SECTION 6: INTERACTIVE mNAV VALUATION CALCULATOR -->
-  <section class="card" id="calc-section">
-    <div class="chart-hdr">
-      <div>
-        <div class="chart-kicker">交互式 mNAV 估值推演计算器（含 BMNU 2X 理论弹性参考）</div>
-        <div class="chart-sub-note">拖动滑块模拟不同 ETH 现货价格与 mNAV 倍数，快速测算 BMNR 目标股价与涨跌空间</div>
-      </div>
-      <div class="preset-btns">
-        <button class="preset-btn" onclick="applyPreset(1550, 1.0)">ETH $1,550 · 1.00×</button>
-        <button class="preset-btn" onclick="applyPreset(2200, 1.0)">ETH $2,200 · 1.00×</button>
-        <button class="preset-btn" onclick="applyPreset(3000, 1.1)">ETH $3,000 · 1.10×</button>
-        <button class="preset-btn" onclick="applyPreset(4500, 1.25)">ETH $4,500 · 1.25×</button>
-      </div>
-    </div>
-
-    <div class="calc-grid">
-      <div class="slider-group">
-        <div class="slider-row">
-          <div class="slider-hdr">
-            <span>假设 ETH 现货价格</span>
-            <span class="slider-val" id="calcEthLbl">$--</span>
+    <div id="assetDeckBody" class="bento-2">
+      <!-- Left: Core Crypto Holdings & Implied Floors -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="sub-grid-2">
+          <div class="param-box tint-blue">
+            <div class="pb-top">
+              <span>ETH 持仓总额（枚）</span>
+              <span class="lock-btn" onclick="toggleLock('pEthQty', this)" title="点击解锁或锁定修改">🔒</span>
+            </div>
+            <input type="number" class="inline-input mono c-b" id="pEthQty" value="6117059" readonly oninput="runAll()"/>
+            <div class="mono c-b" style="font-size:11px;opacity:0.85;" id="pEthQtyCn">≈ 611.71 万枚</div>
+            <div class="pb-div">
+              <div style="font-size:10.5px;color:var(--muted);font-weight:700;">ETH 资产公允价值</div>
+              <div class="mono" style="font-size:14.5px;font-weight:900;" id="dEthAssetVal">$--</div>
+              <div class="mono c-b" style="font-size:11px;font-weight:700;" id="dEthAssetValCn">≈ -- USD</div>
+            </div>
           </div>
-          <input type="range" id="sliderEth" min="800" max="8000" step="50" value="2000" oninput="updateCalc()"/>
-        </div>
-        <div class="slider-row">
-          <div class="slider-hdr">
-            <span>假设 mNAV 倍数（1.00× = 净资产平价）</span>
-            <span class="slider-val" id="calcMnavLbl">1.00×</span>
+
+          <div class="param-box tint-amber">
+            <div class="pb-top">
+              <span>BTC 持仓总额（枚）</span>
+              <span class="lock-btn" onclick="toggleLock('pBtcQty', this)" title="点击解锁或锁定修改">🔒</span>
+            </div>
+            <input type="number" class="inline-input mono c-o" id="pBtcQty" value="216" readonly oninput="runAll()"/>
+            <div class="mono c-o" style="font-size:11px;opacity:0.85;" id="pBtcQtyCn">≈ 216 枚</div>
+            <div class="pb-div">
+              <div style="font-size:10.5px;color:var(--muted);font-weight:700;">BTC 资产公允价值</div>
+              <div class="mono" style="font-size:14.5px;font-weight:900;" id="dBtcAssetVal">$--</div>
+              <div class="mono c-o" style="font-size:11px;font-weight:700;" id="dBtcAssetValCn">≈ -- USD</div>
+            </div>
           </div>
-          <input type="range" id="sliderMnav" min="0.50" max="2.20" step="0.02" value="1.00" oninput="updateCalc()"/>
+        </div>
+
+        <div class="sub-grid-2">
+          <div class="param-box">
+            <div class="pb-top">
+              <span>纯 ETH 账面价（剥离其他资产）</span>
+              <span class="k-badge" id="dImpliedNetDiscount">--</span>
+            </div>
+            <div class="mono c-b" style="font-size:21px;font-weight:900;">$<span id="dImpliedNet">--</span></div>
+            <div class="mono c-m" style="font-size:11px;font-weight:700;">正股纯ETH托底: <strong class="c-t">$<span id="dImpliedNetStk">--</span></strong> ｜ BMNU: <strong class="c-p">$<span id="dImpliedNetBmnu">--</span></strong></div>
+          </div>
+
+          <div class="param-box tint-violet">
+            <div class="pb-top">
+              <span>全资产折算总价（含每股 NAV）</span>
+              <span class="k-badge" id="dGrossPremiumBadge">--</span>
+            </div>
+            <div class="mono c-p" style="font-size:21px;font-weight:900;">$<span id="dImpliedGross">--</span></div>
+            <div class="mono c-m" style="font-size:11px;font-weight:700;">每股NAV: <strong class="c-t">$<span id="dImpliedGrossNav">--</span></strong> ｜ <strong class="c-t"><span id="dImpliedGrossEth">--</span></strong> ETH/股</div>
+          </div>
         </div>
       </div>
 
-      <div class="calc-result">
-        <div class="calc-res-lbl">推算 BMNR 理论目标股价</div>
-        <div class="calc-res-big" id="calcTargetPx">$--</div>
-        <div class="calc-res-sub">
-          <div><span>BMNR 较现价涨跌</span><strong id="calcUpside" style="color:#34d399">--%</strong></div>
-          <div><span>对应每股 NAV</span><strong id="calcNavSh">$--</strong></div>
-          <div><span>对应总 NAV</span><strong id="calcTotalNav">$--</strong></div>
-          <div><span>BMNU 2X 理论幅度参考</span><strong id="calcBmnuRef" style="color:#fbbf24">--%</strong></div>
+      <!-- Right: Balance Sheet, ATM Dilution & 2X Engine -->
+      <div style="display:flex;flex-direction:column;gap:10px;">
+        <div class="sub-grid-3">
+          <div class="param-box">
+            <div class="pb-top"><span>总流通股本</span><span class="lock-btn" onclick="toggleLock('pShares', this)">🔒</span></div>
+            <input type="number" class="inline-input sm mono" id="pShares" value="620000000" readonly oninput="runAll()"/>
+            <div class="mono c-g" style="font-size:11px;font-weight:700;" id="dSharesYi">≈ 6.20 亿 股</div>
+          </div>
+          <div class="param-box">
+            <div class="pb-top"><span>现金及负债 (USD)</span><span class="lock-btn" onclick="toggleLock('pCash', this)">🔒</span></div>
+            <input type="number" class="inline-input sm mono" id="pCash" value="185000000" readonly oninput="runAll()"/>
+            <div class="mono c-g" style="font-size:11px;font-weight:700;" id="pCashYi">≈ 1.85 亿 USD</div>
+          </div>
+          <div class="param-box">
+            <div class="pb-top"><span>关联公司股票 (USD)</span><span class="lock-btn" onclick="toggleLock('pAffStock', this)">🔒</span></div>
+            <input type="number" class="inline-input sm mono" id="pAffStock" value="290000000" readonly oninput="runAll()"/>
+            <div class="mono c-g" style="font-size:11px;font-weight:700;" id="pAffStockYi">≈ 2.90 亿 USD</div>
+          </div>
+        </div>
+
+        <div class="sub-grid-3">
+          <div class="param-box tint-amber">
+            <div class="pb-top"><span class="c-o">本次ATM新增股本</span><span class="lock-btn" onclick="toggleLock('pAtmNew', this)">🔒</span></div>
+            <input type="number" class="inline-input sm mono c-o" id="pAtmNew" value="0" readonly oninput="runAll()"/>
+            <div class="mono c-o" style="font-size:11px;font-weight:700;" id="pAtmNewCn">≈ 0.00 股</div>
+          </div>
+          <div class="param-box tint-amber">
+            <div class="pb-top"><span class="c-o">增发后每股ETH含量</span></div>
+            <div class="mono c-o" style="font-size:16.5px;font-weight:900;margin-top:2px;" id="dAtmEth">--</div>
+            <div class="c-m" style="font-size:10.5px;">ETH / 股</div>
+          </div>
+          <div class="param-box tint-rose">
+            <div class="pb-top"><span class="c-r">股东稀释 & 2X冲击</span></div>
+            <div class="mono c-r" style="font-size:15.5px;font-weight:900;margin-top:2px;" id="dDilut">0.00%</div>
+            <div class="mono c-r" style="font-size:11px;font-weight:700;" id="dDilutPrice">2X预估: $--</div>
+          </div>
+        </div>
+
+        <!-- 2X Leverage Algorithm Selector -->
+        <div class="param-box tint-violet" style="flex-direction:row;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;">
+          <div style="flex:1;min-width:200px;display:flex;flex-direction:column;gap:4px;">
+            <label style="font-size:11px;font-weight:800;color:var(--violet);">⚡ BMNU 2X 杠杆推演算法</label>
+            <select class="inp" id="levMode" onchange="onLevModeChange()" style="border-color:var(--violet-bd);padding:6px 10px;font-size:12px;">
+              <option value="linear" selected>🎯 标准线性 2X (1 + 2 × 正股涨跌幅)</option>
+              <option value="compound">📉 多日复利 + 波动率损耗 (每日再平衡模型)</option>
+            </select>
+          </div>
+          <div id="compoundParamsWrap" style="display:none;gap:8px;align-items:center;flex-wrap:wrap;">
+            <div style="width:76px;">
+              <div style="font-size:10px;color:var(--muted);font-weight:700;">年化波动%</div>
+              <input type="number" class="inp mono" id="pVol" value="95" min="0" max="300" step="5" oninput="runAll()" style="padding:5px 7px;font-size:12px;color:var(--violet);"/>
+            </div>
+            <div style="width:72px;">
+              <div style="font-size:10px;color:var(--muted);font-weight:700;">持有天数</div>
+              <input type="number" class="inp mono" id="pHoldDays" value="30" min="1" max="1000" step="1" oninput="runAll()" style="padding:5px 7px;font-size:12px;color:var(--violet);"/>
+            </div>
+            <div>
+              <div style="font-size:10px;color:var(--muted);font-weight:700;">预计损耗</div>
+              <div class="mono c-o" style="font-size:13px;font-weight:900;padding-top:3px;" id="dDecayFactor">-10.7%</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Total NAV + Dehydration -->
+        <div style="display:grid;grid-template-columns:2.4fr 1fr;gap:10px;">
+          <div class="param-box tint-emerald">
+            <div class="pb-top"><span class="c-g">期末总资产公允资产净值 NAV (USD)</span></div>
+            <div class="mono" style="font-size:22px;font-weight:900;color:#064e3b;" id="dNavTotalVal">$--</div>
+            <div class="mono c-g" style="font-size:11.5px;font-weight:800;" id="dNavTotalYi">≈ -- USD</div>
+          </div>
+          <div class="param-box tint-rose">
+            <div class="pb-top"><span class="c-r">脱水系数 (%)</span></div>
+            <input type="number" class="inline-input mono c-r" id="pDehyd" value="0" min="0" max="100" oninput="runAll()" style="border:1px solid var(--rose-bd);background:#fff;border-radius:7px;padding:2px 8px;font-size:18px;"/>
+            <div class="c-r" style="font-size:10.5px;font-weight:700;">资产水分剔除 %</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5-TAB NAVIGATION BAR -->
+  <nav class="nav-tabs-wrap" role="tablist">
+    <button class="nav-tab active" data-tab="t-hist" onclick="switchTab('t-hist', this)">📈 mNAV 历史多周期回顾</button>
+    <button class="nav-tab" data-tab="t-console" onclick="switchTab('t-console', this)">🏛️ BMNU 2X 投资主控台</button>
+    <button class="nav-tab" data-tab="t-matrix" onclick="switchTab('t-matrix', this)">🎯 mNAV 核心防线矩阵</button>
+    <button class="nav-tab" data-tab="t-btc" onclick="switchTab('t-btc', this)">📐 ETH/BTC 历史比值矩阵</button>
+    <button class="nav-tab" data-tab="t-wp" onclick="switchTab('t-wp', this)">📖 2X 杠杆量化白皮书</button>
+  </nav>
+
+  <!-- =========================================================
+       TAB 1: MULTI-TIMEFRAME mNAV HISTORICAL REVIEW + VOLATILITY
+       ========================================================= -->
+  <section id="t-hist" class="pane active">
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">BMNR 历史 mNAV 多周期回顾走势图（按你的资产底座精准回算）</div>
+          <div class="card-sub" id="chartSubNote">绿涨红跌 K 线 = 历史 mNAV 波动区间 ｜ 灰虚线 = 1.000× 平价线（悬停或手机点按查看各时间点明细）</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div class="seg-ctrl">
+            <button class="seg-btn mode-active" data-mode="mnav" onclick="setChartMode('mnav')">mNAV K线</button>
+            <button class="seg-btn" data-mode="ratio" onclick="setChartMode('ratio')">BMNR/ETH 双轴</button>
+          </div>
+          <div class="seg-ctrl">
+            <button class="seg-btn" data-tf="15m" onclick="setTf('15m')">15分</button>
+            <button class="seg-btn" data-tf="1H" onclick="setTf('1H')">1小时</button>
+            <button class="seg-btn" data-tf="4H" onclick="setTf('4H')">4小时</button>
+            <button class="seg-btn active" data-tf="1D" onclick="setTf('1D')">1天</button>
+            <button class="seg-btn" data-tf="1W" onclick="setTf('1W')">1周</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="readout-bar mono">
+        <div class="ro-item"><span class="ro-k">时间(BJT)</span><span class="ro-v" id="roTime">--</span></div>
+        <div class="ro-item"><span class="ro-k">mNAV</span><span class="ro-v c-g" id="roMnav">--×</span></div>
+        <div class="ro-item"><span class="ro-k">折溢价</span><span class="ro-v" id="roDisc">--%</span></div>
+        <div class="ro-item"><span class="ro-k">BMNR</span><span class="ro-v c-c" id="roBmnr">$--</span></div>
+        <div class="ro-item"><span class="ro-k">ETH</span><span class="ro-v c-b" id="roEth">$--</span></div>
+        <div class="ro-item"><span class="ro-k">每股NAV</span><span class="ro-v" id="roNav">$--</span></div>
+      </div>
+
+      <div class="tv-chart-box" id="mainChart"></div>
+
+      <div class="stats-strip mono">
+        <div class="stat-pill"><div class="stat-k">当前周期收盘 mNAV</div><div class="stat-v" id="stCur">--×</div><div class="stat-s" id="stCurDisc">折溢价 --%</div></div>
+        <div class="stat-pill"><div class="stat-k">区间最高 mNAV</div><div class="stat-v c-g" id="stHigh">--×</div><div class="stat-s" id="stHighDt">--</div></div>
+        <div class="stat-pill"><div class="stat-k">区间最低 mNAV</div><div class="stat-v c-r" id="stLow">--×</div><div class="stat-s" id="stLowDt">--</div></div>
+        <div class="stat-pill"><div class="stat-k">区间平均 mNAV</div><div class="stat-v" id="stAvg">--×</div><div class="stat-s" id="stCount">共 -- 根K线</div></div>
+        <div class="stat-pill"><div class="stat-k">当前区间分位</div><div class="stat-v c-b" id="stPct">--%</div><div class="stat-s">越低越接近区间底</div></div>
+        <div class="stat-pill"><div class="stat-k">区间 mNAV 变化</div><div class="stat-v" id="stChg">--%</div><div class="stat-s" id="stTfRange">--</div></div>
+      </div>
+    </div>
+
+    <!-- Mobile-friendly Historical Review Table -->
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title" id="tblTitle">历史 mNAV 节点回顾明细表（当前周期：1天）</div>
+          <div class="card-sub">手机端免悬停倒序直看各周期节点 BMNR、ETH、每股 NAV 与 mNAV 折溢价</div>
+        </div>
+        <div class="seg-ctrl">
+          <button class="seg-btn active" id="tblLim24" onclick="setTableLimit(24)">最近24条</button>
+          <button class="seg-btn" id="tblLim60" onclick="setTableLimit(60)">最近60条</button>
+          <button class="seg-btn" id="tblLimAll" onclick="setTableLimit(999)">全部</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="clean-tbl mono">
+          <thead>
+            <tr>
+              <th>时间 (北京时间)</th>
+              <th>BMNR 股价</th>
+              <th>ETH 现货</th>
+              <th>每股 NAV</th>
+              <th>mNAV 倍数</th>
+              <th>折溢价率</th>
+            </tr>
+          </thead>
+          <tbody id="histTableBody">
+            <tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">数据加载中...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Volatility Gauges & IV vs HV -->
+    <div class="bento-2">
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">BMNR & ETH 波动率分位（CBOE IV30 / Deribit DVOL）</div>
+            <div class="card-sub" id="volSyncSub">当前 BMNR IV --% / HV --% ｜ ETH DVOL --</div>
+          </div>
+          <div class="seg-ctrl">
+            <button class="seg-btn active" id="volWin1Y" onclick="setVolWin('1Y')">1年</button>
+            <button class="seg-btn" id="volWin3M" onclick="setVolWin('3M')">3月</button>
+          </div>
+        </div>
+        <div class="gauge-grid">
+          <div class="gauge-col">
+            <div class="gauge-title">BMNR IV 排名 / 百分位</div>
+            <div class="gauge-desc" id="bmnrVolTxt">30日隐含波动率历史分位位置</div>
+            <div class="gauge-svg-wrap" id="gaugeBmnrRank"></div>
+            <div class="gauge-readout mono" id="valBmnrRank">--</div>
+          </div>
+          <div class="gauge-col">
+            <div class="gauge-title">ETH DVOL 排名 / 百分位</div>
+            <div class="gauge-desc" id="ethVolTxt">Deribit 官方以太坊波动率指数分位</div>
+            <div class="gauge-svg-wrap" id="gaugeEthRank"></div>
+            <div class="gauge-readout mono" id="valEthRank">--</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-hdr">
+          <div>
+            <div class="card-title">BMNR 波动率曲线（30日隐含 IV vs 历史 HV）</div>
+            <div class="card-sub">薄荷绿线 = IV30（可作复利损耗年化波动参考）｜ 靛蓝线 = HV30</div>
+          </div>
+          <div class="seg-ctrl">
+            <button class="seg-btn active" data-ivw="1Y" onclick="setIvHvWin('1Y')">1年</button>
+            <button class="seg-btn" data-ivw="6M" onclick="setIvHvWin('6M')">6月</button>
+            <button class="seg-btn" data-ivw="3M" onclick="setIvHvWin('3M')">3月</button>
+          </div>
+        </div>
+        <div class="tv-chart-box" id="ivHvChart" style="height:225px;"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 2: BMNU 2X ULTIMATE INVESTMENT CONSOLE (FULL SIMULATOR)
+       ========================================================= -->
+  <section id="t-console" class="pane">
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">🏛️ BMNU 2X 终极投资主控台（实时联动 & 仓位沙盘推演）</div>
+          <div class="card-sub">默认自动同步云端与 Binance 实时行情，也可单独点击任意字段的「同步中」切换为手动模拟推演</div>
+        </div>
+      </div>
+
+      <!-- Row 1: 4 Market Inputs -->
+      <div class="ctrl-grid">
+        <div class="field">
+          <label>
+            <span>ETH 市场价 (USD)</span>
+            <span class="act-btn is-live" id="btnManEth" onclick="toggleManual('t1Eth', this)">⚡ 同步中</span>
+          </label>
+          <div class="inp-wrap">
+            <span class="inp-pfx c-b">$</span>
+            <input type="number" class="inp lg has-pfx mono c-b" id="t1Eth" value="1539.87" data-manual="false" oninput="G('pEth').value=this.value; runAll();"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>
+            <span>BMNR 正股现价 (1X)</span>
+            <span class="act-btn is-live" id="btnManStk" onclick="toggleManual('t1Stk', this)">⚡ 同步中</span>
+          </label>
+          <div class="inp-wrap">
+            <span class="inp-pfx c-c">$</span>
+            <input type="number" class="inp lg has-pfx mono c-c" id="t1Stk" value="12.900" data-manual="false" oninput="onBmnrManualInput(this.value)"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>
+            <span class="c-p">BMNU 2X 现价 (USD)</span>
+            <span class="act-btn is-live" id="btnManBmnu" onclick="toggleManual('t1Bmnu', this)">⚡ 2X联动中</span>
+          </label>
+          <div class="inp-wrap">
+            <span class="inp-pfx c-p">$</span>
+            <input type="number" class="inp lg has-pfx mono c-p" id="t1Bmnu" value="3.845" data-manual="false" style="border-color:var(--violet-bd);" oninput="onBmnuManualInput(this.value)"/>
+          </div>
+        </div>
+        <div class="field">
+          <label>
+            <span>汇率 (USD兑RMB)</span>
+            <span class="act-btn is-live" id="btnManFx" onclick="toggleManual('pFx', this)">⚡ 同步中</span>
+          </label>
+          <div class="inp-wrap">
+            <span class="inp-pfx">¥</span>
+            <input type="number" class="inp lg has-pfx mono" id="pFx" value="7.25" step="0.01" data-manual="false" oninput="syncInv('fx'); runAll();"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 2: Dual-Currency Capital & Planned Cost -->
+      <div class="ctrl-grid">
+        <div class="field" style="flex:2;min-width:260px;">
+          <label>
+            <span>BMNU 计划投入金额（RMB ⇌ USD 双向联动）</span>
+            <select id="currencyMode" onchange="runAll()" style="border:1px solid var(--border);background:#fff;border-radius:6px;padding:2px 6px;font-size:11px;font-weight:700;color:var(--slate);">
+              <option value="dual" selected>面板显示: 双币种同显</option>
+              <option value="usd">面板显示: 仅看美元 (USD)</option>
+              <option value="rmb">面板显示: 仅看人民币 (RMB)</option>
+            </select>
+          </label>
+          <div style="display:flex;align-items:center;gap:8px;">
+            <div class="inp-wrap" style="flex:1;">
+              <span class="inp-pfx">¥</span>
+              <input type="number" class="inp lg has-pfx mono" id="pInv" value="100000" oninput="syncInv('rmb'); runAll();"/>
+            </div>
+            <span style="font-weight:900;color:var(--muted);">⇌</span>
+            <div class="inp-wrap" style="flex:1;">
+              <span class="inp-pfx">$</span>
+              <input type="number" class="inp lg has-pfx mono" id="pInvUsd" value="13793.10" oninput="syncInv('usd'); runAll();"/>
+            </div>
+          </div>
+        </div>
+        <div class="field" style="min-width:200px;">
+          <label><span class="c-p">BMNU 计划买入成本价 (USD)</span><span class="act-btn is-violet" onclick="G('pCost').value=gN('pBmnu').toFixed(3);runAll();">填入现价</span></label>
+          <div class="inp-wrap">
+            <span class="inp-pfx c-p">$</span>
+            <input type="number" class="inp lg has-pfx mono c-p" id="pCost" value="3.845" step="0.01" style="border-color:var(--violet-bd);background:var(--violet-bg);" oninput="runAll()"/>
+          </div>
+        </div>
+      </div>
+
+      <!-- Row 3: Dual Target Sliders -->
+      <div style="display:flex;flex-wrap:wrap;gap:12px;">
+        <div class="slider-card">
+          <div style="display:flex;align-items:center;gap:8px;">
+            <strong style="font-size:12.5px;white-space:nowrap;">ETH 目标预期 ($)</strong>
+            <span id="ethTgtSyncBtn" class="act-btn is-live" onclick="toggleEthTgtSync()">⚡ 同步现价</span>
+          </div>
+          <input type="range" id="sEthTgt" min="800" max="25000" step="10" value="1540" oninput="syncEth('slider')"/>
+          <input type="number" id="iEthTgt" class="inp mono" value="1540" style="width:92px;text-align:center;" oninput="syncEth('input')"/>
+        </div>
+
+        <div class="slider-card">
+          <strong class="c-p" style="font-size:12.5px;white-space:nowrap;">底层 BMNR 目标 mNAV</strong>
+          <input type="range" id="sMnavTgtMain" min="0.30" max="4.00" step="0.01" value="1.00" oninput="setGlobalMnav(this.value)"/>
+          <div style="display:flex;align-items:center;gap:4px;">
+            <input type="number" id="pTargetMnav" class="inp mono c-p" value="1.00" step="0.01" style="width:74px;text-align:center;border-color:var(--violet-bd);background:var(--violet-bg);" oninput="setGlobalMnav(this.value)"/>
+            <strong class="c-p">×</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- 42-Button High-Density mNAV Quick Order Grid -->
+      <div>
+        <div class="card-hdr" style="margin-bottom:8px;">
+          <span style="font-size:12.5px;font-weight:800;">实战推演：快速对照当前 ETH 目标下的 <span class="c-p">BMNU 2X 挂单价</span>（下方小字为 BMNR 正股对应价）</span>
+          <span id="simMnavSyncHint" style="font-size:11.5px;font-weight:700;color:var(--blue);">⚡ 已同步 ETH 现价实时刷新挂单价</span>
+        </div>
+        <div class="mnav-42 mono" id="simMnavBtns"></div>
+      </div>
+
+      <!-- 6 Key Metric Cards -->
+      <div class="metric-6 mono" id="metric6"></div>
+
+      <!-- Position PnL & Risk Detail Grid -->
+      <div style="background:var(--subtle);border:1px solid var(--border);border-radius:13px;padding:14px 18px;">
+        <div style="font-size:13px;font-weight:900;margin-bottom:6px;">BMNU 2X 仓位盈亏与风控详情对比</div>
+        <div class="detail-grid mono" id="detailGrid"></div>
+      </div>
+
+      <!-- Current Account Floating PnL Status -->
+      <div id="currentPnlBox" class="pnl-banner"></div>
+    </div>
+
+    <!-- Quick Reference Tables -->
+    <div class="card">
+      <div class="card-title">固定 ETH 目标价 × 不同情绪倍数 (mNAV) — BMNR 正股 & BMNU 2X 双轨对照</div>
+      <div class="table-wrap" style="max-height:none;" id="table2"></div>
+    </div>
+    <div class="card">
+      <div class="card-title">不同 ETH 宏观剧本 × 固定情绪倍数 (mNAV) — BMNR 正股 & BMNU 2X 价值推演</div>
+      <div class="table-wrap" style="max-height:none;" id="table1"></div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 3: BMNU 2X & BMNR mNAV CORE DEFENSE MATRIX
+       ========================================================= -->
+  <section id="t-matrix" class="pane">
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">🎯 BMNU 2X & 正股 mNAV 核心防线对照矩阵</div>
+          <div class="card-sub">实时映射底层 ETH 价格 × 折价防线 / 实盘 mNAV / 自定义 mNAV，支持实盘十字定位与行情暂停冻结</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button id="matrixLocateAgainBtn" class="act-btn is-blue" style="display:none;" onclick="triggerMatrixLocate()">🎯 再次定位</button>
+          <button id="matrixLiveSyncBtn" class="act-btn is-live" onclick="toggleMatrixLiveSync()">⚡ 实盘同步中 (点击关闭)</button>
+          <button id="matrixPauseBtn" class="act-btn" onclick="toggleMatrixPause()">⏸️ 暂停刷新</button>
+        </div>
+      </div>
+
+      <div class="ctrl-grid">
+        <div class="field">
+          <label>
+            <span>ETH 起始价格 ($)</span>
+            <span id="mStartSyncBtn" class="act-btn is-manual" style="padding:2px 6px;font-size:10.5px;" onclick="toggleMatrixStartSync(this)">✍️ 已手动</span>
+          </label>
+          <input class="inp mono" type="number" id="mStart" value="800" step="100" oninput="onMatrixStartInput()"/>
+        </div>
+        <div class="field">
+          <label><span>ETH 终止价格 ($)</span></label>
+          <input class="inp mono" type="number" id="mEnd" value="25000" step="500" oninput="onMatrixControlChange()"/>
+        </div>
+        <div class="field">
+          <label><span>ETH 价格推演间距</span></label>
+          <select class="inp" id="mStep" onchange="onMatrixStepChange()">
+            <option value="auto">系统智能跳级</option>
+            <option value="50" selected>极精细: 每次 +$50</option>
+            <option value="100">高精细: 每次 +$100</option>
+            <option value="200">中等: 每次 +$200</option>
+            <option value="500">平滑: 每次 +$500</option>
+            <option value="1000">大跨度: 每次 +$1000</option>
+            <option value="custom">自定义: 每次 +$X</option>
+          </select>
+        </div>
+        <div class="field" id="mCustomStepWrap" style="display:none;max-width:120px;">
+          <label><span>自定义加价 ($)</span></label>
+          <input class="inp mono" type="number" id="mCustomStep" value="25" min="1" step="5" oninput="onMatrixControlChange()"/>
+        </div>
+        <div class="field">
+          <label><span>显示区间跨度 (mNAV)</span></label>
+          <select class="inp" id="mMode" onchange="onMatrixControlChange()">
+            <option value="screenshot" selected>🎯 经典防线格式 (0.5-1.0 区间)</option>
+            <option value="bull_start">🌱 价值回归与牛市起点 (1.0-2.0 区间)</option>
+            <option value="super_bull">🚀 机构狂暴牛市 (2.0-3.0 区间)</option>
+            <option value="crazy_bull">🔥 史诗级泡沫 (3.0-4.0 区间)</option>
+          </select>
+        </div>
+        <div class="field" style="min-width:130px;">
+          <label><span class="c-b">自定义 mNAV (倍)</span></label>
+          <input class="inp mono c-b" type="number" id="mCustomMnav" value="0.79" step="0.01" min="0.05" placeholder="如 0.79 或 1.25" style="border-color:var(--blue-bd);background:var(--blue-bg);" oninput="onMatrixControlChange()"/>
+        </div>
+        <div class="field">
+          <label><span>矩阵显示标的</span></label>
+          <select class="inp" id="mMatrixDisplay" onchange="onMatrixControlChange()">
+            <option value="both" selected>🔥 BMNU 2X / BMNR 正股双显</option>
+            <option value="bmnu">🚀 仅显示 BMNU 2X 价格</option>
+            <option value="bmnr">🏛️ 仅显示 BMNR 正股价格</option>
+          </select>
+        </div>
+        <div class="field">
+          <label><span>数值表达格式</span></label>
+          <select class="inp" id="mFormat" onchange="onMatrixControlChange()">
+            <option value="range" selected>$X.XX - $Y.YY (完整区间)</option>
+            <option value="single">$X.XX (防线绝对中轴)</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Custom mNAV Readout Strip -->
+      <div class="custom-bar">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+          <span class="pill-tag" style="background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;">🎯 自定义 mNAV 对应价格</span>
+          <span id="customMnavPriceInfo" class="mono" style="font-size:12.5px;font-weight:700;color:var(--slate);">计算中...</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <span id="matrixStatusPill" class="pill-tag pill-emerald">🟢 实盘 ETH × mNAV 同步定位中</span>
+          <button id="applyCustomMnavBtn" class="act-btn is-violet" onclick="applyCustomMnavToMain()">↗ 填入主控台目标</button>
+        </div>
+      </div>
+
+      <!-- 5-Color Legend -->
+      <div class="legend-row">
+        <div class="lg-chip"><span class="lg-sw" style="background:#10b981;"></span><strong class="c-g">翠绿高亮行/列</strong> 实盘 ETH 现价 × 实盘 mNAV 实时同步定位</div>
+        <div class="lg-chip"><span class="lg-sw" style="background:#2563eb;"></span><strong class="c-b">蓝色高亮列</strong> 自定义 mNAV 专属推演列</div>
+        <div class="lg-chip"><span class="lg-sw" style="background:#fde047;border:1px solid #eab308;"></span><strong>黄底加粗行</strong> 最接近实盘 ETH 锚定线</div>
+        <div class="lg-chip"><span class="lg-sw" style="background:#fecdd3;border:1px solid #e11d48;"></span><strong class="c-r">红色高亮列</strong> 当前市场实时 mNAV 折价/估值带</div>
+        <div class="lg-chip"><span class="lg-sw" style="background:#dcfce7;border:1px solid #059669;"></span><strong class="c-g">绿色防线列</strong> 地板线 (NAV 平价)</div>
+      </div>
+
+      <div class="matrix-wrap">
+        <table id="matrixTable" class="t-matrix mono"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 4: ETH / BTC HISTORICAL RATIO MATRIX
+       ========================================================= -->
+  <section id="t-btc" class="pane">
+    <div class="card">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">📐 ETH/BTC 完整比值矩阵</div>
+          <div class="card-sub">结合 BTC 不同周期价格与历史 ETH/BTC 汇率中枢推演 ETH 价格，支持实盘现价一键定位</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+          <button id="btcLocateAgainBtn" class="act-btn is-blue" style="display:none;" onclick="buildBtcMatrix(true)">🎯 再次定位</button>
+          <button id="btcLiveSyncBtn" class="act-btn is-manual" onclick="toggleBtcLiveSync()">⚡ 同步现价定位</button>
+        </div>
+      </div>
+
+      <div class="ctrl-grid">
+        <div class="field"><label><span>BTC 起始价 ($)</span></label><input class="inp mono" type="number" id="mBtcS" value="40000" step="5000" oninput="btcPage=0;buildBtcMatrix()"/></div>
+        <div class="field"><label><span>BTC 终止价 ($)</span></label><input class="inp mono" type="number" id="mBtcE" value="300000" step="5000" oninput="btcPage=0;buildBtcMatrix()"/></div>
+        <div class="field">
+          <label><span>BTC 步长控制</span></label>
+          <select class="inp" id="mBtcStep" onchange="btcPage=0;buildBtcMatrix()">
+            <option value="1000">极密: 每 $1K</option>
+            <option value="5000">高密: 每 $5K</option>
+            <option value="10000">适中: 每 $10K</option>
+            <option value="20000" selected>标准: 每 $20K</option>
+          </select>
+        </div>
+        <div class="field">
+          <label><span>市场阶段提取</span></label>
+          <select class="inp" id="mRatioMode" onchange="buildBtcMatrix()">
+            <option value="all" selected>全周期视域 (0.015–0.25)</option>
+            <option value="bear">熊市冰点区 (0.015–0.05)</option>
+            <option value="bull">牛市狂热区 (0.05–0.25)</option>
+          </select>
+        </div>
+        <div class="field"><label><span>自定义汇率 (ETH/BTC)</span></label><input class="inp mono" type="number" id="mCustomRatio" step="0.001" placeholder="如 0.032" oninput="buildBtcMatrix()"/></div>
+        <div class="field">
+          <label><span>货币显示格式</span></label>
+          <select class="inp" id="mBtcFmt" onchange="buildBtcMatrix()">
+            <option value="usd" selected>仅美元 (USD)</option>
+            <option value="rmb">仅人民币 (RMB)</option>
+            <option value="both">双币种同显</option>
+          </select>
+        </div>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:10px;">
+        <button class="act-btn" onclick="changeBtcPage(-1)">◀ 翻看更低价</button>
+        <span id="btcPageInfo" class="mono c-b" style="font-weight:900;font-size:13px;">第 1 页</span>
+        <button class="act-btn" onclick="changeBtcPage(1)">翻看更高价 ▶</button>
+      </div>
+
+      <div class="table-wrap" style="max-height:68vh;">
+        <table id="matrixBtcTable" class="clean-tbl mono"></table>
+      </div>
+    </div>
+  </section>
+
+  <!-- =========================================================
+       TAB 5: 2X LEVERAGE & mNAV QUANTITATIVE WHITEPAPER
+       ========================================================= -->
+  <section id="t-wp" class="pane">
+    <div class="card">
+      <div class="card-title c-p">⚡ BMNU 2X 杠杆 ETF 核心量化模型与风控铁律</div>
+      <div class="wp-box" style="border-color:var(--violet-bd);">
+        <div class="wp-hdr" style="background:var(--violet-bg);">
+          <span class="pill-tag pill-violet">2X 杠杆映射引擎</span>
+          <strong class="c-p mono">BMNU 目标价 = BMNU 现价 × [ 1 + 2 × (BMNR 目标价 - BMNR 现价) ÷ BMNR 现价 ]</strong>
+        </div>
+        <div class="wp-body">
+          <p style="margin-bottom:10px;"><strong>1. 三重戴维斯共振（ETH 涨 × mNAV 修复 × 2X 杠杆）</strong>：当底层 BMNR 处于 <strong class="c-g">mNAV &lt; 0.85x</strong> 折价区时，买入 BMNU 等于在“双重折价”上叠加 2 倍杠杆。一旦 ETH 启动上涨且 mNAV 向 1.2x–1.5x 修复，正股涨幅可达 100%+，而 BMNU 2X 理论上可实现 <strong class="c-p">200%–350%+</strong> 的非线性爆发。</p>
+          <p style="margin-bottom:10px;"><strong class="c-r">2. 单日 -50% 归零红线（爆仓清算机制）</strong>：由于跟踪 2 倍每日表现，若 BMNR 正股在单日（或未再平衡的单一波段）下跌达到 <strong class="c-r">-50%</strong>，BMNU 净值将触及 <strong>$0.00</strong>。顶部卡片已实时标出当前正股下跌 50% 对应的价格及折合 ETH 极限底线。</p>
+          <p><strong class="c-o">3. 波动率损耗 (Volatility Drag)</strong>：长期横盘宽幅震荡中，2X ETF 每日再平衡会产生 <code class="mono">exp(-σ²·T/252)</code> 的损耗。在上方资产引擎中切换至<strong>【多日复利 + 波动率损耗】</strong>模式，即可精准测算持有 30/60/90 天后的净值预期。</p>
+        </div>
+      </div>
+
+      <div class="card-title" style="margin-top:6px;">📖 底层估值系数量化原理与牛熊实战白皮书</div>
+      <div class="wp-box">
+        <div class="wp-hdr">
+          <span class="pill-tag" style="background:#dbeafe;color:#1d4ed8;border:1px solid #93c5fd;">核心公式</span>
+          <strong class="mono">mNAV = BMNR 正股价 ÷ 每股 NAV（真实净资产值）</strong>
+        </div>
+        <div class="wp-body">
+          <div style="background:var(--subtle);border:1px solid var(--border);border-radius:10px;padding:10px 14px;margin-bottom:12px;font-size:12.5px;">
+            每股 NAV = [ (ETH 持仓 × ETH价 + BTC 持仓 × BTC价) × (1 - 脱水系数) + 关联公司股票 + 现金及负债 ] ÷ 总流通股本
+          </div>
+          <div style="background:var(--emerald-bg);border:1px solid var(--emerald-bd);border-radius:10px;padding:10px 14px;margin-bottom:14px;font-weight:700;">
+            ➤ 当前实盘测算：底层 BMNR 实际 mNAV 为 <strong id="dynMnavTxt" class="c-g mono" style="font-size:15px;">--</strong>，相当于资产打了 <strong id="dynDiscountTxt" class="c-g mono" style="font-size:15px;">--</strong> 折，BMNU 2X 现价 <strong id="dynBmnuTxt2" class="c-p mono" style="font-size:15px;">--</strong>。
+          </div>
+          <p style="margin-bottom:8px;"><strong class="c-g">mNAV &lt; 1.0x (折价)</strong>：二级市场买股比链上直接买现货还便宜，罕见的套利与抄底安全边际区。</p>
+          <p style="margin-bottom:8px;"><strong class="c-b">mNAV = 1.0x (平价)</strong>：股价完美吻合公司持有的加密资产公允价值。</p>
+          <p style="margin-bottom:8px;"><strong class="c-o">mNAV 1.5–2.5x (牛市溢价)</strong>：主升浪情绪中轴常抬升至 1.4x–1.6x，回踩 1.20x–1.25x 往往是牛市黄金坑。</p>
+          <p><strong class="c-r">mNAV &gt; 3.0x (史诗级泡沫)</strong>：价格严重脱离底层资产，2X 多头务必在此前系统性分批落袋。</p>
+        </div>
+      </div>
+
+      <div class="card-title" style="margin-top:6px;">行为金融学：BMNU 2X 买卖决策执行框架</div>
+      <div>
+        <div class="fw-row" style="border-color:var(--emerald-bd);">
+          <div class="fw-badge mono" style="background:var(--emerald-bg);color:var(--emerald);">&lt; 0.7x</div>
+          <div class="fw-title c-g">极度低估 · 强烈买入</div>
+          <div class="fw-desc">深度折价，相当于打折倒贴买 ETH，唯有全市场极度绝望才会施舍此区间。</div>
+        </div>
+        <div class="fw-row" style="border-color:var(--emerald-bd);">
+          <div class="fw-badge mono" style="background:#f0fdf4;color:var(--teal);">0.7–1.0x</div>
+          <div class="fw-title c-g">低估区 · 买入/加仓</div>
+          <div class="fw-desc">折价向平价的价值回归，以低于净资产 (NAV) 的价格获取 2X 敞口，安全边际最高。</div>
+        </div>
+        <div class="fw-row" style="border-color:var(--blue-bd);">
+          <div class="fw-badge mono" style="background:var(--blue-bg);color:var(--blue);">1.0–1.5x</div>
+          <div class="fw-title c-b">价值区 · 锁仓持有</div>
+          <div class="fw-desc">合理溢价展现，市场达成共识，属于主升浪初期常规状态，让 2X 复利奔跑。</div>
+        </div>
+        <div class="fw-row" style="border-color:var(--violet-bd);">
+          <div class="fw-badge mono" style="background:var(--violet-bg);color:var(--violet);">1.5–2.0x</div>
+          <div class="fw-title c-p">高估区 · 减仓20%锁本</div>
+          <div class="fw-desc">轻微泡沫显现，牛市进入中期，优先收回本金或减仓 20%，保留利润头寸博弈。</div>
+        </div>
+        <div class="fw-row" style="border-color:var(--amber-bd);">
+          <div class="fw-badge mono" style="background:var(--amber-bg);color:var(--amber);">2.0–2.5x</div>
+          <div class="fw-title c-o">风险区 · 减仓50%</div>
+          <div class="fw-desc">明显泡沫高估，正股一旦回踩 25%，2X 杠杆即腰斩，必须强制系统性止盈。</div>
+        </div>
+        <div class="fw-row" style="border-color:var(--rose-bd);">
+          <div class="fw-badge mono" style="background:var(--rose-bg);color:var(--rose);">&gt; 2.5x</div>
+          <div class="fw-title c-r">核爆区 · 逐步清仓</div>
+          <div class="fw-desc">严重脱离基本面，极度贪婪的顶部警报，大幅锁定 2X 暴利，绝不硬扛双倍回撤。</div>
         </div>
       </div>
     </div>
   </section>
 
   <footer class="footer">
-    <div>bmnreth 中文版 · GitHub Actions 每 15 分钟零成本云端自动更新（Yahoo Finance + Binance + Deribit + CBOE），手机浏览器直开即看，无需本地 Futu OpenD</div>
-    <div id="footerSync">云端最近更新：-- ｜ 仅作公开市场数据可视化呈现，不构成投资建议</div>
+    <div>BMNR · BMNU 2X 量化终端 · GitHub Actions 每 15 分钟自动更新 Yahoo Finance / Binance / Deribit / CBOE 公开行情，浏览器端每 3 秒叠加实时 ETH/BTC 报价</div>
+    <div id="footerSync">云端最近更新：-- ｜ 手机与电脑浏览器直开即用，无需本地 Futu OpenD ｜ 仅作量化可视化参考，不构成投资建议</div>
   </footer>
 </main>
 
 <script>
+// =========================================================
+// CORE HELPERS & DEFAULTS (EXACT USER PARAMETERS)
+// =========================================================
+const G = id => document.getElementById(id);
+const gN = id => parseFloat(G(id) ? G(id).value : 0) || 0;
+const fNum = n => Number(n).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const formatCn = num => {
+  if (!isFinite(num)) return '---';
+  const a = Math.abs(num);
+  if (a >= 1e8) return (num / 1e8).toFixed(2) + ' 亿';
+  if (a >= 1e4) return (num / 1e4).toFixed(2) + ' 万';
+  return fNum(num);
+};
+const fmtPct = (v, sign = true) => (v === null || v === undefined || isNaN(v)) ? '--' : `${(sign && v >= 0) ? '+' : ''}${Number(v).toFixed(1)}%`;
+const fmtPct2 = v => (v === null || v === undefined || isNaN(v)) ? '--' : `${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}%`;
+
+const DEFAULTS = {
+  pEthQty: 6117059,
+  pBtcQty: 216,
+  pShares: 620000000,
+  pCash: 185000000,
+  pAffStock: 290000000,
+  pAtmNew: 0,
+  pDehyd: 0,
+  pFx: 7.25,
+  pInv: 100000,
+  pInvUsd: 13793.10,
+  mCustomMnav: 0.79,
+  levMode: 'linear',
+  pVol: 95,
+  pHoldDays: 30,
+  currencyMode: 'dual',
+  mMatrixDisplay: 'both',
+  mFormat: 'range'
+};
+
 const TF_NAMES = {
   '15m': '15分钟（近5日含盘前盘后）',
   '1H':  '1小时（近40日含盘前盘后）',
@@ -949,201 +1436,826 @@ const TF_NAMES = {
   '1W':  '1周（近1年周线）'
 };
 
+const ALL_RATIOS = [
+  [0.015,'0.015','#fff1f2','#be123c'],[0.018,'0.018','#fff1f2','#be123c'],
+  [0.020,'0.020','#fffbeb','#b45309'],[0.025,'0.025','#fffbeb','#b45309'],
+  [0.028,'0.028★','#fef3c7','#b45309'],[0.030,'0.030','#fffbeb','#b45309'],
+  [0.035,'0.035','#eff6ff','#1d4ed8'],[0.040,'0.040','#eff6ff','#1d4ed8'],
+  [0.045,'0.045','#eff6ff','#1d4ed8'],[0.050,'0.050','#eff6ff','#1d4ed8'],
+  [0.055,'0.055','#ecfdf5','#047857'],[0.060,'0.060','#ecfdf5','#047857'],
+  [0.065,'0.065','#ecfdf5','#047857'],[0.070,'0.070','#ecfdf5','#047857'],
+  [0.080,'0.080','#ecfdf5','#047857'],[0.090,'0.090','#ecfdf5','#047857'],
+  [0.100,'0.100','#d1fae5','#065f46'],[0.120,'0.120','#d1fae5','#065f46'],
+  [0.150,'0.150','#f5f3ff','#6d28d9'],[0.180,'0.180','#f5f3ff','#6d28d9'],
+  [0.200,'0.200','#f5f3ff','#6d28d9'],[0.220,'0.220','#f5f3ff','#6d28d9'],
+  [0.250,'0.250','#f5f3ff','#6d28d9']
+];
+
+const STORAGE_PREFIX = 'bmnr_bmnu_cloud_v1_';
+const PERSIST_IDS = ['pEthQty','pBtcQty','pShares','pCash','pAffStock','pAtmNew','pDehyd','pFx','pInv','pInvUsd','pCost','currencyMode','mCustomRatio','mCustomStep','mCustomMnav','levMode','pVol','pHoldDays','mMatrixDisplay','mFormat'];
+
 let DATA = null;
-let liveEth = null;
-let liveBtc = null;
+let cloudSyncEnabled = true;
 let currentTf = '1D';
-let currentMode = 'mnav'; // 'mnav' | 'ratio'
+let currentMode = 'mnav';
 let currentTableLimit = 24;
 let detailMap = new Map();
-
-let mainChart = null;
-let mnavCandleSeries = null;
-let parPriceLine = null;
-let ratioCandleSeries = null;
-let mnavOverlaySeries = null;
-
+let mainChart = null, mnavCandleSeries = null, ratioCandleSeries = null, mnavOverlaySeries = null;
 let ivHvChart = null, ivLineSeries = null, hvLineSeries = null;
+let btcPage = 0;
+const BTC_COLS_PER_PAGE = 10;
 
-function fmtPct(v, showSign = true) {
-  if (v === null || v === undefined || isNaN(v)) return '--';
-  const s = (showSign && v >= 0) ? '+' : '';
-  return `${s}${Number(v).toFixed(1)}%`;
+window.isEthTgtSync = true;
+window.isMatrixStartSync = false;
+window.isMatrixLiveSync = true;
+window.isMatrixPaused = false;
+window.isBtcLiveSync = false;
+
+// =========================================================
+// PERSISTENCE & PARAMETER LOCKS
+// =========================================================
+function saveData() {
+  try {
+    PERSIST_IDS.forEach(id => {
+      if (G(id)) localStorage.setItem(STORAGE_PREFIX + id, G(id).value);
+    });
+  } catch (e) {}
 }
-function fmtPct2(v) {
-  if (v === null || v === undefined || isNaN(v)) return '--';
-  return `${v >= 0 ? '+' : ''}${Number(v).toFixed(2)}%`;
+
+function loadSavedData() {
+  try {
+    PERSIST_IDS.forEach(id => {
+      const v = localStorage.getItem(STORAGE_PREFIX + id);
+      if (v !== null && G(id)) G(id).value = v;
+    });
+  } catch (e) {}
+  syncInv('fx');
+  onLevModeChange(true);
 }
-function setSignedEl(id, label, v) {
-  const el = document.getElementById(id);
-  if (!el) return;
-  el.textContent = label ? `${label} ${fmtPct(v)}` : fmtPct(v);
-  el.className = v >= 0 ? 'up' : 'dn';
+
+function resetDefaultParams() {
+  Object.entries(DEFAULTS).forEach(([k, v]) => {
+    if (G(k)) G(k).value = v;
+  });
+  if (DATA && DATA.snapshot && DATA.snapshot.bmnu && DATA.snapshot.bmnu.price) {
+    G('pCost').value = DATA.snapshot.bmnu.price.toFixed(3);
+  }
+  saveData();
+  onLevModeChange(true);
+  runAll();
 }
-function fmtBillions(usd) {
-  if (usd >= 1e9) return `$${(usd / 1e9).toFixed(2)}B`;
-  if (usd >= 1e6) return `$${(usd / 1e6).toFixed(1)}M`;
-  return `$${Math.round(usd).toLocaleString()}`;
+
+function toggleLock(id, el) {
+  const inp = G(id);
+  if (!inp) return;
+  if (inp.readOnly) {
+    inp.readOnly = false;
+    el.textContent = '🔓';
+    inp.focus();
+  } else {
+    inp.readOnly = true;
+    el.textContent = '🔒';
+  }
 }
-function formatBjtAxis(time, tf) {
+
+function toggleAssetDeck() {
+  const body = G('assetDeckBody');
+  const btn = G('toggleDeckBtn');
+  const hidden = body.style.display === 'none';
+  body.style.display = hidden ? '' : 'none';
+  btn.textContent = hidden ? '收起参数面板' : '展开参数面板';
+}
+
+function toggleCloudSync() {
+  cloudSyncEnabled = !cloudSyncEnabled;
+  const chip = G('cloudSyncChip');
+  const txt = G('cloudSyncText');
+  chip.classList.toggle('paused', !cloudSyncEnabled);
+  txt.textContent = cloudSyncEnabled ? '云端实时同步中' : '实时同步已暂停';
+  if (cloudSyncEnabled) {
+    pollBinanceLive();
+    pollCloudSnapshot();
+  }
+}
+
+// =========================================================
+// EST CLOCK & MARKET STATUS
+// =========================================================
+function updateESTClock() {
+  const now = new Date();
+  const est = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
+  const pad = n => String(n).padStart(2, '0');
+  const str = `${est.getFullYear()}-${pad(est.getMonth()+1)}-${pad(est.getDate())} ${pad(est.getHours())}:${pad(est.getMinutes())}:${pad(est.getSeconds())}`;
+  const day = est.getDay();
+  const hhmm = est.getHours() * 100 + est.getMinutes();
+
+  let status = '夜盘休市', color = 'var(--muted)', dot = '⚪';
+  if (day >= 1 && day <= 5) {
+    if (hhmm >= 400 && hhmm < 930) { status = '盘前交易'; color = 'var(--amber)'; dot = '🟠'; }
+    else if (hhmm >= 930 && hhmm < 1600) { status = '盘中交易'; color = 'var(--emerald)'; dot = '🟢'; }
+    else if (hhmm >= 1600 && hhmm < 2000) { status = '盘后交易'; color = 'var(--blue)'; dot = '🔵'; }
+  } else {
+    status = '周末休市'; dot = '🔴';
+  }
+  G('estClock').textContent = `EST ${str}`;
+  G('mktStatus').textContent = status;
+  G('mktStatus').style.color = color;
+  const b = G('hdrBmnuStateBadge');
+  if (b) {
+    b.textContent = `${dot} ${status}`;
+    b.style.color = color;
+  }
+}
+setInterval(updateESTClock, 1000);
+updateESTClock();
+
+// =========================================================
+// 2X LEVERAGE ENGINE & INPUT HANDLERS
+// =========================================================
+function calcBmnuPrice(targetBmnr, curBmnr, curBmnu) {
+  if (!isFinite(targetBmnr) || !isFinite(curBmnr) || !isFinite(curBmnu) || curBmnr <= 0 || curBmnu <= 0) return 0;
+  const mode = G('levMode') ? G('levMode').value : 'linear';
+  if (mode === 'compound') {
+    const ratio = Math.max(0, targetBmnr / curBmnr);
+    const vol = (gN('pVol') || 0) / 100;
+    const days = Math.max(0, gN('pHoldDays') || 0);
+    const decay = Math.exp(-((vol * vol) + 0.02) * (days / 252));
+    return curBmnu * (ratio * ratio) * decay;
+  }
+  const pct = (targetBmnr - curBmnr) / curBmnr;
+  return curBmnu * Math.max(0, 1 + 2 * pct);
+}
+
+function onLevModeChange(skipRun = false) {
+  const mode = G('levMode').value;
+  G('compoundParamsWrap').style.display = mode === 'compound' ? 'flex' : 'none';
+  if (!skipRun) runAll();
+}
+
+function toggleManual(id, el) {
+  const inp = G(id);
+  if (!inp) return;
+  if (inp.dataset.manual === 'true') {
+    inp.dataset.manual = 'false';
+    el.textContent = id === 't1Bmnu' ? '⚡ 2X联动中' : '⚡ 同步中';
+    el.className = 'act-btn is-live';
+  } else {
+    inp.dataset.manual = 'true';
+    el.textContent = '✍️ 已手动';
+    el.className = 'act-btn is-manual';
+  }
+}
+
+function onBmnrManualInput(val) {
+  G('pStk').value = val;
+  const newBmnr = parseFloat(val);
+  const base = gN('pBmnrBase');
+  const curBmnu = gN('pBmnu');
+  if (G('t1Bmnu').dataset.manual !== 'true' && newBmnr > 0 && base > 0 && curBmnu > 0) {
+    const mapped = Math.max(0, curBmnu * (1 + 2 * ((newBmnr - base) / base)));
+    G('pBmnu').value = mapped.toFixed(3);
+    G('t1Bmnu').value = mapped.toFixed(3);
+    G('pBmnrBase').value = newBmnr;
+  }
+  runAll();
+}
+
+function onBmnuManualInput(val) {
+  G('pBmnu').value = val;
+  G('pBmnrBase').value = gN('pStk');
+  runAll();
+}
+
+function syncInv(src) {
+  const fx = gN('pFx') || 7.25;
+  const inv = G('pInv'), invUsd = G('pInvUsd');
+  if (!inv || !invUsd) return;
+  if (src === 'rmb') invUsd.value = ((parseFloat(inv.value) || 0) / fx).toFixed(2);
+  else inv.value = Math.round((parseFloat(invUsd.value) || 0) * fx);
+}
+
+function toggleEthTgtSync() {
+  window.isEthTgtSync = !window.isEthTgtSync;
+  updateEthTgtSyncUI();
+  if (window.isEthTgtSync) {
+    const e = gN('pEth');
+    G('iEthTgt').value = e;
+    G('sEthTgt').value = e;
+  }
+  runAll();
+}
+
+function updateEthTgtSyncUI() {
+  const b = G('ethTgtSyncBtn'), h = G('simMnavSyncHint');
+  if (window.isEthTgtSync) {
+    b.textContent = '⚡ 同步现价'; b.className = 'act-btn is-live';
+    h.textContent = '⚡ 已同步 ETH 现价实时刷新挂单价'; h.style.color = 'var(--blue)';
+  } else {
+    b.textContent = '✍️ 独立推演'; b.className = 'act-btn is-manual';
+    h.textContent = '✍️ 独立回踩推演模式（未同步现价）'; h.style.color = 'var(--amber)';
+  }
+}
+
+function syncEth(src) {
+  if (window.isEthTgtSync) { window.isEthTgtSync = false; updateEthTgtSyncUI(); }
+  if (src === 'slider') G('iEthTgt').value = G('sEthTgt').value;
+  else G('sEthTgt').value = G('iEthTgt').value;
+  runAll();
+}
+
+function setGlobalMnav(val) {
+  val = parseFloat(val);
+  if (isNaN(val)) return;
+  const s = val.toFixed(2);
+  G('sMnavTgtMain').value = s;
+  if (document.activeElement !== G('pTargetMnav')) G('pTargetMnav').value = s;
+  document.querySelectorAll('#simMnavBtns .m42-btn').forEach(b => b.classList.toggle('sel', b.dataset.mnav === s));
+  runAll();
+}
+
+// =========================================================
+// TAB SWITCHING
+// =========================================================
+function switchTab(id, btn) {
+  document.querySelectorAll('.pane').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  G(id).classList.add('active');
+  if (btn) btn.classList.add('active');
+  else {
+    const match = document.querySelector(`.nav-tab[data-tab="${id}"]`);
+    if (match) match.classList.add('active');
+  }
+  if (id === 't-hist') {
+    setTimeout(() => {
+      if (mainChart) { mainChart.applyOptions({ width: G('mainChart').clientWidth }); mainChart.timeScale().fitContent(); }
+      if (ivHvChart) { ivHvChart.applyOptions({ width: G('ivHvChart').clientWidth }); ivHvChart.timeScale().fitContent(); }
+    }, 30);
+  }
+  if (id === 't-matrix' && window.isMatrixLiveSync && !window.isMatrixPaused) {
+    buildMatrix(null, null, null, null, null, null, null, null, true, true);
+  }
+  if (id === 't-btc' && window.isBtcLiveSync) {
+    buildBtcMatrix(true);
+  }
+}
+
+// =========================================================
+// INIT 42-BUTTON QUICK ORDER GRID
+// =========================================================
+(function init42Buttons() {
+  const vals = [];
+  for (let i = 50; i <= 95; i += 5) vals.push(i / 100);
+  for (let i = 100; i <= 410; i += 10) vals.push(i / 100);
+  G('simMnavBtns').innerHTML = vals.map(v => {
+    const s = v.toFixed(2);
+    return `<div class="m42-btn${s === '1.00' ? ' sel' : ''}" data-mnav="${s}" onclick="setGlobalMnav(${s})">
+      <div class="m42-m">${s}x</div>
+      <div class="m42-p">$0.00</div>
+      <div class="m42-s">正股 $0.00</div>
+    </div>`;
+  }).join('');
+})();
+
+// =========================================================
+// CORE CALCULATION ENGINE (RUNS ON EVERY TICK & EDIT)
+// =========================================================
+function runAll(fromAutoTick = false) {
+  saveData();
+
+  if (document.activeElement === G('t1Eth')) G('pEth').value = G('t1Eth').value;
+  if (document.activeElement === G('t1Stk')) G('pStk').value = G('t1Stk').value;
+  if (document.activeElement === G('t1Bmnu')) G('pBmnu').value = G('t1Bmnu').value;
+
+  const rawEthQty = gN('pEthQty'), rawBtcQty = gN('pBtcQty'), dehyd = gN('pDehyd');
+  const ethQty = rawEthQty * (1 - dehyd / 100);
+  const btcQty = rawBtcQty * (1 - dehyd / 100);
+  const eth = gN('pEth'), btc = gN('pBtc'), curStk = gN('pStk'), curBmnu = gN('pBmnu');
+  const cash = gN('pCash'), aff = gN('pAffStock'), sh = gN('pShares') || 1, atmNew = gN('pAtmNew');
+  const atmSh = sh + atmNew;
+  const fx = gN('pFx') || 7.25, invRmb = gN('pInv'), bCost = gN('pCost');
+  const cMode = G('currencyMode') ? G('currencyMode').value : 'dual';
+
+  // CN unit helper labels
+  G('pEthQtyCn').textContent = `≈ ${formatCn(rawEthQty)}枚`;
+  G('pBtcQtyCn').textContent = `≈ ${formatCn(rawBtcQty)}枚`;
+  G('dSharesYi').textContent = `≈ ${formatCn(sh)} 股`;
+  G('pCashYi').textContent = `≈ ${formatCn(cash)} USD`;
+  G('pAffStockYi').textContent = `≈ ${formatCn(aff)} USD`;
+  G('pAtmNewCn').textContent = `≈ ${formatCn(atmNew)}股`;
+
+  if (window.isEthTgtSync && eth > 0) {
+    if (document.activeElement !== G('iEthTgt')) G('iEthTgt').value = eth.toFixed(2);
+    if (document.activeElement !== G('sEthTgt')) G('sEthTgt').value = Math.round(eth);
+  }
+  if (window.isMatrixStartSync && eth > 0 && !window.isMatrixPaused && document.activeElement !== G('mStart')) {
+    G('mStart').value = Math.round(eth);
+  }
+
+  if (document.activeElement !== G('t1Eth') && G('t1Eth').dataset.manual !== 'true') G('t1Eth').value = eth.toFixed(2);
+  if (document.activeElement !== G('t1Stk') && G('t1Stk').dataset.manual !== 'true') G('t1Stk').value = curStk.toFixed(3);
+  if (document.activeElement !== G('t1Bmnu') && G('t1Bmnu').dataset.manual !== 'true') G('t1Bmnu').value = curBmnu.toFixed(3);
+
+  const tgEth = gN('iEthTgt') || eth;
+  const tgMnav = gN('pTargetMnav') || 1.0;
+
+  // Decay display
+  const vol = (gN('pVol') || 0) / 100;
+  const days = Math.max(0, gN('pHoldDays') || 0);
+  const decayPct = (Math.exp(-((vol * vol) + 0.02) * (days / 252)) - 1) * 100;
+  G('dDecayFactor').textContent = `${decayPct.toFixed(1)}%`;
+
+  // Asset Valuations
+  const btcVal = btcQty * btc;
+  const ethVal = ethQty * eth;
+  const totalNav = ethVal + btcVal + cash + aff;
+  const curNav = totalNav / sh;
+  const curMnav = curNav > 0 ? curStk / curNav : 0;
+  const tgNav = (ethQty * tgEth + btcVal + cash + aff) / sh;
+
+  const tgBmnr = tgNav * tgMnav;
+  const tgBmnu = calcBmnuPrice(tgBmnr, curStk, curBmnu);
+  const bmnrChg = curStk > 0 ? ((tgBmnr / curStk) - 1) * 100 : 0;
+  const bmnuChg = curBmnu > 0 ? ((tgBmnu / curBmnu) - 1) * 100 : 0;
+
+  // Top 6 KPI Cards
+  G('hdrBtcVal').textContent = `$${fNum(btc)}`;
+  G('hdrEthVal').textContent = `$${fNum(eth)}`;
+  G('hdrBmnrVal').textContent = `$${curStk.toFixed(3)}`;
+  G('hdrBmnuVal').textContent = `$${curBmnu.toFixed(3)}`;
+  G('hdrMnavVal').textContent = `${curMnav.toFixed(3)}x`;
+  G('hdrNavPerShSub').textContent = `每股 NAV $${curNav.toFixed(2)}`;
+
+  const diffPct = (curMnav - 1) * 100;
+  const mBadge = G('hdrMnavBadge');
+  if (curMnav < 1.0) {
+    G('hdrMnavVal').style.color = 'var(--emerald)';
+    mBadge.textContent = `折价 ${Math.abs(diffPct).toFixed(2)}%`;
+    mBadge.style.cssText = 'color:var(--teal);background:var(--emerald-bg);border-color:var(--emerald-bd);';
+  } else {
+    G('hdrMnavVal').style.color = curMnav < 1.5 ? 'var(--blue)' : curMnav < 2.0 ? 'var(--amber)' : 'var(--rose)';
+    mBadge.textContent = `溢价 +${diffPct.toFixed(2)}%`;
+    mBadge.style.cssText = 'color:var(--rose);background:var(--rose-bg);border-color:var(--rose-bd);';
+  }
+
+  // Arbitrage 1x NAV & -50% Wipeout Redline
+  const wipeoutBmnr = curStk * 0.50;
+  const wipeoutEth = (curMnav > 0 && ethQty > 0)
+    ? Math.max(0, (((wipeoutBmnr / curMnav) * sh) - btcVal - cash - aff) / ethQty)
+    : 0;
+  const navBmnuTarget = calcBmnuPrice(curNav, curStk, curBmnu);
+  const arbUpPct = curBmnu > 0 ? ((navBmnuTarget - curBmnu) / curBmnu) * 100 : 0;
+  G('hdrArbUp').textContent = `${arbUpPct >= 0 ? '+' : ''}${arbUpPct.toFixed(1)}%`;
+  G('hdrArbUp').className = arbUpPct >= 0 ? 'c-g' : 'c-r';
+  G('hdrArbUpTarget').textContent = `$${navBmnuTarget.toFixed(2)}`;
+  G('hdrWipeoutBmnr').textContent = wipeoutBmnr.toFixed(2);
+  G('hdrArbDownTarget').textContent = `$${Math.round(wipeoutEth).toLocaleString()}`;
+
+  // Asset Bento Values
+  G('dEthAssetVal').textContent = `$${fNum(ethVal)}`;
+  G('dEthAssetValCn').textContent = `≈ ${formatCn(ethVal)} USD`;
+  G('dBtcAssetVal').textContent = `$${fNum(btcVal)}`;
+  G('dBtcAssetValCn').textContent = `≈ ${formatCn(btcVal)} USD`;
+  G('dNavTotalVal').textContent = `$${fNum(totalNav)}`;
+  G('dNavTotalYi').textContent = `≈ ${formatCn(totalNav)} USD`;
+
+  const ethPerSh = ethQty / sh;
+  const atmEthPerSh = ethQty / atmSh;
+  const pureEthStk = (ethQty * eth) / sh;
+  const pureEthBmnu = calcBmnuPrice(pureEthStk, curStk, curBmnu);
+  const mCap = curStk * sh;
+  const impliedNet = ethQty > 0 ? (mCap - cash - btcVal - aff) / ethQty : 0;
+  const impliedGross = atmEthPerSh > 0 ? curStk / atmEthPerSh : 0;
+
+  if (impliedNet > 0 && isFinite(impliedNet)) {
+    G('dImpliedNet').textContent = fNum(impliedNet);
+    const pctNet = eth > 0 ? ((eth - impliedNet) / eth) * 100 : 0;
+    const bn = G('dImpliedNetDiscount');
+    bn.textContent = pctNet >= 0 ? `折价 ${pctNet.toFixed(2)}%` : `溢价 ${Math.abs(pctNet).toFixed(2)}%`;
+    bn.style.cssText = pctNet >= 0
+      ? 'color:var(--teal);background:var(--emerald-bg);border-color:var(--emerald-bd);'
+      : 'color:var(--rose);background:var(--rose-bg);border-color:var(--rose-bd);';
+    G('dImpliedNetStk').textContent = pureEthStk.toFixed(2);
+    G('dImpliedNetBmnu').textContent = pureEthBmnu.toFixed(2);
+  }
+  if (impliedGross > 0 && isFinite(impliedGross)) {
+    G('dImpliedGross').textContent = fNum(impliedGross);
+    const rate = curNav > 0 ? ((curNav - curStk) / curNav) * 100 : 0;
+    const bg = G('dGrossPremiumBadge');
+    bg.textContent = rate >= 0 ? `折价 ${rate.toFixed(2)}%` : `溢价 ${Math.abs(rate).toFixed(2)}%`;
+    bg.style.cssText = rate >= 0
+      ? 'color:var(--teal);background:var(--emerald-bg);border-color:var(--emerald-bd);'
+      : 'color:var(--rose);background:var(--rose-bg);border-color:var(--rose-bd);';
+    G('dImpliedGrossNav').textContent = curNav.toFixed(2);
+    G('dImpliedGrossEth').textContent = atmEthPerSh.toFixed(6);
+  }
+
+  // Dilution
+  const dilution = ethPerSh > 0 ? ((atmEthPerSh - ethPerSh) / ethPerSh) * 100 : 0;
+  const postAtmBmnr = curStk * (sh / atmSh);
+  const postAtmBmnu = calcBmnuPrice(postAtmBmnr, curStk, curBmnu);
+  G('dAtmEth').textContent = atmEthPerSh.toFixed(6);
+  G('dDilut').textContent = `${dilution.toFixed(2)}%`;
+  G('dDilutPrice').textContent = `2X预估: $${postAtmBmnu.toFixed(2)}`;
+
+  // 42 Quick Order Buttons
+  document.querySelectorAll('#simMnavBtns .m42-btn').forEach(btn => {
+    const m = parseFloat(btn.dataset.mnav);
+    const bTgt = tgNav * m;
+    const uTgt = calcBmnuPrice(bTgt, curStk, curBmnu);
+    btn.querySelector('.m42-p').textContent = `$${uTgt.toFixed(2)}`;
+    btn.querySelector('.m42-s').textContent = `正股 $${bTgt.toFixed(2)}`;
+  });
+
+  // Tab 2: 6 Metric Boxes & Position Details
+  const invUsd = fx > 0 ? invRmb / fx : 0;
+  const shares = bCost > 0 ? Math.floor(invUsd / bCost) : 0;
+  const tgtProfRmb = (tgBmnu - bCost) * shares * fx;
+  const tgtProfUsd = fx > 0 ? tgtProfRmb / fx : 0;
+  const tgtRoi = bCost > 0 ? ((tgBmnu / bCost) - 1) * 100 : 0;
+  const curFloatRmb = (curBmnu - bCost) * shares * fx;
+  const curRoi = bCost > 0 ? ((curBmnu / bCost) - 1) * 100 : 0;
+
+  const invBox = cMode === 'usd'
+    ? `<div class="m-box"><div class="m-lbl">投入资金 (USD)</div><div class="m-val">$${fNum(invUsd)}</div><div class="m-sub">汇率 ${fx.toFixed(2)}</div></div>`
+    : cMode === 'rmb'
+    ? `<div class="m-box"><div class="m-lbl">投入资金 (RMB)</div><div class="m-val">¥${fNum(invRmb)}</div><div class="m-sub">汇率 ${fx.toFixed(2)}</div></div>`
+    : `<div class="m-box"><div class="m-lbl">投入资金 (RMB / USD)</div><div class="m-val">¥${formatCn(invRmb)}</div><div class="m-sub">折合 $${fNum(invUsd)}</div></div>`;
+
+  const profBox = cMode === 'usd'
+    ? `<div class="m-box"><div class="m-lbl">BMNU 预期净利 (USD)</div><div class="m-val ${tgtRoi>=0?'c-g':'c-r'}">${tgtRoi>=0?'+':''}$${fNum(tgtProfUsd)}</div><div class="m-sub">成本 $${bCost.toFixed(3)}</div></div>`
+    : `<div class="m-box"><div class="m-lbl">BMNU 预期净利 (RMB)</div><div class="m-val ${tgtRoi>=0?'c-g':'c-r'}">${tgtRoi>=0?'+':''}¥${fNum(tgtProfRmb)}</div><div class="m-sub">约 ${tgtRoi>=0?'+':''}$${fNum(tgtProfUsd)}</div></div>`;
+
+  G('metric6').innerHTML = `
+    ${invBox}
+    <div class="m-box"><div class="m-lbl">可建仓 BMNU (股)</div><div class="m-val c-b">${shares.toLocaleString()}</div><div class="m-sub">2X 杠杆份额</div></div>
+    <div class="m-box"><div class="m-lbl">底层 BMNR 目标价</div><div class="m-val c-c">$${tgBmnr.toFixed(2)}</div><div class="m-sub">正股 ${bmnrChg>=0?'+':''}${bmnrChg.toFixed(1)}%</div></div>
+    <div class="m-box accent-v"><div class="m-lbl c-p">BMNU 2X 目标股价</div><div class="m-val c-p">$${tgBmnu.toFixed(2)}</div><div class="m-sub c-p">2X 波动 ${bmnuChg>=0?'+':''}${bmnuChg.toFixed(1)}%</div></div>
+    ${profBox}
+    <div class="m-box"><div class="m-lbl">BMNU 系统回报率</div><div class="m-val ${tgtRoi>=0?'c-g':'c-r'}">${tgtRoi>=0?'+':''}${tgtRoi.toFixed(1)}%</div><div class="m-sub">杠杆乘数 ${bmnrChg!==0?(bmnuChg/bmnrChg).toFixed(2):'2.00'}x</div></div>
+  `;
+
+  const detailPairs = [
+    ['BMNU 设定买入成本价', `$${bCost.toFixed(3)}`, 'c-t'],
+    ['成功建仓 BMNU 股数', `${shares.toLocaleString()} 股`, 'c-b'],
+    ['底层 BMNR 触发目标价', `$${tgBmnr.toFixed(2)} (${bmnrChg>=0?'+':''}${bmnrChg.toFixed(1)}%)`, 'c-c'],
+    ['BMNU 2X 触发平仓价', `$${tgBmnu.toFixed(2)} (${bmnuChg>=0?'+':''}${bmnuChg.toFixed(1)}%)`, 'c-p'],
+    ['单日 -50% 爆仓红线', `正股 $${wipeoutBmnr.toFixed(2)} / ETH $${Math.round(wipeoutEth).toLocaleString()}`, 'c-r'],
+    ['满仓终值规模 (USD)', `$${fNum(tgBmnu * shares)}`, 'c-t'],
+    [cMode === 'usd' ? '清仓账面净利润 (USD)' : '清仓账面净利润 (RMB)', cMode === 'usd' ? `${tgtRoi>=0?'+':''}$${fNum(tgtProfUsd)}` : `${tgtRoi>=0?'+':''}¥${fNum(tgtProfRmb)}`, tgtRoi>=0?'c-g':'c-r'],
+    ['BMNU 2X 结算回报率', `${tgtRoi>=0?'+':''}${tgtRoi.toFixed(2)}%`, tgtRoi>=0?'c-g':'c-r']
+  ];
+  G('detailGrid').innerHTML = detailPairs.map(([k, v, cls]) => `<div class="dc-row"><span style="font-family:inherit;font-weight:600;color:var(--slate);">${k}</span><strong class="${cls}">${v}</strong></div>`).join('');
+
+  const cp = G('currentPnlBox');
+  const dispCur = cMode === 'usd' ? `$${fNum(Math.abs(curFloatRmb / fx))}` : `¥${fNum(Math.abs(curFloatRmb))}`;
+  if (curFloatRmb >= 0) {
+    cp.className = 'pnl-banner prof';
+    cp.innerHTML = `<span>💡 BMNU 2X 账户当前实时浮盈：</span><span class="mono" style="font-size:20px;">+${dispCur} (+${curRoi.toFixed(2)}%)</span>`;
+  } else {
+    cp.className = 'pnl-banner';
+    cp.innerHTML = `<span>⚠️ BMNU 2X 账户当前实时浮亏：</span><span class="mono" style="font-size:20px;">-${dispCur} (${curRoi.toFixed(2)}%)</span>`;
+  }
+
+  // Whitepaper dynamic labels
+  G('dynMnavTxt').textContent = `${curMnav.toFixed(3)}x`;
+  G('dynDiscountTxt').textContent = curMnav < 1 ? `${(curMnav * 10).toFixed(2)} 折（折价 ${((1 - curMnav) * 100).toFixed(1)}%）` : '无折价（溢价区）';
+  G('dynBmnuTxt2').textContent = `$${curBmnu.toFixed(3)}`;
+
+  renderConsoleTables(tgMnav, tgNav, bCost, shares, fx, ethQty, btcVal, cash, aff, sh, cMode, curStk, curBmnu);
+  buildBtcMatrix(false);
+  if (!window.isMatrixPaused || !fromAutoTick) {
+    buildMatrix(ethQty, btcVal, cash, aff, curMnav, eth, curStk, curBmnu, false, false);
+  }
+}
+
+function renderConsoleTables(tgMnav, tgNav, bCost, shares, fx, ethQty, btcVal, cash, aff, sh, cMode, curStk, curBmnu) {
+  const mnavs = [0.5, 0.7, 0.8, 1.0, 1.2, 1.5, 1.8, 2.0, 2.5, 3.0];
+  let h2 = `<table class="clean-tbl mono"><thead><tr><th>mNAV 情绪乘数</th><th>BMNR 正股价</th><th class="c-p">BMNU 2X 目标价</th><th>BMNU 落袋利润</th><th>BMNU 回报率</th><th>折溢性质</th></tr></thead><tbody>`;
+  mnavs.forEach(m => {
+    const b = tgNav * m, u = calcBmnuPrice(b, curStk, curBmnu);
+    const prof = (u - bCost) * shares * fx, roi = bCost > 0 ? ((u / bCost) - 1) * 100 : 0;
+    const pStr = cMode === 'usd' ? `$${fNum(prof / fx)}` : `¥${fNum(prof / 1000)}K`;
+    const hl = Math.abs(m - tgMnav) < 0.01 ? 'background:#f5f3ff;outline:2px solid #7c3aed;outline-offset:-2px;' : '';
+    const cls = m < 1 ? 'c-g' : m === 1 ? 'c-o' : 'c-b';
+    const desc = m < 1 ? `折价 ${Math.round((1 - m) * 100)}%` : m === 1 ? '平价 0%' : `溢价 ${Math.round((m - 1) * 100)}%`;
+    h2 += `<tr style="${hl}"><td class="${cls}">${m.toFixed(2)}x</td><td class="c-c">$${b.toFixed(2)}</td><td class="c-p" style="font-weight:900;">$${u.toFixed(2)}</td><td class="${prof>=0?'c-b':'c-r'}">${prof>=0?'+':''}${pStr}</td><td class="${roi>=0?'c-g':'c-r'}">${Math.round(roi)}%</td><td class="${cls}">${desc}</td></tr>`;
+  });
+  G('table2').innerHTML = h2 + '</tbody></table>';
+
+  const scenarios = [
+    ['$3K 温和反弹', 3000], ['$5K 突破前高', 5000], ['$7K 短期目标', 7000],
+    ['$9K 保守牛市', 9000], ['$12K 均值回归', 12000], ['$15K 牛市常态', 15000],
+    ['$22K 强牛预期', 22000], ['$40K 狂暴强牛', 40000], ['$62K (BTC $25万)', 62000]
+  ];
+  let h1 = `<table class="clean-tbl mono"><thead><tr><th>ETH 宏观剧本推演</th><th>真实 NAV/股</th><th>BMNR 正股价 (${Number(tgMnav).toFixed(2)}x)</th><th class="c-p">BMNU 2X 目标价</th><th>BMNU 推演净利</th><th>BMNU 回报率</th></tr></thead><tbody>`;
+  scenarios.forEach(([lbl, ep]) => {
+    const nav = (ethQty * ep + btcVal + cash + aff) / sh;
+    const b = nav * tgMnav, u = calcBmnuPrice(b, curStk, curBmnu);
+    const prof = (u - bCost) * shares * fx, roi = bCost > 0 ? ((u / bCost) - 1) * 100 : 0;
+    const pStr = cMode === 'usd' ? `$${fNum(prof / fx)}` : `¥${fNum(prof / 1000)}K`;
+    h1 += `<tr><td>${lbl}</td><td>$${fNum(nav)}</td><td class="c-c">$${b.toFixed(2)}</td><td class="c-p" style="font-weight:900;">$${u.toFixed(2)}</td><td class="${prof>=0?'c-b':'c-r'}">${prof>=0?'+':''}${pStr}</td><td class="${roi>=0?'c-g':'c-r'}">${Math.round(roi)}%</td></tr>`;
+  });
+  G('table1').innerHTML = h1 + '</tbody></table>';
+}
+
+// =========================================================
+// TAB 3: CORE DEFENSE MATRIX (WITH LIVE SYNC + CUSTOM mNAV + PAUSE)
+// =========================================================
+function updateMatrixLiveUI() {
+  const sBtn = G('matrixLiveSyncBtn'), locBtn = G('matrixLocateAgainBtn'), pBtn = G('matrixPauseBtn'), pill = G('matrixStatusPill');
+  sBtn.textContent = window.isMatrixLiveSync ? '⚡ 实盘同步中 (点击关闭)' : '⚡ 同步现价定位';
+  sBtn.className = window.isMatrixLiveSync ? 'act-btn is-live' : 'act-btn is-manual';
+  locBtn.style.display = window.isMatrixLiveSync ? 'inline-flex' : 'none';
+  pBtn.textContent = window.isMatrixPaused ? '▶️ 恢复刷新' : '⏸️ 暂停刷新';
+  pBtn.className = window.isMatrixPaused ? 'act-btn is-manual' : 'act-btn';
+  if (window.isMatrixPaused) {
+    pill.textContent = '⏸️ 矩阵已暂停（行情不跳动）';
+    pill.style.cssText = 'background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd);';
+  } else if (window.isMatrixLiveSync) {
+    pill.textContent = '🟢 实盘 ETH × mNAV 同步定位中';
+    pill.style.cssText = 'background:var(--emerald-bg);color:var(--teal);border:1px solid var(--emerald-bd);';
+  } else {
+    pill.textContent = '🔵 矩阵实时跟随中';
+    pill.style.cssText = 'background:var(--blue-bg);color:var(--blue);border:1px solid var(--blue-bd);';
+  }
+}
+
+function toggleMatrixLiveSync() {
+  window.isMatrixLiveSync = !window.isMatrixLiveSync;
+  if (window.isMatrixLiveSync && window.isMatrixPaused) window.isMatrixPaused = false;
+  updateMatrixLiveUI();
+  buildMatrix(null, null, null, null, null, null, null, null, window.isMatrixLiveSync, true);
+}
+function triggerMatrixLocate() { buildMatrix(null, null, null, null, null, null, null, null, true, true); }
+function toggleMatrixPause() {
+  window.isMatrixPaused = !window.isMatrixPaused;
+  updateMatrixLiveUI();
+  if (!window.isMatrixPaused) buildMatrix(null, null, null, null, null, null, null, null, false, true);
+}
+function onMatrixControlChange() { saveData(); buildMatrix(null, null, null, null, null, null, null, null, false, true); }
+function applyCustomMnavToMain() {
+  const cm = parseFloat(G('mCustomMnav').value);
+  if (cm > 0 && isFinite(cm)) { setGlobalMnav(cm); switchTab('t-console'); }
+}
+function toggleMatrixStartSync(el) {
+  window.isMatrixStartSync = !window.isMatrixStartSync;
+  if (window.isMatrixStartSync) {
+    el.textContent = '⚡ 同步现价'; el.className = 'act-btn is-live';
+    const e = gN('pEth'); if (e > 0) G('mStart').value = Math.round(e);
+  } else {
+    el.textContent = '✍️ 已手动'; el.className = 'act-btn is-manual';
+  }
+  onMatrixControlChange();
+}
+function onMatrixStartInput() {
+  if (window.isMatrixStartSync) {
+    window.isMatrixStartSync = false;
+    G('mStartSyncBtn').textContent = '✍️ 已手动'; G('mStartSyncBtn').className = 'act-btn is-manual';
+  }
+  onMatrixControlChange();
+}
+function onMatrixStepChange() {
+  G('mCustomStepWrap').style.display = G('mStep').value === 'custom' ? 'flex' : 'none';
+  onMatrixControlChange();
+}
+
+function buildMatrix(ethQty, btcVal, cash, aff, curMnav, curEth, curStk, curBmnu, scrollToLive = false, forceRender = false) {
+  if (window.isMatrixPaused && !forceRender) return;
+  const dehyd = gN('pDehyd');
+  if (ethQty == null) ethQty = gN('pEthQty') * (1 - dehyd / 100);
+  if (btcVal == null) btcVal = gN('pBtcQty') * (1 - dehyd / 100) * gN('pBtc');
+  if (cash == null) cash = gN('pCash');
+  if (aff == null) aff = gN('pAffStock');
+  if (curEth == null) curEth = gN('pEth');
+  if (curStk == null) curStk = gN('pStk');
+  if (curBmnu == null) curBmnu = gN('pBmnu');
+  const sh = gN('pShares') || 1;
+  const curNav = (ethQty * curEth + btcVal + cash + aff) / sh;
+  if (curMnav == null) curMnav = curNav > 0 ? curStk / curNav : 0;
+
+  const ethStart = gN('mStart') || 800, ethEnd = gN('mEnd') || 25000;
+  const stepMode = G('mStep').value, mode = G('mMode').value, fmt = G('mFormat').value;
+  const disp = G('mMatrixDisplay').value;
+  const customMnav = parseFloat(G('mCustomMnav').value);
+
+  // Update custom mNAV readout bar
+  const infoEl = G('customMnavPriceInfo'), applyBtn = G('applyCustomMnavBtn');
+  if (customMnav > 0 && isFinite(customMnav) && curNav > 0) {
+    const cBmnr = curNav * customMnav, cBmnu = calcBmnuPrice(cBmnr, curStk, curBmnu);
+    const dB = curStk > 0 ? ((cBmnr / curStk) - 1) * 100 : 0;
+    const dU = curBmnu > 0 ? ((cBmnu / curBmnu) - 1) * 100 : 0;
+    infoEl.innerHTML = `当前 ETH <strong class="c-b">$${fNum(curEth)}</strong> × 自定义 <strong class="c-b">${customMnav.toFixed(2)}x mNAV</strong> ⇒ BMNU 2X: <strong class="c-p" style="font-size:14.5px;">$${cBmnu.toFixed(2)}</strong> <span class="${dU>=0?'c-g':'c-r'}">(${dU>=0?'+':''}${dU.toFixed(1)}%)</span> ｜ BMNR 正股: <strong class="c-c">$${cBmnr.toFixed(2)}</strong> <span class="${dB>=0?'c-g':'c-r'}">(${dB>=0?'+':''}${dB.toFixed(1)}%)</span>`;
+    applyBtn.style.display = 'inline-flex';
+  } else {
+    infoEl.textContent = '输入任意 mNAV 倍数（如 0.79），即可实时测算对应 BMNU 2X 与 BMNR 价格并生成蓝色专属列';
+    applyBtn.style.display = 'none';
+  }
+
+  let rawRows = [];
+  if (stepMode === 'auto') rawRows = [800,1000,1200,1500,1800,2000,2500,3000,5000,8000,12000,20000,25000].filter(r => r >= ethStart && r <= ethEnd);
+  else {
+    let step = stepMode === 'custom' ? (gN('mCustomStep') || 25) : parseInt(stepMode);
+    if (step <= 0) step = 50;
+    for (let e = ethStart; e <= ethEnd && rawRows.length < 600; e = parseFloat((e + step).toFixed(2))) rawRows.push(e);
+  }
+  if (!rawRows.length) rawRows = [ethStart];
+
+  let closestEth = rawRows[0], minD = Math.abs(rawRows[0] - curEth);
+  rawRows.forEach(r => { const d = Math.abs(r - curEth); if (d < minD) { minD = d; closestEth = r; } });
+
+  let rows = rawRows.map(ep => ({ ep, isLiveRow: false }));
+  if (window.isMatrixLiveSync && curEth > 0) {
+    const ex = rows.findIndex(r => Math.abs(r.ep - curEth) < 0.01);
+    if (ex !== -1) rows[ex].isLiveRow = true;
+    else { rows.push({ ep: curEth, isLiveRow: true }); rows.sort((a, b) => a.ep - b.ep); }
+  }
+
+  let cols = [];
+  if (mode === 'screenshot') {
+    for (let m = 0.5; m <= 0.91; m += 0.1) { const mn = +m.toFixed(2), mx = +(m + 0.05).toFixed(2); cols.push({ l: '折价防线', sub: `(${mn.toFixed(2)}-${mx.toFixed(2)})`, mn, mx }); }
+    cols.push({ l: '绝对价值地板', sub: '(1.00-1.10)', mn: 1.0, mx: 1.1, isGreen: true });
+  } else if (mode === 'bull_start') {
+    for (let m = 1.0; m <= 1.91; m += 0.1) { const mn = +m.toFixed(1), mx = +(m + 0.1).toFixed(1); cols.push({ l: '价值与溢价', sub: `(${mn.toFixed(1)}-${mx.toFixed(1)})`, mn, mx, isGreen: mn === 1.0 }); }
+  } else if (mode === 'super_bull') {
+    for (let m = 2.0; m <= 2.91; m += 0.1) { const mn = +m.toFixed(1), mx = +(m + 0.1).toFixed(1); cols.push({ l: '狂暴溢价', sub: `(${mn.toFixed(1)}-${mx.toFixed(1)})`, mn, mx }); }
+  } else {
+    for (let m = 3.0; m <= 3.91; m += 0.1) { const mn = +m.toFixed(1), mx = +(m + 0.1).toFixed(1); cols.push({ l: '史诗泡沫', sub: `(${mn.toFixed(1)}-${mx.toFixed(1)})`, mn, mx }); }
+  }
+
+  let activeBand = null;
+  for (const c of cols) if (curMnav >= c.mn && curMnav <= c.mx) { activeBand = c.sub; break; }
+  if (!activeBand && curMnav > 0 && cols.length) {
+    let best = 999;
+    cols.forEach(c => { const d = Math.abs(curMnav - (c.mn + c.mx) / 2); if (d < best) { best = d; activeBand = c.sub; } });
+  }
+
+  if (window.isMatrixLiveSync && curMnav > 0) cols.push({ l: '实盘 mNAV★', sub: `(${curMnav.toFixed(3)}x)`, mn: curMnav, mx: curMnav, isLiveMnav: true, isExact: true });
+  if (customMnav > 0 && isFinite(customMnav)) cols.push({ l: '自定义 mNAV★', sub: `(${customMnav.toFixed(2)}x)`, mn: customMnav, mx: customMnav, isCustom: true, isExact: true });
+  cols.sort((a, b) => ((a.mn + a.mx) / 2) - ((b.mn + b.mx) / 2));
+
+  let html = `<thead><tr><th class="th-first">ETH 价格带</th>`;
+  cols.forEach(c => {
+    let cls = '';
+    if (c.isLiveMnav) cls = 'col-live';
+    else if (c.isCustom) cls = 'col-custom';
+    else { if (c.sub === activeBand) cls += 'col-hl '; if (c.isGreen) cls += 'col-green'; }
+    html += `<th class="${cls.trim()}"><div>${c.l}</div><div style="font-size:10px;opacity:0.85;margin-top:2px;">${c.sub}</div></th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  rows.forEach(({ ep, isLiveRow }) => {
+    const loopNav = (ethQty * ep + btcVal + cash + aff) / sh;
+    const trCls = [];
+    if (isLiveRow) trCls.push('row-live');
+    else if (ep === closestEth) trCls.push('row-hl');
+    if (isLiveRow && scrollToLive) trCls.push('row-flash-anim');
+    const lbl = isLiveRow ? `$${fNum(ep)} (实盘★)` : `$${ep.toLocaleString()}`;
+    html += `<tr${isLiveRow ? ' id="matrixLiveRow"' : ''}${trCls.length ? ` class="${trCls.join(' ')}"` : ''}><td class="td-first">${lbl}</td>`;
+    cols.forEach(c => {
+      const hit = isLiveRow && c.isLiveMnav;
+      const tdCls = [];
+      if (hit) tdCls.push('cell-live-hit');
+      else if (c.isLiveMnav) tdCls.push('col-live');
+      else if (c.isCustom) tdCls.push('col-custom');
+      else { if (c.sub === activeBand) tdCls.push('col-hl'); if (c.isGreen) tdCls.push('col-green'); }
+
+      const mid = (c.mn + c.mx) / 2;
+      const bMid = loopNav * mid, uMid = calcBmnuPrice(bMid, curStk, curBmnu);
+      const bMn = loopNav * c.mn, bMx = loopNav * c.mx;
+      const uMn = calcBmnuPrice(bMn, curStk, curBmnu), uMx = calcBmnuPrice(bMx, curStk, curBmnu);
+      const single = fmt === 'single' || c.isExact;
+
+      let cell = '';
+      if (disp === 'bmnu') cell = single ? `<strong class="c-p">$${uMid.toFixed(2)}</strong>` : `<strong class="c-p">$${uMn.toFixed(2)}-${uMx.toFixed(2)}</strong>`;
+      else if (disp === 'bmnr') cell = single ? `$${bMid.toFixed(2)}` : `$${bMn.toFixed(2)}-${bMx.toFixed(2)}`;
+      else cell = single
+        ? `<div class="c-p" style="font-weight:900;">2X: $${uMid.toFixed(2)}</div><div style="font-size:10px;opacity:0.72;">正股: $${bMid.toFixed(2)}</div>`
+        : `<div class="c-p" style="font-weight:900;font-size:11.5px;">2X: $${uMn.toFixed(2)}-${uMx.toFixed(2)}</div><div style="font-size:10px;opacity:0.72;">正股: $${bMn.toFixed(2)}-${bMx.toFixed(2)}</div>`;
+
+      html += `<td${hit ? ' id="matrixLiveHitCell"' : ''}${tdCls.length ? ` class="${tdCls.join(' ')}"` : ''}>${cell}</td>`;
+    });
+    html += `</tr>`;
+  });
+  G('matrixTable').innerHTML = html + '</tbody>';
+  if (scrollToLive) {
+    setTimeout(() => {
+      const el = G('matrixLiveHitCell') || G('matrixLiveRow');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+    }, 50);
+  }
+}
+
+// =========================================================
+// TAB 4: ETH/BTC HISTORICAL RATIO MATRIX
+// =========================================================
+function toggleBtcLiveSync() {
+  window.isBtcLiveSync = !window.isBtcLiveSync;
+  const b = G('btcLiveSyncBtn'), loc = G('btcLocateAgainBtn');
+  b.textContent = window.isBtcLiveSync ? '⚡ 同步中 (点击关闭)' : '⚡ 同步现价定位';
+  b.className = window.isBtcLiveSync ? 'act-btn is-live' : 'act-btn is-manual';
+  loc.style.display = window.isBtcLiveSync ? 'inline-flex' : 'none';
+  buildBtcMatrix(window.isBtcLiveSync);
+}
+function changeBtcPage(dir) {
+  if (window.isBtcLiveSync) toggleBtcLiveSync();
+  btcPage += dir;
+  buildBtcMatrix(false);
+}
+function buildBtcMatrix(scrollToLive = false) {
+  const btcS = gN('mBtcS') || 40000, btcE = gN('mBtcE') || 300000;
+  const step = parseInt(G('mBtcStep').value) || 20000;
+  const rmode = G('mRatioMode').value, fmt = G('mBtcFmt').value;
+  const customR = parseFloat(G('mCustomRatio').value);
+  const curEth = gN('pEth'), curBtc = gN('pBtc'), fx = gN('pFx') || 7.25;
+  const liveRatio = (curEth > 0 && curBtc > 0) ? curEth / curBtc : 0;
+
+  const btcs = [];
+  for (let b = btcS; b <= btcE && btcs.length < 300; b += step) btcs.push(b);
+  let closestCol = null;
+  if (curBtc > 0 && btcs.length) {
+    let minD = Infinity, cIdx = 0;
+    btcs.forEach((b, i) => { const d = Math.abs(b - curBtc); if (d < minD) { minD = d; cIdx = i; closestCol = b; } });
+    if (window.isBtcLiveSync) btcPage = Math.floor(cIdx / BTC_COLS_PER_PAGE);
+  }
+  const maxPage = Math.max(0, Math.ceil(btcs.length / BTC_COLS_PER_PAGE) - 1);
+  btcPage = Math.max(0, Math.min(maxPage, btcPage));
+  G('btcPageInfo').textContent = `第 ${btcPage + 1} / ${maxPage + 1} 页`;
+  const pageBtcs = btcs.slice(btcPage * BTC_COLS_PER_PAGE, (btcPage + 1) * BTC_COLS_PER_PAGE);
+
+  let html = `<thead><tr><th>ETH/BTC 比值中枢</th>`;
+  pageBtcs.forEach(b => {
+    const hl = window.isBtcLiveSync && b === closestCol;
+    html += `<th style="${hl ? 'background:#fef3c7;color:#b45309;border-bottom:2px solid #d97706;' : ''}">BTC $${b>=1000?(b/1000).toFixed(0)+'K':b}${hl ? `<br><span style="font-size:10px;">(现 $${Math.round(curBtc).toLocaleString()})</span>` : ''}</th>`;
+  });
+  html += `</tr></thead><tbody>`;
+
+  let ratios = (rmode === 'bear' ? ALL_RATIOS.filter(r => r[0] <= 0.05) : rmode === 'bull' ? ALL_RATIOS.filter(r => r[0] >= 0.05) : ALL_RATIOS).slice();
+  if (customR > 0 && isFinite(customR)) ratios.push([customR, `${customR} (自定义★)`, '#eff6ff', '#1d4ed8', false]);
+  if (window.isBtcLiveSync && liveRatio > 0) ratios.push([liveRatio, `${liveRatio.toFixed(4)} (实盘现价★)`, '#d1fae5', '#047857', true]);
+  ratios.sort((a, b) => a[0] - b[0]);
+
+  ratios.forEach(([r, lbl, bg, fg, isLive]) => {
+    html += `<tr${isLive ? ' id="btcLiveRatioRow"' : ''} style="background:${bg};${isLive ? 'outline:2px solid #059669;outline-offset:-1px;' : ''}"><td style="color:${fg};font-weight:800;">${lbl}</td>`;
+    pageBtcs.forEach(b => {
+      const ep = Math.round(r * b), rp = Math.round(ep * fx);
+      const txt = fmt === 'usd' ? `$${ep.toLocaleString()}` : fmt === 'rmb' ? `¥${rp.toLocaleString()}` : `$${ep.toLocaleString()}<br><span style="font-size:10px;opacity:0.7;">¥${rp.toLocaleString()}</span>`;
+      const hit = isLive && window.isBtcLiveSync && b === closestCol;
+      html += `<td style="${hit ? 'background:#059669;color:#fff;font-weight:900;' : `color:${fg};`}">${txt}</td>`;
+    });
+    html += `</tr>`;
+  });
+  G('matrixBtcTable').innerHTML = html + '</tbody>';
+  if (scrollToLive && G('btcLiveRatioRow')) {
+    setTimeout(() => G('btcLiveRatioRow').scrollIntoView({ behavior: 'smooth', block: 'center' }), 50);
+  }
+}
+
+// =========================================================
+// TAB 1: MULTI-TIMEFRAME mNAV CHARTS, TABLE & VOLATILITY
+// =========================================================
+function formatBjtAxis(time) {
   if (typeof time === 'number') {
-    const d = new Date(time * 1000);
     const parts = new Intl.DateTimeFormat('zh-CN', {
-      timeZone: 'Asia/Shanghai',
-      month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
-    }).formatToParts(d);
+      timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false
+    }).formatToParts(new Date(time * 1000));
     const g = t => (parts.find(p => p.type === t) || {}).value || '';
     return `${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
   }
   if (typeof time === 'string') return time;
-  if (time && typeof time === 'object' && time.year) {
-    return `${time.year}-${String(time.month).padStart(2,'0')}-${String(time.day).padStart(2,'0')}`;
-  }
+  if (time && time.year) return `${time.year}-${String(time.month).padStart(2,'0')}-${String(time.day).padStart(2,'0')}`;
   return String(time || '');
 }
 function normTimeKey(time) {
   if (typeof time === 'number' || typeof time === 'string') return String(time);
-  if (time && typeof time === 'object' && time.year) {
-    return `${time.year}-${String(time.month).padStart(2,'0')}-${String(time.day).padStart(2,'0')}`;
-  }
+  if (time && time.year) return `${time.year}-${String(time.month).padStart(2,'0')}-${String(time.day).padStart(2,'0')}`;
   return '';
-}
-
-/* Semicircular Gauge SVG */
-function renderGauge(containerId, value) {
-  const v = Math.max(0, Math.min(100, Number(value) || 0));
-  const cx = 115, cy = 112, r = 82;
-  const rad = Math.PI * (1 - v / 100);
-  const ex = cx + r * Math.cos(rad);
-  const ey = cy - r * Math.sin(rad);
-  const nr = 68;
-  const nx = cx + nr * Math.cos(rad);
-  const ny = cy - nr * Math.sin(rad);
-
-  let dots = '';
-  for (let i = 0; i <= 6; i++) {
-    const a = Math.PI * (1 - i / 6);
-    dots += `<circle cx="${(cx + 62 * Math.cos(a)).toFixed(1)}" cy="${(cy - 62 * Math.sin(a)).toFixed(1)}" r="2" fill="#cbd5e1"/>`;
-  }
-  const arcPath = v <= 0.5
-    ? ''
-    : `<path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${ex.toFixed(2)} ${ey.toFixed(2)}" fill="none" stroke="#2dd4bf" stroke-width="14" stroke-linecap="round"/>`;
-
-  document.getElementById(containerId).innerHTML = `
-    <svg viewBox="0 0 230 128" width="100%" xmlns="http://www.w3.org/2000/svg">
-      <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="#dbe3ec" stroke-width="14" stroke-linecap="round"/>
-      ${arcPath}
-      ${dots}
-      <line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
-      <circle cx="${cx}" cy="${cy}" r="7" fill="#475569"/>
-      <circle cx="${cx}" cy="${cy}" r="3" fill="#ffffff"/>
-    </svg>`;
-}
-
-function recalcLiveValuation() {
-  if (!DATA) return;
-  const tr = DATA.treasury;
-  const sn = DATA.snapshot;
-  const bmnr = sn.bmnr_price;
-  const eth = liveEth || sn.eth_price;
-  const btc = liveBtc || sn.btc_price;
-
-  const ethVal = tr.eth_held * eth;
-  const btcVal = tr.btc_held * btc;
-  const otherVal = tr.beast_stake_usd + tr.eightco_orbs_usd + tr.cash_and_securities_usd;
-  const nav = ethVal + btcVal + otherVal;
-  const shares = tr.shares_outstanding;
-  const mcap = shares * bmnr;
-  const navSh = nav / shares;
-  const mnav = mcap / nav;
-  const disc = (mnav - 1) * 100;
-
-  // Top Header
-  document.getElementById('hdrBmnrPx').textContent = `$${bmnr.toFixed(2)}`;
-  document.getElementById('hdrEthPx').textContent = `$${Math.round(eth).toLocaleString()}`;
-  document.getElementById('hdrMnav').textContent = `${mnav.toFixed(3)}×`;
-  const hdrDisc = document.getElementById('hdrDisc');
-  hdrDisc.textContent = fmtPct2(disc);
-  hdrDisc.className = `tk-mini-val ${disc >= 0 ? 'up' : 'dn'}`;
-
-  if (sn.bmnu && sn.bmnu.price) {
-    document.getElementById('hdrBmnuDiv').style.display = '';
-    document.getElementById('hdrBmnuWrap').style.display = '';
-    document.getElementById('hdrBmnuPx').textContent = `$${sn.bmnu.price.toFixed(2)}`;
-    setSignedEl('hdrBmnu1d', '1D', sn.bmnu.chg_1d_pct);
-    document.getElementById('cardBmnuPx').textContent = `$${sn.bmnu.price.toFixed(2)}`;
-    const bSub = document.getElementById('cardBmnuSub');
-    bSub.textContent = `日内 ${fmtPct2(sn.bmnu.chg_1d_pct)} · 2X做多`;
-    bSub.className = `tile-sub ${sn.bmnu.chg_1d_pct >= 0 ? 'up' : 'dn'}`;
-  } else {
-    document.getElementById('cardBmnuPx').textContent = '--';
-  }
-
-  // Top KPI Strip
-  const cardDisc = document.getElementById('cardDisc');
-  cardDisc.textContent = fmtPct2(disc);
-  cardDisc.className = `disc-val ${disc >= 0 ? 'up' : 'dn'}`;
-  document.getElementById('discLabel').textContent = disc < 0 ? '较净资产折价 (DISCOUNT TO NAV)' : '较净资产溢价 (PREMIUM TO NAV)';
-
-  const mnavEl = document.getElementById('cardMnav');
-  mnavEl.textContent = `${mnav.toFixed(3)}×`;
-  mnavEl.style.color = mnav < 1.0 ? '#0f766e' : '#0f172a';
-  document.getElementById('cardMnavSub').textContent = disc < 0 ? `折价 ${Math.abs(disc).toFixed(2)}%` : `溢价 +${disc.toFixed(2)}%`;
-
-  document.getElementById('cardBmnrPx').textContent = `$${bmnr.toFixed(2)}`;
-  document.getElementById('cardBmnrSub').textContent = `1D ${fmtPct(sn.bmnr_1d_pct)} · 1M ${fmtPct(sn.bmnr_1m_pct)}`;
-  document.getElementById('cardNavSh').textContent = `$${navSh.toFixed(2)}`;
-  const ethPerSh = tr.eth_held / shares;
-  document.getElementById('cardEthPerSh').textContent = `含 ${ethPerSh.toFixed(5)} ETH/股`;
-  document.getElementById('cardEthPx').textContent = `$${eth.toLocaleString(undefined, { maximumFractionDigits: 1 })}`;
-  document.getElementById('cardEthSub').textContent = `1D ${fmtPct(sn.eth_1d_pct)} · 1W ${fmtPct(sn.eth_1w_pct)}`;
-  document.getElementById('cardMcapNav').textContent = fmtBillions(mcap);
-  document.getElementById('cardNavSub').textContent = `总NAV ${fmtBillions(nav)}`;
-
-  // Treasury Detail Rows
-  document.getElementById('detEthSub').textContent = `占全网供应 ${(tr.eth_held / tr.eth_total_supply * 100).toFixed(2)}% · 1 ETH ≈ ${(1 / ethPerSh).toFixed(1)} 股`;
-  document.getElementById('detEthCnt').textContent = `${tr.eth_held.toLocaleString()} ETH`;
-  document.getElementById('detEthUsd').textContent = `${fmtBillions(ethVal)}（@ $${Math.round(eth).toLocaleString()}）`;
-  const stakedEthYr = tr.eth_held * (tr.eth_staked_pct / 100) * (tr.eth_staking_apy_pct / 100);
-  document.getElementById('detStakeEth').textContent = `${(stakedEthYr / 1000).toFixed(1)}k ETH/年`;
-  document.getElementById('detStakeUsd').textContent = `${fmtBillions(stakedEthYr * eth)} / 年`;
-  document.getElementById('detBtcCnt').textContent = `${tr.btc_held.toLocaleString()} BTC`;
-  document.getElementById('detBtcUsd').textContent = `${fmtBillions(btcVal)}（@ $${Math.round(btc).toLocaleString()}）`;
-  document.getElementById('detCash').textContent = fmtBillions(tr.cash_and_securities_usd);
 }
 
 function updateReadout(row) {
   if (!row) return;
-  document.getElementById('roTime').textContent = row.lbl;
-  document.getElementById('roMnav').textContent = `${row.m.toFixed(4)}×`;
-  const dEl = document.getElementById('roDisc');
-  dEl.textContent = fmtPct2(row.d);
-  dEl.className = `ro-v ${row.d >= 0 ? 'up' : 'dn'}`;
-  document.getElementById('roBmnr').textContent = `$${row.b.toFixed(2)}`;
-  document.getElementById('roEth').textContent = `$${Number(row.e).toLocaleString(undefined, { maximumFractionDigits: 1 })}`;
-  document.getElementById('roNav').textContent = `$${row.n.toFixed(2)}`;
+  G('roTime').textContent = row.lbl;
+  G('roMnav').textContent = `${row.m.toFixed(4)}×`;
+  const d = G('roDisc');
+  d.textContent = fmtPct2(row.d);
+  d.className = `ro-v ${row.d >= 0 ? 'c-r' : 'c-g'}`;
+  G('roBmnr').textContent = `$${row.b.toFixed(2)}`;
+  G('roEth').textContent = `$${Number(row.e).toLocaleString(undefined, { maximumFractionDigits: 1 })}`;
+  G('roNav').textContent = `$${row.n.toFixed(2)}`;
 }
 
-function initMainChart() {
-  const el = document.getElementById('mainChart');
+function initCharts() {
+  const el = G('mainChart');
   el.innerHTML = '';
   mainChart = LightweightCharts.createChart(el, {
     layout: { background: { color: '#ffffff' }, textColor: '#64748b', fontSize: 11 },
     grid: { vertLines: { color: '#f1f5f9' }, horzLines: { color: '#f1f5f9' } },
     leftPriceScale: { visible: false, borderColor: '#e2e8f0' },
     rightPriceScale: { visible: true, borderColor: '#e2e8f0', scaleMargins: { top: 0.08, bottom: 0.08 } },
-    timeScale: {
-      borderColor: '#e2e8f0',
-      timeVisible: true,
-      secondsVisible: false,
-      tickMarkFormatter: (time) => formatBjtAxis(time, currentTf),
-    },
-    localization: {
-      timeFormatter: (time) => formatBjtAxis(time, currentTf),
-    },
+    timeScale: { borderColor: '#e2e8f0', timeVisible: true, secondsVisible: false, tickMarkFormatter: t => formatBjtAxis(t) },
+    localization: { timeFormatter: t => formatBjtAxis(t) },
     crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
     handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
-    handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true },
+    handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true }
   });
 
   mnavCandleSeries = mainChart.addCandlestickSeries({
@@ -1151,32 +2263,23 @@ function initMainChart() {
     upColor: '#10b981', downColor: '#e11d48',
     borderUpColor: '#10b981', borderDownColor: '#e11d48',
     wickUpColor: '#10b981', wickDownColor: '#e11d48',
-    priceFormat: { type: 'price', precision: 3, minMove: 0.001 },
+    priceFormat: { type: 'price', precision: 3, minMove: 0.001 }
   });
-  parPriceLine = mnavCandleSeries.createPriceLine({
-    price: 1.0,
-    color: '#64748b',
-    lineWidth: 1.5,
-    lineStyle: LightweightCharts.LineStyle.Dashed,
-    axisLabelVisible: true,
-    title: '1.000× 平价',
+  mnavCandleSeries.createPriceLine({
+    price: 1.0, color: '#64748b', lineWidth: 1.5,
+    lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '1.000× 平价'
   });
 
   ratioCandleSeries = mainChart.addCandlestickSeries({
-    priceScaleId: 'right',
-    visible: false,
-    upColor: '#14b8a6', downColor: '#e11d48',
-    borderUpColor: '#14b8a6', borderDownColor: '#e11d48',
-    wickUpColor: '#14b8a6', wickDownColor: '#e11d48',
-    priceFormat: { type: 'price', precision: 5, minMove: 0.00001 },
+    priceScaleId: 'right', visible: false,
+    upColor: '#0891b2', downColor: '#e11d48',
+    borderUpColor: '#0891b2', borderDownColor: '#e11d48',
+    wickUpColor: '#0891b2', wickDownColor: '#e11d48',
+    priceFormat: { type: 'price', precision: 5, minMove: 0.00001 }
   });
-
   mnavOverlaySeries = mainChart.addLineSeries({
-    priceScaleId: 'left',
-    visible: false,
-    color: '#334155',
-    lineWidth: 2,
-    priceFormat: { type: 'price', precision: 3, minMove: 0.001 },
+    priceScaleId: 'left', visible: false, color: '#7c3aed', lineWidth: 2,
+    priceFormat: { type: 'price', precision: 3, minMove: 0.001 }
   });
 
   mainChart.subscribeCrosshairMove(param => {
@@ -1189,8 +2292,24 @@ function initMainChart() {
     if (row) updateReadout(row);
   });
 
+  const ivEl = G('ivHvChart');
+  ivEl.innerHTML = '';
+  ivHvChart = LightweightCharts.createChart(ivEl, {
+    layout: { background: { color: '#ffffff' }, textColor: '#64748b', fontSize: 11 },
+    grid: { vertLines: { color: '#f1f5f9' }, horzLines: { color: '#f1f5f9' } },
+    rightPriceScale: { borderColor: '#e2e8f0' },
+    timeScale: { borderColor: '#e2e8f0' }
+  });
+  ivLineSeries = ivHvChart.addLineSeries({ color: '#10b981', lineWidth: 2.2, title: 'IV30 %' });
+  hvLineSeries = ivHvChart.addLineSeries({ color: '#6366f1', lineWidth: 2.0, title: 'HV30 %' });
+
+  new ResizeObserver(() => {
+    if (el.clientWidth > 0) mainChart.applyOptions({ width: el.clientWidth });
+    if (ivEl.clientWidth > 0) ivHvChart.applyOptions({ width: ivEl.clientWidth });
+  }).observe(el);
+
   renderActiveTf();
-  new ResizeObserver(() => mainChart.applyOptions({ width: el.clientWidth })).observe(el);
+  setIvHvWin('1Y');
 }
 
 function setChartMode(mode) {
@@ -1198,261 +2317,209 @@ function setChartMode(mode) {
   document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('mode-active', b.dataset.mode === mode));
   renderActiveTf();
 }
-
 function setTf(tf) {
   currentTf = tf;
   document.querySelectorAll('[data-tf]').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
   renderActiveTf();
 }
-
 function setTableLimit(n) {
   currentTableLimit = n;
-  document.getElementById('tblLim24').classList.toggle('active', n === 24);
-  document.getElementById('tblLim60').classList.toggle('active', n === 60);
-  document.getElementById('tblLimAll').classList.toggle('active', n === 999);
+  G('tblLim24').classList.toggle('active', n === 24);
+  G('tblLim60').classList.toggle('active', n === 60);
+  G('tblLimAll').classList.toggle('active', n === 999);
   renderHistoryTable();
 }
 
 function renderActiveTf() {
   if (!DATA || !mainChart) return;
   const ch = DATA.charts[currentTf] || DATA.charts['1D'];
-  const details = ch.details || [];
-  const ohlc = ch.mnav_ohlc || [];
-
+  const details = ch.details || [], ohlc = ch.mnav_ohlc || [];
   detailMap = new Map();
-  for (const row of details) detailMap.set(String(row.t), row);
+  details.forEach(r => detailMap.set(String(r.t), r));
 
   if (currentMode === 'mnav') {
     mainChart.applyOptions({ leftPriceScale: { visible: false } });
-    ratioCandleSeries.applyOptions({ visible: false });
-    mnavOverlaySeries.applyOptions({ visible: false });
-    ratioCandleSeries.setData([]);
-    mnavOverlaySeries.setData([]);
-
-    mnavCandleSeries.applyOptions({ visible: true });
-    mnavCandleSeries.setData(ohlc);
-    document.getElementById('chartSubNote').textContent = `当前周期：${TF_NAMES[currentTf]} ｜ 绿涨红跌 K 线 = mNAV 波动区间 ｜ 灰虚线 = 1.000× 净资产平价线`;
+    ratioCandleSeries.applyOptions({ visible: false }); mnavOverlaySeries.applyOptions({ visible: false });
+    ratioCandleSeries.setData([]); mnavOverlaySeries.setData([]);
+    mnavCandleSeries.applyOptions({ visible: true }); mnavCandleSeries.setData(ohlc);
+    G('chartSubNote').textContent = `当前周期：${TF_NAMES[currentTf]} ｜ 绿涨红跌 K 线 = 历史 mNAV 波动 ｜ 灰虚线 = 1.000× 净资产平价线`;
   } else {
     mainChart.applyOptions({ leftPriceScale: { visible: true, borderColor: '#e2e8f0' } });
-    mnavCandleSeries.applyOptions({ visible: false });
-    mnavCandleSeries.setData([]);
-
-    ratioCandleSeries.applyOptions({ visible: true });
-    mnavOverlaySeries.applyOptions({ visible: true });
-    ratioCandleSeries.setData(ch.ratio_ohlc || []);
-    mnavOverlaySeries.setData(ch.mnav_line || []);
-    document.getElementById('chartSubNote').textContent = `当前周期：${TF_NAMES[currentTf]} ｜ 红绿 K 线 = BMNR/ETH（右轴）｜ 深灰折线 = mNAV（左轴）`;
+    mnavCandleSeries.applyOptions({ visible: false }); mnavCandleSeries.setData([]);
+    ratioCandleSeries.applyOptions({ visible: true }); mnavOverlaySeries.applyOptions({ visible: true });
+    ratioCandleSeries.setData(ch.ratio_ohlc || []); mnavOverlaySeries.setData(ch.mnav_line || []);
+    G('chartSubNote').textContent = `当前周期：${TF_NAMES[currentTf]} ｜ 青红 K 线 = BMNR/ETH（右轴）｜ 紫线 = mNAV（左轴）`;
   }
-
   mainChart.priceScale('right').applyOptions({ autoScale: true });
   mainChart.timeScale().fitContent();
 
-  // Readout & Period Stats
-  if (details.length > 0) {
-    const last = details[details.length - 1];
-    const first = details[0];
+  if (details.length) {
+    const last = details[details.length - 1], first = details[0];
     updateReadout(last);
-
-    let hi = -Infinity, lo = Infinity, sum = 0;
-    let hiLbl = '--', loLbl = '--';
-    for (let i = 0; i < ohlc.length; i++) {
-      const bar = ohlc[i];
-      const lbl = details[i] ? details[i].lbl : String(bar.time);
-      if (bar.high > hi) { hi = bar.high; hiLbl = lbl; }
-      if (bar.low < lo) { lo = bar.low; loLbl = lbl; }
-      sum += bar.close;
-    }
+    let hi = -Infinity, lo = Infinity, sum = 0, hiLbl = '--', loLbl = '--';
+    ohlc.forEach((b, i) => {
+      const lbl = details[i] ? details[i].lbl : String(b.time);
+      if (b.high > hi) { hi = b.high; hiLbl = lbl; }
+      if (b.low < lo) { lo = b.low; loLbl = lbl; }
+      sum += b.close;
+    });
     const avg = sum / ohlc.length;
     const pctPos = hi > lo ? ((last.m - lo) / (hi - lo) * 100) : 50;
     const chgPct = first.m > 0 ? ((last.m - first.m) / first.m * 100) : 0;
 
-    document.getElementById('stCur').textContent = `${last.m.toFixed(3)}×`;
-    document.getElementById('stCurDisc').textContent = `折溢价 ${fmtPct2(last.d)}`;
-    document.getElementById('stHigh').textContent = `${hi.toFixed(3)}×`;
-    document.getElementById('stHighDt').textContent = hiLbl;
-    document.getElementById('stLow').textContent = `${lo.toFixed(3)}×`;
-    document.getElementById('stLowDt').textContent = loLbl;
-    document.getElementById('stAvg').textContent = `${avg.toFixed(3)}×`;
-    document.getElementById('stCount').textContent = `共 ${details.length} 根K线`;
-    document.getElementById('stPct').textContent = `${pctPos.toFixed(1)}%`;
-    const chgEl = document.getElementById('stChg');
-    chgEl.textContent = fmtPct2(chgPct);
-    chgEl.className = `stat-v ${chgPct >= 0 ? 'up' : 'dn'}`;
-    document.getElementById('stTfRange').textContent = `${first.lbl} ~ ${last.lbl}`;
+    G('stCur').textContent = `${last.m.toFixed(3)}×`;
+    G('stCurDisc').textContent = `折溢价 ${fmtPct2(last.d)}`;
+    G('stHigh').textContent = `${hi.toFixed(3)}×`; G('stHighDt').textContent = hiLbl;
+    G('stLow').textContent = `${lo.toFixed(3)}×`; G('stLowDt').textContent = loLbl;
+    G('stAvg').textContent = `${avg.toFixed(3)}×`; G('stCount').textContent = `共 ${details.length} 根K线`;
+    G('stPct').textContent = `${pctPos.toFixed(1)}%`;
+    G('stChg').textContent = fmtPct2(chgPct);
+    G('stChg').className = `stat-v ${chgPct >= 0 ? 'c-g' : 'c-r'}`;
+    G('stTfRange').textContent = `${first.lbl} ~ ${last.lbl}`;
   }
-
   renderHistoryTable();
 }
 
 function renderHistoryTable() {
   if (!DATA) return;
   const ch = DATA.charts[currentTf] || DATA.charts['1D'];
-  const details = (ch.details || []).slice().reverse();
-  const rows = details.slice(0, currentTableLimit);
-  document.getElementById('tblTitle').textContent = `历史 mNAV 节点回顾明细表（当前周期：${TF_NAMES[currentTf]} · 显示 ${rows.length}/${details.length} 条）`;
-
-  const tbody = document.getElementById('histTableBody');
-  if (!rows.length) {
-    tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;color:#94a3b8;padding:24px;">当前周期暂无数据</td></tr>';
-    return;
-  }
-  let html = '';
-  for (const r of rows) {
-    const cls = r.m < 0.995 ? 'badge-disc' : (r.m > 1.005 ? 'badge-prem' : 'badge-par');
-    const dCls = r.d >= 0 ? 'up' : 'dn';
-    html += `<tr>
+  const all = (ch.details || []).slice().reverse();
+  const rows = all.slice(0, currentTableLimit);
+  G('tblTitle').textContent = `历史 mNAV 节点回顾明细表（当前周期：${TF_NAMES[currentTf]} · 显示 ${rows.length}/${all.length} 条）`;
+  G('histTableBody').innerHTML = rows.length ? rows.map(r => {
+    const cls = r.m < 0.995 ? 'badge-disc' : r.m > 1.005 ? 'badge-prem' : 'badge-par';
+    return `<tr>
       <td>${r.lbl}</td>
-      <td>$${r.b.toFixed(2)}</td>
-      <td>$${Number(r.e).toLocaleString(undefined, { maximumFractionDigits: 1 })}</td>
+      <td class="c-c">$${r.b.toFixed(2)}</td>
+      <td class="c-b">$${Number(r.e).toLocaleString(undefined, { maximumFractionDigits: 1 })}</td>
       <td>$${r.n.toFixed(2)}</td>
       <td><span class="badge-mnav ${cls}">${r.m.toFixed(4)}×</span></td>
-      <td class="${dCls}">${fmtPct2(r.d)}</td>
+      <td class="${r.d < 0 ? 'c-g' : 'c-r'}">${fmtPct2(r.d)}</td>
     </tr>`;
-  }
-  tbody.innerHTML = html;
+  }).join('') : '<tr><td colspan="6" style="text-align:center;color:var(--muted);padding:20px;">暂无数据</td></tr>';
 }
 
-function initIvHvChart() {
-  const el = document.getElementById('ivHvChart');
-  el.innerHTML = '';
-  ivHvChart = LightweightCharts.createChart(el, {
-    layout: { background: { color: '#ffffff' }, textColor: '#64748b', fontSize: 11 },
-    grid: { vertLines: { color: '#f1f5f9' }, horzLines: { color: '#f1f5f9' } },
-    rightPriceScale: { borderColor: '#e2e8f0' },
-    timeScale: { borderColor: '#e2e8f0' },
-  });
-  ivLineSeries = ivHvChart.addLineSeries({ color: '#14b8a6', lineWidth: 2.2, title: 'IV30 %' });
-  hvLineSeries = ivHvChart.addLineSeries({ color: '#6366f1', lineWidth: 2.0, title: 'HV30 %' });
-  setIvHvWin('1Y');
-  new ResizeObserver(() => ivHvChart.applyOptions({ width: el.clientWidth })).observe(el);
+function renderGauge(id, val) {
+  const v = Math.max(0, Math.min(100, Number(val) || 0));
+  const cx = 115, cy = 110, r = 80, rad = Math.PI * (1 - v / 100);
+  const ex = cx + r * Math.cos(rad), ey = cy - r * Math.sin(rad);
+  const nx = cx + 66 * Math.cos(rad), ny = cy - 66 * Math.sin(rad);
+  const arc = v <= 0.5 ? '' : `<path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${ex.toFixed(2)} ${ey.toFixed(2)}" fill="none" stroke="#10b981" stroke-width="14" stroke-linecap="round"/>`;
+  G(id).innerHTML = `<svg viewBox="0 0 230 124" width="100%"><path d="M ${cx-r} ${cy} A ${r} ${r} 0 0 1 ${cx+r} ${cy}" fill="none" stroke="#e2e8f0" stroke-width="14" stroke-linecap="round"/>${arc}<line x1="${cx}" y1="${cy}" x2="${nx.toFixed(1)}" y2="${ny.toFixed(1)}" stroke="#475569" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6.5" fill="#334155"/><circle cx="${cx}" cy="${cy}" r="2.8" fill="#fff"/></svg>`;
+}
+
+function setVolWin(w) {
+  G('volWin1Y').classList.toggle('active', w === '1Y');
+  G('volWin3M').classList.toggle('active', w === '3M');
+  if (!DATA) return;
+  const vb = DATA.volatility.bmnr, ve = DATA.volatility.eth_dvol;
+  const br = w === '1Y' ? vb.rank_1y : vb.rank_3m, bp = w === '1Y' ? vb.pctile_1y : vb.pctile_3m;
+  const er = w === '1Y' ? ve.rank_1y : ve.rank_3m, ep = w === '1Y' ? ve.pctile_1y : ve.pctile_3m;
+  renderGauge('gaugeBmnrRank', br); renderGauge('gaugeEthRank', er);
+  G('valBmnrRank').textContent = `Rank ${br.toFixed(1)} · 百分位 ${bp.toFixed(0)}%`;
+  G('valEthRank').textContent = `Rank ${er.toFixed(1)} · 百分位 ${ep.toFixed(0)}%`;
 }
 
 function setIvHvWin(w) {
   document.querySelectorAll('[data-ivw]').forEach(b => b.classList.toggle('active', b.dataset.ivw === w));
   if (!DATA || !ivLineSeries) return;
-  const full = DATA.volatility.iv_hv_series || [];
-  const sliceN = w === '3M' ? 63 : (w === '6M' ? 126 : 252);
-  const sub = full.slice(-sliceN);
+  const sub = (DATA.volatility.iv_hv_series || []).slice(-(w === '3M' ? 63 : w === '6M' ? 126 : 252));
   ivLineSeries.setData(sub.map(x => ({ time: x.time, value: x.iv })));
   hvLineSeries.setData(sub.map(x => ({ time: x.time, value: x.hv })));
   ivHvChart.timeScale().fitContent();
 }
 
-function setBmnrVolWin(w) {
-  document.getElementById('bmnrWin1Y').classList.toggle('active', w === '1Y');
-  document.getElementById('bmnrWin3M').classList.toggle('active', w === '3M');
-  if (!DATA) return;
-  const v = DATA.volatility.bmnr;
-  const rk = w === '1Y' ? v.rank_1y : v.rank_3m;
-  const pc = w === '1Y' ? v.pctile_1y : v.pctile_3m;
-  renderGauge('gaugeBmnrRank', rk);
-  renderGauge('gaugeBmnrPct', pc);
-  document.getElementById('valBmnrRank').textContent = rk.toFixed(1);
-  document.getElementById('valBmnrPct').textContent = `${pc.toFixed(1)}%`;
-}
-
-function setEthVolWin(w) {
-  document.getElementById('ethWin1Y').classList.toggle('active', w === '1Y');
-  document.getElementById('ethWin3M').classList.toggle('active', w === '3M');
-  if (!DATA) return;
-  const v = DATA.volatility.eth_dvol;
-  const rk = w === '1Y' ? v.rank_1y : v.rank_3m;
-  const pc = w === '1Y' ? v.pctile_1y : v.pctile_3m;
-  renderGauge('gaugeEthRank', rk);
-  renderGauge('gaugeEthPct', pc);
-  document.getElementById('valEthRank').textContent = rk.toFixed(1);
-  document.getElementById('valEthPct').textContent = `${pc.toFixed(1)}%`;
-}
-
-function applyPreset(ethVal, mnavVal) {
-  document.getElementById('sliderEth').value = ethVal;
-  document.getElementById('sliderMnav').value = mnavVal;
-  updateCalc();
-}
-
-function updateCalc() {
-  if (!DATA) return;
-  const tr = DATA.treasury;
-  const curBmnr = DATA.snapshot.bmnr_price;
-  const btc = liveBtc || DATA.snapshot.btc_price;
-  const simEth = parseFloat(document.getElementById('sliderEth').value);
-  const simMnav = parseFloat(document.getElementById('sliderMnav').value);
-
-  document.getElementById('calcEthLbl').textContent = `$${simEth.toLocaleString()}`;
-  document.getElementById('calcMnavLbl').textContent = `${simMnav.toFixed(2)}×`;
-
-  const other = tr.beast_stake_usd + tr.eightco_orbs_usd + tr.cash_and_securities_usd + tr.btc_held * btc;
-  const nav = tr.eth_held * simEth + other;
-  const navSh = nav / tr.shares_outstanding;
-  const targetPx = navSh * simMnav;
-  const upside = (targetPx - curBmnr) / curBmnr * 100;
-  const bmnuRef = upside * 2;
-
-  document.getElementById('calcTargetPx').textContent = `$${targetPx.toFixed(2)}`;
-  const upEl = document.getElementById('calcUpside');
-  upEl.textContent = `${upside >= 0 ? '+' : ''}${upside.toFixed(1)}%`;
-  upEl.style.color = upside >= 0 ? '#34d399' : '#fb7185';
-  document.getElementById('calcNavSh').textContent = `$${navSh.toFixed(2)}`;
-  document.getElementById('calcTotalNav').textContent = fmtBillions(nav);
-  const refEl = document.getElementById('calcBmnuRef');
-  refEl.textContent = `≈ ${bmnuRef >= 0 ? '+' : ''}${bmnuRef.toFixed(1)}%`;
-  refEl.style.color = bmnuRef >= 0 ? '#fbbf24' : '#fb7185';
-}
-
-/* Browser-side 5s real-time ETH/BTC spot refresh */
-async function pollLiveCrypto() {
+// =========================================================
+// CLOUD REAL-TIME SYNC ENGINE (BINANCE 3S + SNAPSHOT 60S)
+// =========================================================
+async function pollBinanceLive() {
+  if (!cloudSyncEnabled) return;
   try {
     const r = await fetch('https://data-api.binance.vision/api/v3/ticker/price?symbols=%5B%22ETHUSDT%22,%22BTCUSDT%22%5D');
     if (!r.ok) return;
     const arr = await r.json();
-    for (const item of arr) {
-      if (item.symbol === 'ETHUSDT') liveEth = parseFloat(item.price);
-      if (item.symbol === 'BTCUSDT') liveBtc = parseFloat(item.price);
+    let changed = false;
+    arr.forEach(item => {
+      const px = parseFloat(item.price);
+      if (item.symbol === 'BTCUSDT' && px > 0) {
+        G('pBtc').value = px.toFixed(2);
+        changed = true;
+      }
+      if (item.symbol === 'ETHUSDT' && px > 0 && G('t1Eth').dataset.manual !== 'true') {
+        G('pEth').value = px.toFixed(2);
+        changed = true;
+      }
+    });
+    if (changed) {
+      const tStr = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+      G('cloudSyncText').textContent = `云端实时同步 (${tStr})`;
+      runAll(true);
     }
-    const nowStr = new Date().toLocaleTimeString('zh-CN', { hour12: false });
-    document.getElementById('liveStatusText').textContent = `实时报价 · ETH 秒级同步 (${nowStr})`;
-    recalcLiveValuation();
   } catch (e) {}
 }
 
-async function boot() {
-  const r = await fetch('./data/market_data.json?t=' + Date.now());
-  DATA = await r.json();
-  const sn = DATA.snapshot;
-  const tr = DATA.treasury;
-  const vb = DATA.volatility.bmnr;
-  const ve = DATA.volatility.eth_dvol;
+async function pollCloudSnapshot(isBoot = false) {
+  if (!isBoot && !cloudSyncEnabled) return;
+  try {
+    const r = await fetch('./data/market_data.json?t=' + Date.now());
+    if (!r.ok) return;
+    DATA = await r.json();
+    const sn = DATA.snapshot, vb = DATA.volatility.bmnr, ve = DATA.volatility.eth_dvol;
 
-  setSignedEl('hdrBmnr1d', '1D', sn.bmnr_1d_pct);
-  setSignedEl('hdrBmnr1w', '1W', sn.bmnr_1w_pct);
-  setSignedEl('hdrEth1d', '1D', sn.eth_1d_pct);
-  setSignedEl('hdrEth1w', '1W', sn.eth_1w_pct);
-  document.getElementById('hdrBmnrIv').textContent = `${vb.iv30.toFixed(1)}%`;
-  document.getElementById('hdrBmnrHv').textContent = `${vb.hv30.toFixed(1)}%`;
-  document.getElementById('hdrDvol').textContent = ve.current.toFixed(1);
-  setSignedEl('hdrDvol1d', '1D', ve.chg_1d);
-  document.getElementById('ivHvSub').textContent = `薄荷绿线 = 30日隐含 IV (${vb.iv30.toFixed(1)}%) ｜ 靛蓝线 = 30日历史 HV (${vb.hv30.toFixed(1)}%)`;
-  document.getElementById('treasuryAsOf').textContent = `披露截止：${tr.as_of_et} ｜ 云端同步：${DATA.updated_at_bjt}`;
-  document.getElementById('prBox').innerHTML = `<strong>官方国库公告（${tr.press_release_date}）：</strong>${tr.press_release_title}`;
-  document.getElementById('footerSync').textContent = `云端最近更新：${DATA.updated_at_bjt} ｜ 仅作公开市场数据可视化呈现，不构成投资建议`;
+    if (G('t1Stk').dataset.manual !== 'true' && sn.bmnr_price) {
+      G('pStk').value = Number(sn.bmnr_price).toFixed(3);
+      G('pBmnrBase').value = Number(sn.bmnr_price).toFixed(3);
+    }
+    if (G('t1Bmnu').dataset.manual !== 'true' && sn.bmnu && sn.bmnu.price) {
+      G('pBmnu').value = Number(sn.bmnu.price).toFixed(3);
+      if (isBoot && !localStorage.getItem(STORAGE_PREFIX + 'pCost')) {
+        G('pCost').value = Number(sn.bmnu.price).toFixed(3);
+      }
+    }
+    if (G('t1Eth').dataset.manual !== 'true' && sn.eth_price && isBoot) {
+      G('pEth').value = Number(sn.eth_price).toFixed(2);
+    }
+    if (sn.btc_price && isBoot) G('pBtc').value = Number(sn.btc_price).toFixed(2);
+    if (G('pFx').dataset.manual !== 'true' && sn.fx_rate) {
+      G('pFx').value = Number(sn.fx_rate).toFixed(2);
+      syncInv('fx');
+    }
 
-  recalcLiveValuation();
-  initMainChart();
-  initIvHvChart();
-  setBmnrVolWin('1Y');
-  setEthVolWin('1Y');
+    // Header sub labels
+    G('hdrEthChg').textContent = `1D ${fmtPct(sn.eth_1d_pct)}`;
+    G('hdrEthChg').style.color = sn.eth_1d_pct >= 0 ? 'var(--emerald)' : 'var(--rose)';
+    G('hdrEthSub').textContent = `DVOL ${ve.current.toFixed(1)} (${fmtPct(ve.chg_1d)})`;
+    G('hdrBmnrSub').textContent = `IV ${vb.iv30.toFixed(1)}% · HV ${vb.hv30.toFixed(1)}%`;
+    if (sn.bmnu) {
+      G('hdrBmnuSub').textContent = `日内 ${fmtPct2(sn.bmnu.chg_1d_pct)} · 2X做多`;
+      G('hdrBmnuSub').className = `k-sub mono ${sn.bmnu.chg_1d_pct >= 0 ? 'c-g' : 'c-r'}`;
+    }
+    G('volSyncSub').textContent = `BMNR IV30 ${vb.iv30.toFixed(1)}% / HV30 ${vb.hv30.toFixed(1)}% ｜ ETH DVOL ${ve.current.toFixed(1)}`;
+    G('footerSync').textContent = `云端最近更新：${DATA.updated_at_bjt} ｜ 手机与电脑浏览器直开即用，无需本地 Futu OpenD ｜ 仅作量化参考，不构成投资建议`;
 
-  document.getElementById('sliderEth').value = Math.round(sn.eth_price / 50) * 50;
-  document.getElementById('sliderMnav').value = 1.00;
-  updateCalc();
-
-  pollLiveCrypto();
-  setInterval(pollLiveCrypto, 5000);
+    if (isBoot) {
+      initCharts();
+      setVolWin('1Y');
+    } else {
+      renderActiveTf();
+      setVolWin(G('volWin1Y').classList.contains('active') ? '1Y' : '3M');
+    }
+    runAll(!isBoot);
+  } catch (e) {
+    if (isBoot) G('cloudSyncText').textContent = '数据加载失败，请刷新';
+  }
 }
 
-boot().catch(err => {
-  document.getElementById('liveStatusText').textContent = '数据加载失败，请刷新重试';
-  console.error(err);
+// =========================================================
+// BOOTSTRAP
+// =========================================================
+loadSavedData();
+updateEthTgtSyncUI();
+updateMatrixLiveUI();
+pollCloudSnapshot(true).then(() => {
+  pollBinanceLive();
+  setInterval(pollBinanceLive, 3000);
+  setInterval(() => pollCloudSnapshot(false), 60000);
 });
 </script>
 </body>
