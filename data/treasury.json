@@ -1,0 +1,17 @@
+{
+  "company": "Bitmine Immersion Technologies (BMNR)",
+  "source_label": "BitMine IR · SEC 8-K",
+  "as_of_et": "2026-12-20 21:00 ET",
+  "press_release_date": "2026-12-21",
+  "press_release_title": "Bitmine Immersion Technologies (BMNR) 宣布 ETH 持仓达 611.6 万枚（占全网 5.00%），加密资产与现金总计约 $9.8B",
+  "press_release_url": "https://www.prnewswire.com/",
+  "eth_held": 6115953,
+  "eth_total_supply": 122300000,
+  "eth_staked_pct": 85.0,
+  "eth_staking_apy_pct": 2.57,
+  "btc_held": 216,
+  "beast_stake_usd": 180000000,
+  "eightco_orbs_usd": 54000000,
+  "cash_and_securities_usd": 211000000,
+  "shares_outstanding": 626634529
+}
