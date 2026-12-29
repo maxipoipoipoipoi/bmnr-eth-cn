@@ -410,11 +410,42 @@ def build_tf_bundle(bmnr_bars, eth_bars, treasury, btc_price, is_date_key=False,
             "b": round(b["c"], 2),
             "e": round(ec, 1),
             "n": round(nav_sh, 2),
+            "o": round(mo, 4),
+            "h": round(mh, 4),
+            "l": round(ml, 4),
             "m": round(mc, 4),
             "d": round((mc - 1.0) * 100.0, 2),
         })
 
     return {"mnav_ohlc": mnav_ohlc, "mnav_line": mnav_line, "ratio_ohlc": ratio_ohlc, "details": details}
+
+
+def refine_daily_mnav_from_intraday(tf_1d, *intraday_bundles):
+    """Use exact timestamp-matched intraday (1H/15m) mNAV extrema to refine daily High/Low mNAV."""
+    et_tz = timezone(timedelta(hours=-5))
+    day_hi, day_lo = {}, {}
+    for bundle in intraday_bundles:
+        for bar in (bundle.get("mnav_ohlc") or []):
+            t = bar.get("time")
+            if not isinstance(t, (int, float)):
+                continue
+            dk = datetime.fromtimestamp(int(t), tz=et_tz).strftime("%Y-%m-%d")
+            hi, lo = float(bar["high"]), float(bar["low"])
+            day_hi[dk] = max(day_hi[dk], hi) if dk in day_hi else hi
+            day_lo[dk] = min(day_lo[dk], lo) if dk in day_lo else lo
+
+    ohlc_list = tf_1d.get("mnav_ohlc") or []
+    det_list = tf_1d.get("details") or []
+    for i, bar in enumerate(ohlc_list):
+        dk = str(bar.get("time"))
+        if dk in day_hi and dk in day_lo:
+            new_hi = round(max(float(bar["open"]), float(bar["close"]), day_hi[dk]), 4)
+            new_lo = round(min(float(bar["open"]), float(bar["close"]), day_lo[dk]), 4)
+            bar["high"] = new_hi
+            bar["low"] = new_lo
+            if i < len(det_list):
+                det_list[i]["h"] = new_hi
+                det_list[i]["l"] = new_lo
 
 
 def pct_change_lookback(bars, steps_back):
@@ -507,6 +538,7 @@ def main():
     tf_1h = build_tf_bundle(bmnr_1h[-420:], eth_1h, treasury, btc_px, is_date_key=False, max_gap_sec=5400)
     tf_4h = build_tf_bundle(agg_bars(bmnr_1h, 14400), eth_4h, treasury, btc_px, is_date_key=False, max_gap_sec=21600)
     tf_1d = build_tf_bundle(bmnr_1d[-252:], eth_1d, treasury, btc_px, is_date_key=True)
+    refine_daily_mnav_from_intraday(tf_1d, tf_1h, tf_15m)
     tf_1w = build_tf_bundle(agg_weekly(bmnr_1d), agg_weekly(eth_1d), treasury, btc_px, is_date_key=True)
 
     eth_val = treasury["eth_held"] * eth_px
