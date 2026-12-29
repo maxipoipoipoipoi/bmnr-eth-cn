@@ -61,7 +61,7 @@
     padding: 9px 20px;
   }
   .topbar-inner {
-    max-width: 1420px; margin: 0 auto;
+    max-width: 1760px; margin: 0 auto;
     display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
   }
   .brand-left { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
@@ -113,9 +113,9 @@
   .sync-chip.paused .live-dot { background: #94a3b8; box-shadow: none; animation: none; }
   @keyframes pulse { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.5; transform: scale(0.88); } }
 
-  /* Container */
+  /* Container — Wide Institutional Canvas */
   .container {
-    max-width: 1420px; margin: 14px auto 48px; padding: 0 18px;
+    max-width: 1760px; margin: 14px auto 48px; padding: 0 22px;
     display: flex; flex-direction: column; gap: 14px;
   }
 
@@ -274,6 +274,8 @@
   .mp-btn.active { background: var(--violet); color: #fff; border-color: var(--violet); box-shadow: 0 3px 10px rgba(124, 58, 237, 0.28); }
   .mp-btn.par-pill { border-color: var(--emerald-bd); color: var(--teal); background: var(--emerald-bg); }
   .mp-btn.par-pill.active { background: var(--teal); color: #fff; border-color: var(--teal); }
+  .mp-btn.live-pill { border-color: #34d399; color: #047857; background: linear-gradient(135deg, #ecfdf5, #d1fae5); font-weight: 900; }
+  .mp-btn.live-pill.active { background: linear-gradient(135deg, #059669, #0f766e); color: #fff; border-color: #047857; box-shadow: 0 3px 12px rgba(5, 150, 105, 0.34); }
 
   .quant-hero { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: linear-gradient(135deg, #f8fafc 0%, #f5f3ff 100%); border: 1px solid var(--violet-bd); border-radius: 14px; padding: 14px 16px; }
   .qh-item { display: flex; flex-direction: column; gap: 2px; }
@@ -303,18 +305,21 @@
   .lg-sw { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
 
   .matrix-card-wrap {
-    overflow-x: auto;
+    overflow: auto;
+    max-height: 70vh;
     border: 1px solid var(--border);
     border-radius: 15px;
     background: var(--surface);
     box-shadow: 0 4px 18px rgba(15, 23, 42, 0.035);
     -webkit-overflow-scrolling: touch;
   }
-  table.t-matrix { width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; font-size: 12px; }
+  table.t-matrix { width: 100%; border-collapse: separate; border-spacing: 0; text-align: center; font-size: 12.5px; }
   .t-matrix thead th {
+    position: sticky; top: 0; z-index: 6;
     background: #f8fafc;
     color: var(--slate);
-    padding: 13px 10px;
+    padding: 14px 14px;
+    min-width: 138px;
     border-bottom: 1.5px solid #cbd5e1;
     border-right: 1px solid #eef2f6;
     font-weight: 800;
@@ -323,13 +328,15 @@
   }
   .t-matrix thead th:last-child { border-right: none; }
   .t-matrix thead th.th-first {
-    position: sticky; left: 0; z-index: 6;
-    text-align: left; padding-left: 16px;
+    position: sticky; left: 0; top: 0; z-index: 10;
+    min-width: 152px;
+    text-align: left; padding-left: 18px;
     background: #f1f5f9; color: var(--text);
     border-right: 1.5px solid #cbd5e1;
   }
   .t-matrix tbody td {
-    padding: 12px 10px;
+    padding: 13px 14px;
+    min-width: 138px;
     border-bottom: 1px solid #eef2f6;
     border-right: 1px solid #f1f5f9;
     background: #ffffff;
@@ -928,8 +935,8 @@
       </div>
 
       <div class="ctrl-grid">
-        <div class="field"><label><span data-i18n="mxStart">ETH 起始 ($)</span></label><input class="inp mono" type="number" id="mStart" value="800" step="100" oninput="onMatrixControlChange(true)"/></div>
-        <div class="field"><label><span data-i18n="mxEnd">ETH 终止 ($)</span></label><input class="inp mono" type="number" id="mEnd" value="25000" step="500" oninput="onMatrixControlChange(true)"/></div>
+        <div class="field"><label><span data-i18n="mxStart">ETH 起始 ($)</span></label><input class="inp mono" type="number" id="mStart" value="800" step="100" oninput="onMatrixControlChange(false)"/></div>
+        <div class="field"><label><span data-i18n="mxEnd">ETH 终止 ($)</span></label><input class="inp mono" type="number" id="mEnd" value="25000" step="500" oninput="onMatrixControlChange(false)"/></div>
         <div class="field">
           <label><span data-i18n="mxStep">ETH 间距</span></label>
           <select class="inp" id="mStep" onchange="onMatrixControlChange(true)">
@@ -940,16 +947,7 @@
             <option value="1000">+$1000</option>
           </select>
         </div>
-        <div class="field">
-          <label><span data-i18n="mxSpan">mNAV 区间</span></label>
-          <select class="inp" id="mMode" onchange="onMatrixControlChange(false)">
-            <option value="screenshot" selected>0.50–1.10x</option>
-            <option value="bull_start">1.00–2.00x</option>
-            <option value="super_bull">2.00–3.00x</option>
-            <option value="crazy_bull">3.00–4.00x</option>
-          </select>
-        </div>
-        <div class="field" style="min-width:115px;">
+        <div class="field" style="min-width:125px;">
           <label><span class="c-b" data-i18n="mxCustom">自定义 mNAV</span></label>
           <input class="inp mono c-b" type="number" id="mCustomMnav" value="1.00" step="0.01" min="0.05" style="border-color:var(--blue-bd);background:var(--blue-bg);" oninput="onMatrixControlChange(false)"/>
         </div>
@@ -982,24 +980,16 @@
         </div>
       </div>
 
-      <!-- Pagination & Page-Size Bar (Top) -->
+      <!-- mNAV Column Pagination Bar (Flip across 0.50x -> 4.00x mNAV bands!) -->
       <div class="pager-bar">
         <div class="pager-group">
-          <button class="act-btn" id="mxFirstBtn" onclick="setMatrixPage(0)">⏮</button>
-          <button class="act-btn" id="mxPrevBtn" onclick="stepMatrixPage(-1)" data-i18n="btnPrev">◀ 上一页</button>
+          <button class="act-btn" id="mxPrevBtn" onclick="stepMatrixPage(-1)" data-i18n="btnPrevMnav">◀ 更低 mNAV</button>
           <span class="pager-info mono" id="mxPageInfo">--</span>
-          <button class="act-btn" id="mxNextBtn" onclick="stepMatrixPage(1)" data-i18n="btnNext">下一页 ▶</button>
-          <button class="act-btn" id="mxLastBtn" onclick="setMatrixPage(9999)">⏭</button>
+          <button class="act-btn" id="mxNextBtn" onclick="stepMatrixPage(1)" data-i18n="btnNextMnav">更高 mNAV ▶</button>
         </div>
+        <div class="pager-group" id="mxMnavPagePills"></div>
         <div class="pager-group">
-          <span style="font-size:11.5px;color:var(--muted);font-weight:700;" data-i18n="mxPerPage">每页行数:</span>
-          <select id="mPageSize" class="inp mono" style="width:auto;padding:4px 10px;font-size:12px;" onchange="onMatrixPageSizeChange()">
-            <option value="10">10</option>
-            <option value="12" selected>12</option>
-            <option value="20">20</option>
-            <option value="30">30</option>
-          </select>
-          <button class="act-btn is-live" onclick="jumpToMatrixLivePage()" data-i18n="btnLivePage">📍 实盘所在页</button>
+          <button class="act-btn is-live" onclick="jumpToMatrixLivePage()" data-i18n="btnLivePage">📍 定位实盘 ETH &amp; mNAV</button>
         </div>
       </div>
 
@@ -1016,13 +1006,13 @@
         <table id="matrixTable" class="t-matrix mono"></table>
       </div>
 
-      <!-- Bottom Quick Pager -->
+      <!-- Bottom Quick mNAV Pager -->
       <div class="pager-bar">
         <span class="mono c-m" style="font-size:11.5px;font-weight:700;" id="mxRangeSummary">--</span>
         <div class="pager-group">
-          <button class="act-btn" id="mxPrevBtn2" onclick="stepMatrixPage(-1)" data-i18n="btnPrev">◀ 上一页</button>
+          <button class="act-btn" id="mxPrevBtn2" onclick="stepMatrixPage(-1)" data-i18n="btnPrevMnav">◀ 更低 mNAV</button>
           <span class="pager-info mono" id="mxPageInfo2">--</span>
-          <button class="act-btn" id="mxNextBtn2" onclick="stepMatrixPage(1)" data-i18n="btnNext">下一页 ▶</button>
+          <button class="act-btn" id="mxNextBtn2" onclick="stepMatrixPage(1)" data-i18n="btnNextMnav">更高 mNAV ▶</button>
         </div>
       </div>
     </div>
@@ -1138,7 +1128,7 @@ const I18N = {
     btnJumpLive: '🎯 跳至实盘页', btnLockPar: '📌 锁定 1.00x', mxStart: 'ETH 起始 ($)', mxEnd: 'ETH 终止 ($)', mxStep: 'ETH 间距', mxSpan: 'mNAV 区间', mxCustom: '自定义 mNAV',
     mxTarget: '显示标的', optBoth: 'BMNU 2X / BMNR 双显', optBmnuOnly: '仅 BMNU 2X', optBmnrOnly: '仅 BMNR 正股',
     mxFmt: '数值格式', optSingle: '单价中轴 ($X.XX)', optRange: '完整区间 ($X-$Y)', mxCustomTag: '🎯 自定义 mNAV 速览', btnSendQuant: '↗ 带入量化模型',
-    btnPrev: '◀ 上一页', btnNext: '下一页 ▶', mxPerPage: '每页行数:', btnLivePage: '📍 实盘所在页',
+    btnPrev: '◀ 上一页', btnNext: '下一页 ▶', btnPrevMnav: '◀ 更低 mNAV', btnNextMnav: '更高 mNAV ▶', mxPerPage: '每页行数:', btnLivePage: '📍 定位实盘 ETH & mNAV', livePillLbl: '实时',
     lgLive: '翠绿：实盘 ETH × 实盘 mNAV', lgCust: '蓝色：自定义 / 1.00x 列', lgNear: '暖黄：最接近实盘 ETH', lgBand: '浅红：当前 mNAV 区间带', lgFloor: '浅绿：1.00x 价值地板',
     btcTitle: '📐 ETH/BTC 完整比值矩阵', btcSub: '结合 BTC 不同周期价格与历史 ETH/BTC 汇率中枢推演 ETH 价格', btnLocate: '🎯 再次定位', btnSyncLocate: '⚡ 同步现价定位',
     btcStart: 'BTC 起始 ($)', btcEnd: 'BTC 终止 ($)', btcStep: 'BTC 步长', btcPhase: '市场阶段', btcCustom: '自定义比值', btcCur: '显示货币',
@@ -1219,7 +1209,7 @@ const I18N = {
     btnJumpLive: '🎯 Live ETH Page', btnLockPar: '📌 Lock 1.00x', mxStart: 'ETH Start ($)', mxEnd: 'ETH End ($)', mxStep: 'ETH Step', mxSpan: 'mNAV Band', mxCustom: 'Custom mNAV',
     mxTarget: 'Display', optBoth: 'BMNU 2X & BMNR', optBmnuOnly: 'BMNU 2X Only', optBmnrOnly: 'BMNR Only',
     mxFmt: 'Format', optSingle: 'Midpoint ($X.XX)', optRange: 'Full Range ($X-$Y)', mxCustomTag: '🎯 Custom mNAV Snapshot', btnSendQuant: '↗ Load in Quant',
-    btnPrev: '◀ Prev', btnNext: 'Next ▶', mxPerPage: 'Rows / Page:', btnLivePage: '📍 Live Page',
+    btnPrev: '◀ Prev', btnNext: 'Next ▶', btnPrevMnav: '◀ Lower mNAV', btnNextMnav: 'Higher mNAV ▶', mxPerPage: 'Rows / Page:', btnLivePage: '📍 Center Live ETH & mNAV', livePillLbl: 'Live',
     lgLive: 'Emerald: Live ETH × Live mNAV', lgCust: 'Blue: Custom / 1.00x Col', lgNear: 'Amber: Nearest ETH', lgBand: 'Rose: Active mNAV Band', lgFloor: 'Green: 1.00x Floor',
     btcTitle: '📐 ETH/BTC Historical Ratio Matrix', btcSub: 'Project ETH prices across BTC cycle targets and historical ETH/BTC ratios', btnLocate: '🎯 Re-center', btnSyncLocate: '⚡ Sync Live Ratio',
     btcStart: 'BTC Start ($)', btcEnd: 'BTC End ($)', btcStep: 'BTC Step', btcPhase: 'Regime', btcCustom: 'Custom Ratio', btcCur: 'Currency',
@@ -1299,7 +1289,7 @@ const I18N = {
     btnJumpLive: '🎯 Стр. рынка', btnLockPar: '📌 1.00x Паритет', mxStart: 'ETH от ($)', mxEnd: 'ETH до ($)', mxStep: 'Шаг ETH', mxSpan: 'Диапазон mNAV', mxCustom: 'Свой mNAV',
     mxTarget: 'Показать', optBoth: 'BMNU 2X и BMNR', optBmnuOnly: 'Только BMNU 2X', optBmnrOnly: 'Только BMNR',
     mxFmt: 'Формат', optSingle: 'Средняя ($X.XX)', optRange: 'Диапазон ($X-$Y)', mxCustomTag: '🎯 Расчёт по своему mNAV', btnSendQuant: '↗ В квант-модель',
-    btnPrev: '◀ Назад', btnNext: 'Вперёд ▶', mxPerPage: 'Строк/стр:', btnLivePage: '📍 Страница рынка',
+    btnPrev: '◀ Назад', btnNext: 'Вперёд ▶', btnPrevMnav: '◀ Ниже mNAV', btnNextMnav: 'Выше mNAV ▶', mxPerPage: 'Строк/стр:', btnLivePage: '📍 К рынку ETH и mNAV', livePillLbl: 'Рынок',
     lgLive: 'Изумруд: Рынок ETH × mNAV', lgCust: 'Синий: Свой / 1.00x', lgNear: 'Янтарь: Ближайший ETH', lgBand: 'Розовый: Текущая зона mNAV', lgFloor: 'Зелёный: Дно 1.00x',
     btcTitle: '📐 Матрица соотношения ETH/BTC', btcSub: 'Прогноз цены ETH при разных уровнях BTC и исторических курсах ETH/BTC', btnLocate: '🎯 К рынку', btnSyncLocate: '⚡ Привязка к рынку',
     btcStart: 'BTC от ($)', btcEnd: 'BTC до ($)', btcStep: 'Шаг BTC', btcPhase: 'Фаза', btcCustom: 'Свой курс', btcCur: 'Валюта',
@@ -1406,6 +1396,8 @@ let btcPage = 0;
 const BTC_COLS_PER_PAGE = 10;
 
 let isEthTgtSync = true;
+let isMnavLiveSync = false;
+let lastLiveMnavVal = 0.808;
 let isMatrixLiveSync = true;
 let isMatrixPaused = false;
 let isBtcLiveSync = false;
@@ -1604,14 +1596,24 @@ function syncEth(src) {
 }
 function renderQuickMnavPills() {
   const cur = parseFloat(G('pTargetMnav').value) || 1.0;
-  G('mnavQuickPills').innerHTML = QUICK_MNAVS.map(v => {
-    const s = v.toFixed(2), act = Math.abs(v - cur) < 0.005 ? ' active' : '', par = v === 1.0 ? ' par-pill' : '';
+  const liveStr = lastLiveMnavVal > 0 ? lastLiveMnavVal.toFixed(3) : '0.808';
+  const liveBtn = `<button class="mp-btn live-pill${isMnavLiveSync ? ' active' : ''}" id="mpLiveBtn" onclick="selectLiveMnav()">⚡ ${T('livePillLbl')} ${liveStr}x</button>`;
+  const fixedBtns = QUICK_MNAVS.map(v => {
+    const s = v.toFixed(2), act = (!isMnavLiveSync && Math.abs(v - cur) < 0.005) ? ' active' : '', par = v === 1.0 ? ' par-pill' : '';
     const lbl = v === 1.0 ? `1.00x ${T('parWord')}` : `${s}x`;
     return `<button class="mp-btn${par}${act}" onclick="setGlobalMnav(${s})">${lbl}</button>`;
   }).join('');
+  G('mnavQuickPills').innerHTML = liveBtn + fixedBtns;
+}
+function selectLiveMnav() {
+  isMnavLiveSync = true;
+  if (lastLiveMnavVal > 0) G('pTargetMnav').value = lastLiveMnavVal.toFixed(3);
+  renderQuickMnavPills();
+  runAll();
 }
 function setGlobalMnav(val) {
   val = parseFloat(val); if (isNaN(val) || val <= 0) return;
+  isMnavLiveSync = false;
   if (document.activeElement !== G('pTargetMnav')) G('pTargetMnav').value = val.toFixed(2);
   renderQuickMnavPills(); runAll();
 }
@@ -1696,9 +1698,17 @@ function runAll(fromAutoTick = false) {
   if (document.activeElement !== G('t1Stk') && G('t1Stk').dataset.manual !== 'true') G('t1Stk').value = f3(curStk);
   if (document.activeElement !== G('t1Bmnu') && G('t1Bmnu').dataset.manual !== 'true') G('t1Bmnu').value = f3(curBmnu);
 
-  const tgEth = gN('iEthTgt') || eth, tgMnav = gN('pTargetMnav') || 1.0;
   const btcVal = btcQty * btc, ethVal = ethQty * eth, totalNav = ethVal + btcVal + cash + aff;
   const curNav = totalNav / sh, curMnav = curNav > 0 ? curStk / curNav : 0;
+  if (curMnav > 0) {
+    lastLiveMnavVal = curMnav;
+    const lb = G('mpLiveBtn');
+    if (lb) lb.textContent = `⚡ ${T('livePillLbl')} ${curMnav.toFixed(3)}x`;
+    if (isMnavLiveSync && document.activeElement !== G('pTargetMnav')) {
+      G('pTargetMnav').value = curMnav.toFixed(3);
+    }
+  }
+  const tgEth = gN('iEthTgt') || eth, tgMnav = isMnavLiveSync && curMnav > 0 ? curMnav : (gN('pTargetMnav') || 1.0);
   const tgNav = (ethQty * tgEth + btcVal + cash + aff) / sh;
   const tgBmnr = tgNav * tgMnav, tgBmnu = calcBmnuPrice(tgBmnr, curStk, curBmnu);
   const bmnrChg = curStk > 0 ? ((tgBmnr / curStk) - 1) * 100 : 0;
@@ -1858,16 +1868,43 @@ function runAll(fromAutoTick = false) {
 }
 
 // =========================================================
-// TAB 3: PAGINATED INSTITUTIONAL DEFENSE MATRIX
+// TAB 3: WIDE mNAV-COLUMN-PAGINATED INSTITUTIONAL MATRIX
 // =========================================================
+const MNAV_COL_PAGES = [
+  { tag: '0.50–1.10x', bands: [
+    { type: 'disc', mn: 0.50, mx: 0.55 }, { type: 'disc', mn: 0.60, mx: 0.65 },
+    { type: 'disc', mn: 0.70, mx: 0.75 }, { type: 'disc', mn: 0.80, mx: 0.85 },
+    { type: 'disc', mn: 0.90, mx: 0.95 }, { type: 'floor', mn: 1.00, mx: 1.10, isGreen: true }
+  ]},
+  { tag: '1.10–1.70x', bands: [
+    { type: 'bull', mn: 1.10, mx: 1.20 }, { type: 'bull', mn: 1.20, mx: 1.30 },
+    { type: 'bull', mn: 1.30, mx: 1.40 }, { type: 'bull', mn: 1.40, mx: 1.50 },
+    { type: 'bull', mn: 1.50, mx: 1.60 }, { type: 'bull', mn: 1.60, mx: 1.70 }
+  ]},
+  { tag: '1.70–2.30x', bands: [
+    { type: 'bull', mn: 1.70, mx: 1.80 }, { type: 'bull', mn: 1.80, mx: 1.90 },
+    { type: 'bull', mn: 1.90, mx: 2.00 }, { type: 'super', mn: 2.00, mx: 2.10 },
+    { type: 'super', mn: 2.10, mx: 2.20 }, { type: 'super', mn: 2.20, mx: 2.30 }
+  ]},
+  { tag: '2.30–3.00x', bands: [
+    { type: 'super', mn: 2.30, mx: 2.40 }, { type: 'super', mn: 2.40, mx: 2.50 },
+    { type: 'super', mn: 2.50, mx: 2.60 }, { type: 'super', mn: 2.60, mx: 2.70 },
+    { type: 'super', mn: 2.70, mx: 2.80 }, { type: 'super', mn: 2.80, mx: 3.00 }
+  ]},
+  { tag: '3.00–4.00x', bands: [
+    { type: 'crazy', mn: 3.00, mx: 3.20 }, { type: 'crazy', mn: 3.20, mx: 3.40 },
+    { type: 'crazy', mn: 3.40, mx: 3.60 }, { type: 'crazy', mn: 3.60, mx: 3.80 },
+    { type: 'crazy', mn: 3.80, mx: 4.00 }
+  ]}
+];
+
 function setMatrixPage(p) {
-  matrixPage = Math.max(0, Math.min(matrixTotalPages - 1, p));
+  matrixPage = Math.max(0, Math.min(MNAV_COL_PAGES.length - 1, p));
   buildMatrix(false);
 }
 function stepMatrixPage(d) { setMatrixPage(matrixPage + d); }
 function jumpToMatrixLivePage() { buildMatrix(true); }
-function lockMatrixPar() { G('mCustomMnav').value = '1.00'; saveData(); buildMatrix(true); }
-function onMatrixPageSizeChange() { saveData(); buildMatrix(true); }
+function lockMatrixPar() { G('mCustomMnav').value = '1.00'; saveData(); matrixPage = 0; buildMatrix(true); }
 function toggleMatrixLiveSync() {
   isMatrixLiveSync = !isMatrixLiveSync;
   updateMatrixActionTexts();
@@ -1887,15 +1924,14 @@ function pickMatrixCell(ethPx, mnavVal) {
   setGlobalMnav(mnavVal); switchTab('t-console');
 }
 
-function buildMatrix(jumpToLive = false) {
+function buildMatrix(scrollToLive = false) {
   const dehyd = gN('pDehyd'), ethQty = gN('pEthQty') * (1 - dehyd / 100), btcVal = gN('pBtcQty') * (1 - dehyd / 100) * gN('pBtc');
   const cash = gN('pCash'), aff = gN('pAffStock'), sh = gN('pShares') || 1;
   const curEth = gN('pEth'), curStk = gN('pStk'), curBmnu = gN('pBmnu');
   const curNav = (ethQty * curEth + btcVal + cash + aff) / sh, curMnav = curNav > 0 ? curStk / curNav : 0;
 
   const ethStart = gN('mStart') || 800, ethEnd = gN('mEnd') || 25000;
-  const step = parseInt(G('mStep').value) || 50, mode = G('mMode').value, fmt = G('mFormat').value, disp = G('mMatrixDisplay').value;
-  const pageSize = parseInt(G('mPageSize').value) || 12;
+  const step = parseInt(G('mStep').value) || 50, fmt = G('mFormat').value, disp = G('mMatrixDisplay').value;
   const customMnav = parseFloat(G('mCustomMnav').value);
 
   const infoEl = G('customMnavPriceInfo');
@@ -1905,67 +1941,71 @@ function buildMatrix(jumpToLive = false) {
     infoEl.innerHTML = `ETH <strong class="c-b">$${fNum(curEth)}</strong> × <strong class="c-b">${customMnav.toFixed(2)}x</strong> ⇒ BMNU 2X: <strong class="c-p">$${f3(cU)}</strong> <span class="${dU>=0?'c-g':'c-r'}">(${dU>=0?'+':''}${dU.toFixed(1)}%)</span> ｜ ${T('stockLbl')}: <strong class="c-c">$${f3(cB)}</strong> <span class="${dB>=0?'c-g':'c-r'}">(${dB>=0?'+':''}${dB.toFixed(1)}%)</span>`;
   }
 
-  const rawRows = [];
-  for (let e = ethStart; e <= ethEnd && rawRows.length < 600; e += step) rawRows.push(e);
-  if (!rawRows.length) rawRows.push(Math.round(curEth));
+  // Auto-select mNAV page containing live mNAV when locating live
+  matrixTotalPages = MNAV_COL_PAGES.length;
+  if (scrollToLive && curMnav > 0) {
+    const found = MNAV_COL_PAGES.findIndex(pg => curMnav >= pg.bands[0].mn && curMnav <= pg.bands[pg.bands.length - 1].mx);
+    if (found >= 0) matrixPage = found;
+  }
+  matrixPage = Math.max(0, Math.min(matrixTotalPages - 1, matrixPage));
+  const curPageObj = MNAV_COL_PAGES[matrixPage];
 
+  // Update mNAV Pager Bar & Quick Band Pills
+  const pTxt = `mNAV ${T('pageFmt')(matrixPage + 1, matrixTotalPages)} (${curPageObj.tag})`;
+  G('mxPageInfo').textContent = pTxt; G('mxPageInfo2').textContent = pTxt;
+  G('mxPrevBtn').disabled = matrixPage === 0; G('mxPrevBtn2').disabled = matrixPage === 0;
+  G('mxNextBtn').disabled = matrixPage >= matrixTotalPages - 1; G('mxNextBtn2').disabled = matrixPage >= matrixTotalPages - 1;
+  G('mxMnavPagePills').innerHTML = MNAV_COL_PAGES.map((pg, idx) =>
+    `<button class="act-btn${idx === matrixPage ? ' sel-dark' : ''}" onclick="setMatrixPage(${idx})">${pg.tag}</button>`
+  ).join('');
+
+  // Build ETH rows
+  const rawRows = [];
+  for (let e = ethStart; e <= ethEnd && rawRows.length < 520; e += step) rawRows.push(e);
+  if (!rawRows.length) rawRows.push(Math.round(curEth));
   let closestEth = rawRows[0], minD = Math.abs(rawRows[0] - curEth);
   rawRows.forEach(r => { const d = Math.abs(r - curEth); if (d < minD) { minD = d; closestEth = r; } });
-
   const allRows = rawRows.map(ep => ({ ep, isLiveRow: false }));
   if (isMatrixLiveSync && curEth > 0) {
     const ex = allRows.findIndex(r => Math.abs(r.ep - curEth) < 0.5);
     if (ex !== -1) allRows[ex].isLiveRow = true;
     else { allRows.push({ ep: curEth, isLiveRow: true }); allRows.sort((a, b) => a.ep - b.ep); }
   }
+  G('mxRangeSummary').textContent = `mNAV ${curPageObj.tag} · ${allRows.length} ETH ($${Math.round(allRows[0].ep).toLocaleString()} – $${Math.round(allRows[allRows.length - 1].ep).toLocaleString()})`;
 
-  // Paginate cleanly & auto-jump to Live ETH page when requested!
-  matrixTotalPages = Math.max(1, Math.ceil(allRows.length / pageSize));
-  if (jumpToLive) {
-    const liveIdx = allRows.findIndex(r => r.isLiveRow || r.ep === closestEth);
-    if (liveIdx >= 0) matrixPage = Math.floor(liveIdx / pageSize);
-  }
-  matrixPage = Math.max(0, Math.min(matrixTotalPages - 1, matrixPage));
-  const startIdx = matrixPage * pageSize;
-  const pageRows = allRows.slice(startIdx, startIdx + pageSize);
-
-  const pTxt = T('pageFmt')(matrixPage + 1, matrixTotalPages);
-  G('mxPageInfo').textContent = pTxt; G('mxPageInfo2').textContent = pTxt;
-  G('mxFirstBtn').disabled = matrixPage === 0; G('mxPrevBtn').disabled = matrixPage === 0; G('mxPrevBtn2').disabled = matrixPage === 0;
-  G('mxNextBtn').disabled = matrixPage >= matrixTotalPages - 1; G('mxNextBtn2').disabled = matrixPage >= matrixTotalPages - 1; G('mxLastBtn').disabled = matrixPage >= matrixTotalPages - 1;
-  if (pageRows.length) {
-    G('mxRangeSummary').textContent = T('rowsRangeFmt')(startIdx + 1, startIdx + pageRows.length, allRows.length, Math.round(pageRows[0].ep).toLocaleString(), Math.round(pageRows[pageRows.length - 1].ep).toLocaleString());
-  }
-
-  // Columns
-  const cols = [];
-  if (mode === 'screenshot') {
-    for (let m = 0.5; m <= 0.91; m += 0.1) cols.push({ l: T('mxColDisc'), sub: `${m.toFixed(2)}–${(m+0.05).toFixed(2)}x`, mn: +m.toFixed(2), mx: +(m+0.05).toFixed(2) });
-    cols.push({ l: T('mxColFloor'), sub: '1.00–1.10x', mn: 1.0, mx: 1.1, isGreen: true });
-  } else if (mode === 'bull_start') {
-    for (let m = 1.0; m <= 1.91; m += 0.1) cols.push({ l: T('mxColBull'), sub: `${m.toFixed(1)}–${(m+0.1).toFixed(1)}x`, mn: +m.toFixed(1), mx: +(m+0.1).toFixed(1), isGreen: +m.toFixed(1) === 1.0 });
-  } else if (mode === 'super_bull') {
-    for (let m = 2.0; m <= 2.91; m += 0.1) cols.push({ l: T('mxColSuper'), sub: `${m.toFixed(1)}–${(m+0.1).toFixed(1)}x`, mn: +m.toFixed(1), mx: +(m+0.1).toFixed(1) });
-  } else {
-    for (let m = 3.0; m <= 3.91; m += 0.1) cols.push({ l: T('mxColCrazy'), sub: `${m.toFixed(1)}–${(m+0.1).toFixed(1)}x`, mn: +m.toFixed(1), mx: +(m+0.1).toFixed(1) });
-  }
-
+  // Build mNAV columns for the active page + pinned Live mNAV & Custom mNAV columns
+  const typeLbl = { disc: T('mxColDisc'), floor: T('mxColFloor'), bull: T('mxColBull'), super: T('mxColSuper'), crazy: T('mxColCrazy') };
+  const pageCols = curPageObj.bands.map(b => ({
+    l: typeLbl[b.type], sub: `${b.mn.toFixed(2)}–${b.mx.toFixed(2)}x`, mn: b.mn, mx: b.mx, isGreen: !!b.isGreen
+  }));
   let activeBand = null;
-  for (const c of cols) if (curMnav >= c.mn && curMnav <= c.mx) { activeBand = c.sub; break; }
-  if (isMatrixLiveSync && curMnav > 0) cols.push({ l: T('mxColLive'), sub: `${curMnav.toFixed(3)}x`, mn: curMnav, mx: curMnav, isLiveMnav: true, isExact: true });
-  if (customMnav > 0) cols.push({ l: customMnav === 1.0 ? `1.00x ${T('parWord')}★` : T('mxColCustom'), sub: `${customMnav.toFixed(2)}x`, mn: customMnav, mx: customMnav, isCustom: true, isExact: true });
-  cols.sort((a, b) => ((a.mn + a.mx) / 2) - ((b.mn + b.mx) / 2));
+  for (const c of pageCols) if (curMnav >= c.mn && curMnav <= c.mx) { activeBand = c.sub; break; }
 
-  let html = `<thead><tr><th class="th-first">${T('mxEthCol')}</th>` + cols.map(c => {
+  const pinnedLeft = [];
+  const cols = pageCols.slice();
+  if (isMatrixLiveSync && curMnav > 0) {
+    const liveCol = { l: T('mxColLive'), sub: `${curMnav.toFixed(3)}x`, mn: curMnav, mx: curMnav, isLiveMnav: true, isExact: true };
+    if (curMnav >= curPageObj.bands[0].mn - 0.15 && curMnav <= curPageObj.bands[curPageObj.bands.length - 1].mx + 0.15) cols.push(liveCol);
+    else pinnedLeft.push(liveCol);
+  }
+  if (customMnav > 0) {
+    const custCol = { l: customMnav === 1.0 ? `1.00x ${T('parWord')}★` : T('mxColCustom'), sub: `${customMnav.toFixed(2)}x`, mn: customMnav, mx: customMnav, isCustom: true, isExact: true };
+    if (customMnav >= curPageObj.bands[0].mn - 0.15 && customMnav <= curPageObj.bands[curPageObj.bands.length - 1].mx + 0.15) cols.push(custCol);
+    else pinnedLeft.push(custCol);
+  }
+  cols.sort((a, b) => ((a.mn + a.mx) / 2) - ((b.mn + b.mx) / 2));
+  const finalCols = pinnedLeft.concat(cols);
+
+  let html = `<thead><tr><th class="th-first">${T('mxEthCol')}</th>` + finalCols.map(c => {
     const cls = c.isLiveMnav ? 'col-live' : c.isCustom ? 'col-custom' : `${c.sub===activeBand?'col-hl ':''}${c.isGreen?'col-green':''}`.trim();
     return `<th class="${cls}"><div>${c.l}</div><div style="font-size:10.5px;opacity:0.78;margin-top:2px;font-weight:700;">${c.sub}</div></th>`;
   }).join('') + `</tr></thead><tbody>`;
 
-  pageRows.forEach(({ ep, isLiveRow }) => {
+  allRows.forEach(({ ep, isLiveRow }) => {
     const nav = (ethQty * ep + btcVal + cash + aff) / sh;
     const trCls = isLiveRow ? 'row-live' : (ep === closestEth ? 'row-hl' : '');
-    html += `<tr${trCls?` class="${trCls}"`:''}><td class="td-first">${isLiveRow?`$${fNum(ep)} (${T('liveTag')})`:`$${ep.toLocaleString()}`}</td>`;
-    cols.forEach(c => {
+    html += `<tr${isLiveRow?' id="matrixLiveRow"':''}${trCls?` class="${trCls}"`:''}><td class="td-first">${isLiveRow?`$${fNum(ep)} (${T('liveTag')})`:`$${ep.toLocaleString()}`}</td>`;
+    finalCols.forEach(c => {
       const hit = isLiveRow && c.isLiveMnav;
       const cls = hit ? 'cell-live-hit' : c.isLiveMnav ? 'col-live' : c.isCustom ? 'col-custom' : `${c.sub===activeBand?'col-hl ':''}${c.isGreen?'col-green':''}`.trim();
       const mid = (c.mn + c.mx) / 2;
@@ -1980,11 +2020,17 @@ function buildMatrix(jumpToLive = false) {
       else cell = single
         ? `<div class="mx-2x">$${f3(uM)} ${pctBadge}</div><div class="mx-sub">${T('stockLbl')} $${f3(bM)}</div>`
         : `<div class="mx-2x" style="font-size:11.5px;">$${u1.toFixed(2)}–${u2.toFixed(2)}</div><div class="mx-sub">${T('stockLbl')} $${b1.toFixed(2)}–${b2.toFixed(2)}</div>`;
-      html += `<td${cls?` class="${cls}"`:''} onclick="pickMatrixCell(${ep.toFixed(2)}, ${mid.toFixed(2)})">${cell}</td>`;
+      html += `<td${hit?' id="matrixLiveHitCell"':''}${cls?` class="${cls}"`:''} onclick="pickMatrixCell(${ep.toFixed(2)}, ${mid.toFixed(2)})">${cell}</td>`;
     });
     html += `</tr>`;
   });
   G('matrixTable').innerHTML = html + '</tbody>';
+  if (scrollToLive) {
+    setTimeout(() => {
+      const el = G('matrixLiveRow');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+  }
 }
 
 // =========================================================
