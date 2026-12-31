@@ -174,12 +174,23 @@
   .rl-up { background: var(--emerald-bg); border: 1px solid var(--emerald-bd); }
   .rl-dn { background: var(--rose-bg); border: 1px solid var(--rose-bd); }
 
-  /* PURE WHITE CMC FEAR & GREED BAR */
+  /* PURE WHITE MACRO DUO: CMC FEAR & GREED + BTC HALVING COUNTDOWN */
+  .macro-duo { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   .fng-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 16px;
-    padding: 14px 20px 15px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.025);
-    display: flex; flex-direction: column; gap: 8px;
+    padding: 14px 18px 15px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.025);
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
   }
+  .hlv-timer { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .hlv-unit {
+    display: inline-flex; align-items: baseline; gap: 2.5px;
+    background: var(--amber-bg); border: 1px solid var(--amber-bd);
+    border-radius: 9px; padding: 3px 8px;
+  }
+  .hlv-num { font-size: 21px; font-weight: 900; color: var(--amber); line-height: 1.1; letter-spacing: -0.4px; }
+  .hlv-lbl { font-size: 10.5px; font-weight: 800; color: var(--slate); }
+  .hlv-bar-track { height: 7px; border-radius: 999px; width: 100%; background: var(--tile); overflow: hidden; }
+  .hlv-bar-fill { height: 100%; border-radius: 999px; width: 0%; background: linear-gradient(90deg, #f59e0b 0%, #f97316 55%, #10b981 100%); transition: width 0.5s cubic-bezier(0.22, 1, 0.36, 1); }
   .fng-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; }
   .fng-kicker { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 11.5px; font-weight: 800; letter-spacing: 0.7px; color: var(--slate); text-transform: uppercase; }
   .fng-kicker a { color: var(--blue); text-decoration: none; font-size: 11px; font-weight: 700; letter-spacing: 0; background: var(--blue-bg); border: 1px solid var(--blue-bd); padding: 1px 7px; border-radius: 999px; }
@@ -281,6 +292,13 @@
   .clean-tbl tbody tr:hover { background: #f8fafc; }
   .clean-tbl tbody tr.hl-live { background: #ecfdf5 !important; }
   .clean-tbl tbody tr.hl-live td { font-weight: 800; color: #065f46; }
+  .clean-tbl tbody tr.hl-custom { background: #f5f3ff !important; }
+  .clean-tbl tbody tr.hl-custom td { font-weight: 800; color: #5b21b6; }
+  .eth-solve-box {
+    background: linear-gradient(90deg, #f5f3ff 0%, #ecfdf5 100%);
+    border: 1px solid var(--violet-bd); border-radius: 12px; padding: 11px 14px;
+    display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; justify-content: space-between;
+  }
   .badge-mnav { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 11.5px; }
   .badge-disc { background: var(--emerald-bg); color: var(--teal); }
   .badge-prem { background: var(--rose-bg); color: var(--rose); }
@@ -411,6 +429,12 @@
   .t-matrix tbody tr.row-live td.cell-live-hit * { color: #ffffff !important; opacity: 1 !important; }
   .t-matrix tbody tr.row-live td.cell-live-hit .mx-pct { background: rgba(255, 255, 255, 0.22) !important; color: #ffffff !important; }
 
+  .t-matrix tbody tr.row-custom td { background: #f5f3ff !important; color: #3b0764; border-top: 1.5px solid #c4b5fd; border-bottom: 1.5px solid #c4b5fd; }
+  .t-matrix tbody tr.row-custom td.td-first { background: #6d28d9 !important; color: #ffffff !important; border-right-color: #5b21b6; }
+  .t-matrix tbody tr.row-custom td.cell-custom-hit { background: #5b21b6 !important; color: #ffffff !important; box-shadow: inset 0 0 0 2px #4c1d95; }
+  .t-matrix tbody tr.row-custom td.cell-custom-hit * { color: #ffffff !important; opacity: 1 !important; }
+  .t-matrix tbody tr.row-custom td.cell-custom-hit .mx-pct { background: rgba(255, 255, 255, 0.22) !important; color: #ffffff !important; }
+
   .mx-2x { font-weight: 900; font-size: 12.5px; color: var(--violet); display: flex; align-items: center; justify-content: center; gap: 4px; }
   .mx-pct { font-size: 10px; font-weight: 800; padding: 1px 5px; border-radius: 999px; }
   .mx-pct.up { background: rgba(16, 185, 129, 0.14); color: #047857; }
@@ -440,7 +464,7 @@
     .quant-hero { grid-template-columns: repeat(2, 1fr); }
   }
   @media (max-width: 960px) {
-    .bento-2 { grid-template-columns: 1fr; }
+    .bento-2, .macro-duo { grid-template-columns: 1fr; gap: 9px; }
     .stats-strip { grid-template-columns: repeat(3, 1fr); }
   }
   @media (max-width: 640px) {
@@ -474,6 +498,9 @@
     .fng-meta { font-size: 10px; gap: 6px; }
     .fng-score { font-size: 21px; }
     .fng-pill { font-size: 10.5px; padding: 2px 7px; }
+    .hlv-unit { padding: 2px 6px; border-radius: 7px; }
+    .hlv-num { font-size: 16px; }
+    .hlv-lbl { font-size: 9.5px; }
     #fngHint { display: none; }
     .fng-bar-wrap { padding: 3px 0 1px; }
     .fng-ends { font-size: 9.5px; }
@@ -606,33 +633,66 @@
     </div>
   </section>
 
-  <!-- ROW 2: PURE WHITE CMC FEAR & GREED BAR -->
-  <section class="fng-card" id="fngCard">
-    <div class="fng-top">
-      <div class="fng-kicker mono">
-        <span data-i18n="fngKicker">CMC CRYPTO FEAR &amp; GREED · 加密恐慌贪婪指数</span>
-        <a href="https://coinmarketcap.com/charts/fear-and-greed-index/" target="_blank" rel="noopener">CoinMarketCap ↗</a>
+  <!-- ROW 2: PURE WHITE MACRO DUO — CMC FEAR & GREED + BTC 5TH HALVING LIVE COUNTDOWN -->
+  <div class="macro-duo">
+    <section class="fng-card" id="fngCard">
+      <div class="fng-top">
+        <div class="fng-kicker mono">
+          <span data-i18n="fngKicker">CMC CRYPTO FEAR &amp; GREED · 加密恐慌贪婪指数</span>
+          <a href="https://coinmarketcap.com/charts/fear-and-greed-index/" target="_blank" rel="noopener">CoinMarketCap ↗</a>
+        </div>
+        <div class="fng-meta mono">
+          <span id="fngComp">--</span>
+          <span id="fngTime">--</span>
+        </div>
       </div>
-      <div class="fng-meta mono">
-        <span id="fngComp">--</span>
-        <span id="fngTime">--</span>
+      <div class="fng-main">
+        <div class="fng-score mono" id="fngScore" style="color:var(--rose);">--</div>
+        <div class="fng-pill" id="fngLabel">--</div>
+        <div class="c-m" style="font-size:11.5px;font-weight:600;" id="fngHint" data-i18n="fngHint">极端恐慌区间往往伴随 mNAV 深度折价，是观察分批布局的逆向情绪指标</div>
       </div>
-    </div>
-    <div class="fng-main">
-      <div class="fng-score mono" id="fngScore" style="color:var(--rose);">--</div>
-      <div class="fng-pill" id="fngLabel">--</div>
-      <div class="c-m" style="font-size:11.5px;font-weight:600;" id="fngHint" data-i18n="fngHint">极端恐慌区间往往伴随 mNAV 深度折价，是观察分批布局的逆向情绪指标</div>
-    </div>
-    <div class="fng-bar-wrap">
-      <div class="fng-bar-track"></div>
-      <div class="fng-dot" id="fngDot" style="left:12%;"></div>
-    </div>
-    <div class="fng-ends mono">
-      <span data-i18n="fngLeft">0 · 极度恐慌 EXTREME FEAR</span>
-      <span data-i18n="fngMid">50 · 中性 NEUTRAL</span>
-      <span data-i18n="fngRight">100 · 极度贪婪 EXTREME GREED</span>
-    </div>
-  </section>
+      <div class="fng-bar-wrap">
+        <div class="fng-bar-track"></div>
+        <div class="fng-dot" id="fngDot" style="left:12%;"></div>
+      </div>
+      <div class="fng-ends mono">
+        <span data-i18n="fngLeft">0 · 极度恐慌 EXTREME FEAR</span>
+        <span data-i18n="fngMid">50 · 中性 NEUTRAL</span>
+        <span data-i18n="fngRight">100 · 极度贪婪 EXTREME GREED</span>
+      </div>
+    </section>
+
+    <section class="fng-card" id="halvingCard">
+      <div class="fng-top">
+        <div class="fng-kicker mono">
+          <span data-i18n="hlvKicker">₿ BTC HALVING · 比特币第 5 次减半倒计时</span>
+          <a href="https://www.coinglass.com/zh/pro/i/bitcoin-halving" target="_blank" rel="noopener">CoinGlass ↗</a>
+        </div>
+        <div class="fng-meta mono">
+          <span id="hlvSrc">--</span>
+          <span id="hlvEta">--</span>
+        </div>
+      </div>
+      <div class="fng-main">
+        <div class="hlv-timer mono">
+          <span class="hlv-unit"><span class="hlv-num" id="hlvD">--</span><span class="hlv-lbl" data-i18n="hlvUnitD">天</span></span>
+          <span class="hlv-unit"><span class="hlv-num" id="hlvH">--</span><span class="hlv-lbl" data-i18n="hlvUnitH">时</span></span>
+          <span class="hlv-unit"><span class="hlv-num" id="hlvM">--</span><span class="hlv-lbl" data-i18n="hlvUnitM">分</span></span>
+          <span class="hlv-unit"><span class="hlv-num" id="hlvS">--</span><span class="hlv-lbl" data-i18n="hlvUnitS">秒</span></span>
+        </div>
+        <div class="fng-pill mono" id="hlvCyclePill" style="color:var(--amber);background:var(--amber-bg);border-color:var(--amber-bd);">--</div>
+      </div>
+      <div class="fng-bar-wrap">
+        <div class="hlv-bar-track"><div class="hlv-bar-fill" id="hlvFill"></div></div>
+        <div class="fng-dot" id="hlvDot" style="left:0%;border-color:#d97706;"></div>
+      </div>
+      <div class="fng-ends mono">
+        <span id="hlvHeight">--</span>
+        <span id="hlvRemain">--</span>
+        <span id="hlvReward">3.125 → 1.5625 BTC</span>
+      </div>
+    </section>
+  </div>
 
   <!-- ROW 3: COLLAPSIBLE 1-LINE ASSET BASELINE DRAWER -->
   <section class="card compact">
@@ -892,7 +952,15 @@
             <strong style="font-size:13px;" id="leftLadderTitle">--</strong>
             <span class="pill-tag pill-emerald" data-i18n="liveEthTag">随 ETH 毫秒跳动</span>
           </div>
-          <div class="table-wrap" style="max-height:360px;">
+          <div class="eth-solve-box mono">
+            <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+              <span style="font-size:11.5px;font-weight:800;color:var(--violet);font-family:inherit;" data-i18n="ethPrompt">输 ETH 测算:</span>
+              <div class="inp-wrap" style="width:104px;"><span class="inp-pfx c-p">$</span><input type="number" id="customEthQuantInp" class="inp has-pfx mono c-p" step="50" min="1" placeholder="ETH" style="padding-top:5px;padding-bottom:5px;font-size:12.5px;border-color:var(--violet-bd);" oninput="onCustomEthQuantInput()"/></div>
+              <button class="act-btn" id="clearCustomEthQuantBtn" style="display:none;padding:3px 7px;font-size:11px;" onclick="clearCustomEthQuant()">✕</button>
+            </div>
+            <div id="customEthQuantOut" style="font-size:12px;font-weight:800;color:var(--text);">--</div>
+          </div>
+          <div class="table-wrap" style="max-height:300px;">
             <table class="clean-tbl mono" style="min-width:380px;">
               <thead><tr><th data-i18n="thEthScen">ETH 场景</th><th data-i18n="thNav">每股 NAV</th><th data-i18n="thBmnrShort">BMNR 价</th><th class="c-p">BMNU 2X</th><th data-i18n="thVsNow">2X 较现价</th></tr></thead>
               <tbody id="mnavToEthBody"></tbody>
@@ -1047,6 +1115,10 @@
           </select>
         </div>
         <div class="field" style="min-width:125px;">
+          <label><span class="c-p" data-i18n="mxCustomEth">自定义 ETH ($)</span><span id="clearMxEthBtn" style="display:none;cursor:pointer;color:var(--muted);font-size:11px;" onclick="clearCustomEthMatrix()">✕</span></label>
+          <input class="inp mono c-p" type="number" id="mCustomEth" step="50" min="1" placeholder="如 2200" style="border-color:var(--violet-bd);background:var(--violet-bg);" oninput="onCustomEthMatrixInput()"/>
+        </div>
+        <div class="field" style="min-width:125px;">
           <label><span class="c-b" data-i18n="mxCustom">自定义 mNAV</span></label>
           <input class="inp mono c-b" type="number" id="mCustomMnav" value="1.00" step="0.01" min="0.05" style="border-color:var(--blue-bd);background:var(--blue-bg);" oninput="onMatrixControlChange(false)"/>
         </div>
@@ -1094,6 +1166,7 @@
 
       <div class="legend-row">
         <div class="lg-chip"><span class="lg-sw" style="background:#059669;"></span><span data-i18n="lgLive">翠绿：实盘 ETH × 实盘 mNAV</span></div>
+        <div class="lg-chip"><span class="lg-sw" style="background:#7c3aed;"></span><span data-i18n="lgCustEth">紫色：自定义 ETH 价格行</span></div>
         <div class="lg-chip"><span class="lg-sw" style="background:#2563eb;"></span><span data-i18n="lgCust">蓝色：自定义 / 1.00x 列</span></div>
         <div class="lg-chip"><span class="lg-sw" style="background:#eab308;"></span><span data-i18n="lgNear">暖黄：最接近实盘 ETH</span></div>
         <div class="lg-chip"><span class="lg-sw" style="background:#e11d48;"></span><span data-i18n="lgBand">浅红：当前 mNAV 区间带</span></div>
@@ -1189,6 +1262,11 @@ const I18N = {
     fngKicker: 'CMC CRYPTO FEAR & GREED · 加密恐慌贪婪指数',
     fngHint: '极端恐慌区间往往伴随 mNAV 深度折价，是观察分批布局的逆向情绪指标',
     fngLeft: '0 · 极度恐慌 EXTREME FEAR', fngMid: '50 · 中性 NEUTRAL', fngRight: '100 · 极度贪婪 EXTREME GREED',
+    hlvKicker: '₿ BTC HALVING · 比特币第 5 次减半倒计时',
+    hlvUnitD: '天', hlvUnitH: '时', hlvUnitM: '分', hlvUnitS: '秒',
+    hlvEtaPfx: '预计', hlvBlockPfx: '当前高度', hlvRemPfx: '剩余', hlvBlkUnit: '块',
+    hlvCycleFmt: (p, d) => `周期 ${p.toFixed(1)}% · 已过 ${d} 天`,
+    hlvLiveSrc: '🟢 链上同步', hlvCloudSrc: '🟡 云端快照',
     deckLbl: '🏛️ 底层资产底座', btnReset: '↺ 恢复默认', btnOpenDeck: '⚙️ 展开编辑资产参数', btnCloseDeck: '收起参数面板',
     lblEthQty: 'ETH 持仓总额', lblEthVal: 'ETH 公允价值', lblBtcQty: 'BTC 持仓总额', lblBtcVal: 'BTC 公允价值',
     lblPureEth: '纯 ETH 账面价（剥离其他）', lblGrossEth: '全资产折算总价（含 NAV）',
@@ -1212,7 +1290,8 @@ const I18N = {
     qTitle: '🧮 BMNU 2X 机构级双向实时量化定价模型', qSub: '点选任意目标 mNAV（例如 1.00x 平价）或输入任意 BMNR/BMNU 股价，毫秒级双向实时联算',
     qStep1: '① 一键锁定目标 mNAV 倍数（点击即刻刷新下方所有量化模型与 9 档实时 ETH 阶梯）', qCustomMnav: '自定义 mNAV:',
     qhLbl1: '目标', qhLbl2: '对应 BMNU 2X 理论目标价', qhLbl3: '预期净利 & ROI', qhLbl4: '盈亏平衡底线 & 风险收益比',
-    liveEthTag: '随 ETH 毫秒跳动', thEthScen: 'ETH 场景', thBmnrShort: 'BMNR 价', thVsNow: '2X 较现价',
+    liveEthTag: '随 ETH 毫秒跳动', ethPrompt: '输 ETH 测算:', customTag: '自定义★', spotImpliedMnav: '现价mNAV',
+    thEthScen: 'ETH 场景', thBmnrShort: 'BMNR 价', thVsNow: '2X 较现价',
     qStep3: '③ 不同股价 → 实时反算当前 ETH 下的真实 mNAV', revBadge: '双向反算器', revPrompt: '输股价反算:', orWord: '或',
     thLiveMnav: '实时 mNAV', thSig: '量化信号',
     dragTitle: '📉 2X 杠杆路径依赖与波动率损耗量化模型', btnUseIv: '带入 IV30', btnUseHv: '带入 HV30',
@@ -1225,11 +1304,11 @@ const I18N = {
     inCap: 'BMNU 计划投入金额 (RMB ⇌ USD)', curDual: '双币种', inCost: 'BMNU 买入成本 ($)', btnFillLive: '填入现价', inEthTgt: 'ETH 目标预期 ($)',
     macroTitle: '不同 ETH 宏观周期剧本 × 所选 mNAV — BMNR & BMNU 2X 终局回报',
     mxTitle: '🎯 BMNU 2X & 正股 mNAV 核心防线对照矩阵', mxSub: '分页清爽浏览各 ETH 价位带，自动定位实盘所在页；点击任意单元格直接带入量化模型',
-    btnJumpLive: '🎯 跳至实盘页', btnLockPar: '📌 锁定 1.00x', mxStart: 'ETH 起始 ($)', mxEnd: 'ETH 终止 ($)', mxStep: 'ETH 间距', mxSpan: 'mNAV 区间', mxCustom: '自定义 mNAV',
+    btnJumpLive: '🎯 跳至实盘页', btnLockPar: '📌 锁定 1.00x', mxStart: 'ETH 起始 ($)', mxEnd: 'ETH 终止 ($)', mxStep: 'ETH 间距', mxSpan: 'mNAV 区间', mxCustomEth: '自定义 ETH ($)', mxCustom: '自定义 mNAV',
     mxTarget: '显示标的', optBoth: 'BMNU 2X / BMNR 双显', optBmnuOnly: '仅 BMNU 2X', optBmnrOnly: '仅 BMNR 正股',
-    mxFmt: '数值格式', optSingle: '单价中轴 ($X.XX)', optRange: '完整区间 ($X-$Y)', mxCustomTag: '🎯 自定义 mNAV 速览', btnSendQuant: '↗ 带入量化模型',
+    mxFmt: '数值格式', optSingle: '单价中轴 ($X.XX)', optRange: '完整区间 ($X-$Y)', mxCustomTag: '🎯 自定义速览', btnSendQuant: '↗ 带入量化模型',
     btnPrev: '◀ 上一页', btnNext: '下一页 ▶', btnPrevMnav: '◀ 更低 mNAV', btnNextMnav: '更高 mNAV ▶', mxPerPage: '每页行数:', btnLivePage: '📍 定位实盘 ETH & mNAV', livePillLbl: '实时',
-    lgLive: '翠绿：实盘 ETH × 实盘 mNAV', lgCust: '蓝色：自定义 / 1.00x 列', lgNear: '暖黄：最接近实盘 ETH', lgBand: '浅红：当前 mNAV 区间带', lgFloor: '浅绿：1.00x 价值地板',
+    lgLive: '翠绿：实盘 ETH × 实盘 mNAV', lgCustEth: '紫色：自定义 ETH 价格行', lgCust: '蓝色：自定义 / 1.00x 列', lgNear: '暖黄：最接近实盘 ETH', lgBand: '浅红：当前 mNAV 区间带', lgFloor: '浅绿：1.00x 价值地板',
     btcTitle: '📐 ETH/BTC 完整比值矩阵', btcSub: '结合 BTC 不同周期价格与历史 ETH/BTC 汇率中枢推演 ETH 价格', btnLocate: '🎯 再次定位', btnSyncLocate: '⚡ 同步现价定位',
     btcStart: 'BTC 起始 ($)', btcEnd: 'BTC 终止 ($)', btcStep: 'BTC 步长', btcPhase: '市场阶段', btcCustom: '自定义比值', btcCur: '显示货币',
     wpTitle1: '⚡ BMNU 2X 杠杆 ETF 核心量化模型与风控铁律', wpTag: '2X 杠杆引擎', wpTitle2: '📖 底层估值系数实盘测算与执行框架',
@@ -1276,6 +1355,11 @@ const I18N = {
     fngKicker: 'CMC CRYPTO FEAR & GREED INDEX',
     fngHint: 'Extreme fear regimes often coincide with deep mNAV discounts — a contrarian sentiment gauge.',
     fngLeft: '0 · EXTREME FEAR', fngMid: '50 · NEUTRAL', fngRight: '100 · EXTREME GREED',
+    hlvKicker: '₿ BTC 5TH HALVING LIVE COUNTDOWN',
+    hlvUnitD: 'D', hlvUnitH: 'H', hlvUnitM: 'M', hlvUnitS: 'S',
+    hlvEtaPfx: 'ETA', hlvBlockPfx: 'Height', hlvRemPfx: 'Left', hlvBlkUnit: 'blks',
+    hlvCycleFmt: (p, d) => `Cycle ${p.toFixed(1)}% · Day ${d}`,
+    hlvLiveSrc: '🟢 On-Chain Live', hlvCloudSrc: '🟡 Cloud Snap',
     deckLbl: '🏛️ Treasury Baseline', btnReset: '↺ Reset Defaults', btnOpenDeck: '⚙️ Edit Asset Baseline', btnCloseDeck: 'Hide Baseline',
     lblEthQty: 'ETH Holdings', lblEthVal: 'ETH Fair Value', lblBtcQty: 'BTC Holdings', lblBtcVal: 'BTC Fair Value',
     lblPureEth: 'Implied Pure ETH (Ex-Other)', lblGrossEth: 'Gross Implied ETH (Incl. NAV)',
@@ -1299,7 +1383,8 @@ const I18N = {
     qTitle: '🧮 BMNU 2X Bidirectional Real-Time Quant Model', qSub: 'Select any target mNAV (e.g. 1.00x Par) or enter any BMNR/BMNU price for instant millisecond valuation & reverse solving',
     qStep1: '① One-Click Target mNAV (instantly updates all quant outputs & 9-tier live ETH ladder)', qCustomMnav: 'Custom mNAV:',
     qhLbl1: 'Target', qhLbl2: 'Implied BMNU 2X Target', qhLbl3: 'Projected P&L & ROI', qhLbl4: 'Breakeven & Risk/Reward',
-    liveEthTag: 'Live ETH ms Stream', thEthScen: 'ETH Scenario', thBmnrShort: 'BMNR', thVsNow: '2X vs Live',
+    liveEthTag: 'Live ETH ms Stream', ethPrompt: 'Custom ETH:', customTag: 'Custom★', spotImpliedMnav: 'Spot mNAV',
+    thEthScen: 'ETH Scenario', thBmnrShort: 'BMNR', thVsNow: '2X vs Live',
     qStep3: '③ Stock Price → Instant Live Reverse mNAV Solver', revBadge: 'Reverse Solver', revPrompt: 'Enter Price:', orWord: 'or',
     thLiveMnav: 'Live mNAV', thSig: 'Quant Signal',
     dragTitle: '📉 2X Path Dependency & Volatility Drag Model', btnUseIv: 'Use Live IV30', btnUseHv: 'Use Live HV30',
@@ -1312,11 +1397,11 @@ const I18N = {
     inCap: 'Planned Capital (RMB ⇌ USD)', curDual: 'Dual Currency', inCost: 'BMNU Entry Cost ($)', btnFillLive: 'Use Live', inEthTgt: 'Target ETH ($)',
     macroTitle: 'Macro ETH Scenarios × Selected mNAV — BMNR & BMNU 2X Payoff',
     mxTitle: '🎯 BMNU 2X & BMNR mNAV Core Defense Matrix', mxSub: 'Clean paginated price bands centered automatically on live ETH; click any cell to load into the Quant Model',
-    btnJumpLive: '🎯 Live ETH Page', btnLockPar: '📌 Lock 1.00x', mxStart: 'ETH Start ($)', mxEnd: 'ETH End ($)', mxStep: 'ETH Step', mxSpan: 'mNAV Band', mxCustom: 'Custom mNAV',
+    btnJumpLive: '🎯 Live ETH Page', btnLockPar: '📌 Lock 1.00x', mxStart: 'ETH Start ($)', mxEnd: 'ETH End ($)', mxStep: 'ETH Step', mxSpan: 'mNAV Band', mxCustomEth: 'Custom ETH ($)', mxCustom: 'Custom mNAV',
     mxTarget: 'Display', optBoth: 'BMNU 2X & BMNR', optBmnuOnly: 'BMNU 2X Only', optBmnrOnly: 'BMNR Only',
-    mxFmt: 'Format', optSingle: 'Midpoint ($X.XX)', optRange: 'Full Range ($X-$Y)', mxCustomTag: '🎯 Custom mNAV Snapshot', btnSendQuant: '↗ Load in Quant',
+    mxFmt: 'Format', optSingle: 'Midpoint ($X.XX)', optRange: 'Full Range ($X-$Y)', mxCustomTag: '🎯 Custom Snapshot', btnSendQuant: '↗ Load in Quant',
     btnPrev: '◀ Prev', btnNext: 'Next ▶', btnPrevMnav: '◀ Lower mNAV', btnNextMnav: 'Higher mNAV ▶', mxPerPage: 'Rows / Page:', btnLivePage: '📍 Center Live ETH & mNAV', livePillLbl: 'Live',
-    lgLive: 'Emerald: Live ETH × Live mNAV', lgCust: 'Blue: Custom / 1.00x Col', lgNear: 'Amber: Nearest ETH', lgBand: 'Rose: Active mNAV Band', lgFloor: 'Green: 1.00x Floor',
+    lgLive: 'Emerald: Live ETH × Live mNAV', lgCustEth: 'Violet: Custom ETH Row', lgCust: 'Blue: Custom / 1.00x Col', lgNear: 'Amber: Nearest ETH', lgBand: 'Rose: Active mNAV Band', lgFloor: 'Green: 1.00x Floor',
     btcTitle: '📐 ETH/BTC Historical Ratio Matrix', btcSub: 'Project ETH prices across BTC cycle targets and historical ETH/BTC ratios', btnLocate: '🎯 Re-center', btnSyncLocate: '⚡ Sync Live Ratio',
     btcStart: 'BTC Start ($)', btcEnd: 'BTC End ($)', btcStep: 'BTC Step', btcPhase: 'Regime', btcCustom: 'Custom Ratio', btcCur: 'Currency',
     wpTitle1: '⚡ BMNU 2X Leveraged ETF Quant Mechanics & Risk Rules', wpTag: '2X Engine', wpTitle2: '📖 Live mNAV Calibration & Behavioral Execution Bands',
@@ -1362,6 +1447,11 @@ const I18N = {
     fngKicker: 'CMC ИНДЕКС СТРАХА И ЖАДНОСТИ (FEAR & GREED)',
     fngHint: 'Экстремальный страх часто совпадает с глубоким дисконтом mNAV — сильный контртрендовый ориентир.',
     fngLeft: '0 · КРАЙНИЙ СТРАХ', fngMid: '50 · НЕЙТРАЛЬНО', fngRight: '100 · КРАЙНЯЯ ЖАДНОСТЬ',
+    hlvKicker: '₿ ХАЛВИНГ BTC (5-Й) · ОБРАТНЫЙ ОТСЧЁТ',
+    hlvUnitD: 'д', hlvUnitH: 'ч', hlvUnitM: 'м', hlvUnitS: 'с',
+    hlvEtaPfx: 'Прогноз', hlvBlockPfx: 'Блок', hlvRemPfx: 'Осталось', hlvBlkUnit: 'бл.',
+    hlvCycleFmt: (p, d) => `Цикл ${p.toFixed(1)}% · День ${d}`,
+    hlvLiveSrc: '🟢 Онлайн-цепь', hlvCloudSrc: '🟡 Облако',
     deckLbl: '🏛️ Баланс активов (Казначейство)', btnReset: '↺ Сброс', btnOpenDeck: '⚙️ Изменить параметры активов', btnCloseDeck: 'Скрыть параметры',
     lblEthQty: 'Запас ETH', lblEthVal: 'Оценка ETH', lblBtcQty: 'Запас BTC', lblBtcVal: 'Оценка BTC',
     lblPureEth: 'Чистая цена ETH (без прочего)', lblGrossEth: 'Полная оценка ETH (с NAV)',
@@ -1385,7 +1475,8 @@ const I18N = {
     qTitle: '🧮 Двусторонняя квант-модель оценки BMNU 2X в реальном времени', qSub: 'Выберите целевой mNAV (например 1.00x) или введите цену BMNR/BMNU для мгновенного пересчёта',
     qStep1: '① Быстрый выбор целевого mNAV (мгновенно обновляет расчёты и 9 уровней ETH)', qCustomMnav: 'Свой mNAV:',
     qhLbl1: 'Цель', qhLbl2: 'Расчётная цена BMNU 2X', qhLbl3: 'Ожидаемая прибыль и ROI', qhLbl4: 'Безубыток и Риск/Доход',
-    liveEthTag: 'МС-поток ETH', thEthScen: 'Сценарий ETH', thBmnrShort: 'BMNR', thVsNow: '2X к рынку',
+    liveEthTag: 'МС-поток ETH', ethPrompt: 'Цена ETH:', customTag: 'Свой★', spotImpliedMnav: 'Тек. mNAV',
+    thEthScen: 'Сценарий ETH', thBmnrShort: 'BMNR', thVsNow: '2X к рынку',
     qStep3: '③ Цена акции → Мгновенный обратный расчёт mNAV при текущем ETH', revBadge: 'Обратный расчёт', revPrompt: 'Введите цену:', orWord: 'или',
     thLiveMnav: 'Текущий mNAV', thSig: 'Сигнал',
     dragTitle: '📉 Модель зависимости от пути и распада волатильности 2X', btnUseIv: 'Взять IV30', btnUseHv: 'Взять HV30',
@@ -1398,11 +1489,11 @@ const I18N = {
     inCap: 'Плановый капитал (RMB ⇌ USD)', curDual: 'Две валюты', inCost: 'Цена входа BMNU ($)', btnFillLive: 'Текущая', inEthTgt: 'Целевой ETH ($)',
     macroTitle: 'Макросценарии ETH × Выбранный mNAV — Итоговая доходность',
     mxTitle: '🎯 Матрица защитных уровней mNAV (BMNU 2X и BMNR)', mxSub: 'Удобная постраничная навигация с автопереходом на текущую цену ETH; клик по ячейке загружает её в модель',
-    btnJumpLive: '🎯 Стр. рынка', btnLockPar: '📌 1.00x Паритет', mxStart: 'ETH от ($)', mxEnd: 'ETH до ($)', mxStep: 'Шаг ETH', mxSpan: 'Диапазон mNAV', mxCustom: 'Свой mNAV',
+    btnJumpLive: '🎯 Стр. рынка', btnLockPar: '📌 1.00x Паритет', mxStart: 'ETH от ($)', mxEnd: 'ETH до ($)', mxStep: 'Шаг ETH', mxSpan: 'Диапазон mNAV', mxCustomEth: 'Свой ETH ($)', mxCustom: 'Свой mNAV',
     mxTarget: 'Показать', optBoth: 'BMNU 2X и BMNR', optBmnuOnly: 'Только BMNU 2X', optBmnrOnly: 'Только BMNR',
-    mxFmt: 'Формат', optSingle: 'Средняя ($X.XX)', optRange: 'Диапазон ($X-$Y)', mxCustomTag: '🎯 Расчёт по своему mNAV', btnSendQuant: '↗ В квант-модель',
+    mxFmt: 'Формат', optSingle: 'Средняя ($X.XX)', optRange: 'Диапазон ($X-$Y)', mxCustomTag: '🎯 Свой расчёт', btnSendQuant: '↗ В квант-модель',
     btnPrev: '◀ Назад', btnNext: 'Вперёд ▶', btnPrevMnav: '◀ Ниже mNAV', btnNextMnav: 'Выше mNAV ▶', mxPerPage: 'Строк/стр:', btnLivePage: '📍 К рынку ETH и mNAV', livePillLbl: 'Рынок',
-    lgLive: 'Изумруд: Рынок ETH × mNAV', lgCust: 'Синий: Свой / 1.00x', lgNear: 'Янтарь: Ближайший ETH', lgBand: 'Розовый: Текущая зона mNAV', lgFloor: 'Зелёный: Дно 1.00x',
+    lgLive: 'Изумруд: Рынок ETH × mNAV', lgCustEth: 'Фиолет.: Свой уровень ETH', lgCust: 'Синий: Свой / 1.00x', lgNear: 'Янтарь: Ближайший ETH', lgBand: 'Розовый: Текущая зона mNAV', lgFloor: 'Зелёный: Дно 1.00x',
     btcTitle: '📐 Матрица соотношения ETH/BTC', btcSub: 'Прогноз цены ETH при разных уровнях BTC и исторических курсах ETH/BTC', btnLocate: '🎯 К рынку', btnSyncLocate: '⚡ Привязка к рынку',
     btcStart: 'BTC от ($)', btcEnd: 'BTC до ($)', btcStep: 'Шаг BTC', btcPhase: 'Фаза', btcCustom: 'Свой курс', btcCur: 'Валюта',
     wpTitle1: '⚡ Квант-механика и риск-менеджмент BMNU 2X ETF', wpTag: 'Движок 2X', wpTitle2: '📖 Калибровка mNAV и поведенческие зоны действий',
@@ -1493,7 +1584,7 @@ const ALL_RATIOS = [
 ];
 
 const STORAGE_PREFIX = 'bmnr_quant_v4_';
-const PERSIST_IDS = ['pEthQty','pBtcQty','pShares','pCash','pAffStock','pAtmNew','pDehyd','pFx','pInv','pInvUsd','pCost','currencyMode','mCustomRatio','mCustomMnav','pTargetMnav','levMode','pVol','pHoldDays','mMatrixDisplay','mFormat','mPageSize','pAlertLow','pAlertHigh'];
+const PERSIST_IDS = ['pEthQty','pBtcQty','pShares','pCash','pAffStock','pAtmNew','pDehyd','pFx','pInv','pInvUsd','pCost','currencyMode','mCustomRatio','mCustomEth','mCustomMnav','customEthQuantInp','pTargetMnav','levMode','pVol','pHoldDays','mMatrixDisplay','mFormat','mPageSize','pAlertLow','pAlertHigh'];
 
 let DATA = null;
 let cloudSyncEnabled = true;
@@ -1560,6 +1651,7 @@ function setLang(lang) {
     if (DATA.options_summary) renderOptionsSummary(DATA.options_summary, DATA.volatility.bmnr);
     renderActiveTf();
   }
+  renderHalvingMeta();
   runAll(false);
   buildMatrix(false);
   buildBtcMatrix(false);
@@ -1922,6 +2014,29 @@ function updateReverseOutput() {
   const m = b / nav, d = (m - 1) * 100;
   G('revResultOut').innerHTML = `⇒ mNAV <span class="${m<1?'c-g':'c-r'}" style="font-size:14.5px;">${m.toFixed(3)}×</span> (${d>=0?'+':''}${d.toFixed(1)}% · ${mnavSignalText(m)})`;
 }
+function onCustomEthQuantInput() { saveData(); updateCustomEthQuantOutput(); runAll(false); }
+function clearCustomEthQuant() {
+  if (G('customEthQuantInp')) G('customEthQuantInp').value = '';
+  saveData(); runAll(false);
+}
+function updateCustomEthQuantOutput() {
+  const inp = G('customEthQuantInp'), out = G('customEthQuantOut'), clr = G('clearCustomEthQuantBtn');
+  if (!inp || !out) return;
+  const dehyd = gN('pDehyd'), ethQty = gN('pEthQty') * (1 - dehyd / 100), btcVal = gN('pBtcQty') * (1 - dehyd / 100) * gN('pBtc');
+  const cash = gN('pCash'), aff = gN('pAffStock'), sh = gN('pShares') || 1;
+  const curEth = gN('pEth'), curStk = gN('pStk'), curBmnu = gN('pBmnu');
+  const curNavLive = (ethQty * curEth + btcVal + cash + aff) / sh, curMnavLive = curNavLive > 0 ? curStk / curNavLive : 0;
+  const tgMnav = isMnavLiveSync && curMnavLive > 0 ? curMnavLive : (gN('pTargetMnav') || 1.0);
+  const rawVal = parseFloat(inp.value);
+  const hasCustom = rawVal > 0 && isFinite(rawVal);
+  if (clr) clr.style.display = hasCustom ? 'inline-flex' : 'none';
+  const ep = hasCustom ? rawVal : curEth;
+  if (!ep || ep <= 0) { out.textContent = '--'; return; }
+  const nav = (ethQty * ep + btcVal + cash + aff) / sh;
+  const b = nav * tgMnav, u = calcBmnuPrice(b, curStk, curBmnu);
+  const impMnav = nav > 0 ? curStk / nav : 0;
+  out.innerHTML = `⇒ ${T('navSh')} <span class="c-t">$${nav.toFixed(2)}</span> ｜ BMNR <span class="c-c">$${f3(b)}</span> ｜ 2X <span class="c-p">$${f3(u)}</span> ｜ ${T('spotImpliedMnav')} <span class="${impMnav<1?'c-g':'c-r'}">${impMnav.toFixed(3)}×</span>`;
+}
 
 // =========================================================
 // TAB SWITCHING
@@ -2115,12 +2230,28 @@ function runAll(fromAutoTick = false) {
   if (activeTab === 't-console' && canHeavy) {
     G('leftLadderTitle').textContent = `② ${tgMnav.toFixed(2)}x mNAV → ETH`;
     const ethSteps = [-0.20, -0.15, -0.10, -0.05, 0, 0.05, 0.10, 0.20, 0.30];
-    G('mnavToEthBody').innerHTML = ethSteps.map(dp => {
-      const ep = eth * (1 + dp), nav = (ethQty * ep + btcVal + cash + aff) / sh, b = nav * tgMnav, u = calcBmnuPrice(b, curStk, curBmnu);
+    const ladderRows = ethSteps.map(dp => ({
+      ep: eth * (1 + dp),
+      tag: dp === 0 ? T('liveTag') : `${dp>0?'+':''}${Math.round(dp*100)}%`,
+      cls: dp === 0 ? 'hl-live' : ''
+    }));
+    const customQEth = parseFloat(G('customEthQuantInp') ? G('customEthQuantInp').value : '');
+    if (customQEth > 0 && isFinite(customQEth)) {
+      const chgEthPct = eth > 0 ? ((customQEth / eth) - 1) * 100 : 0;
+      ladderRows.push({
+        ep: customQEth,
+        tag: `${T('customTag')} ${chgEthPct>=0?'+':''}${chgEthPct.toFixed(0)}%`,
+        cls: 'hl-custom'
+      });
+      ladderRows.sort((a, b) => a.ep - b.ep);
+    }
+    G('mnavToEthBody').innerHTML = ladderRows.map(({ ep, tag, cls }) => {
+      const nav = (ethQty * ep + btcVal + cash + aff) / sh, b = nav * tgMnav, u = calcBmnuPrice(b, curStk, curBmnu);
       const du = curBmnu > 0 ? ((u / curBmnu) - 1) * 100 : 0;
-      const tag = dp === 0 ? T('liveTag') : `${dp>0?'+':''}${Math.round(dp*100)}%`;
-      return `<tr class="${dp===0?'hl-live':''}"><td>$${Math.round(ep).toLocaleString()} <span class="c-m">(${tag})</span></td><td>$${nav.toFixed(2)}</td><td class="c-c">$${f3(b)}</td><td class="c-p" style="font-weight:900;">$${f3(u)}</td><td class="${du>=0?'c-g':'c-r'}">${du>=0?'+':''}${du.toFixed(1)}%</td></tr>`;
+      const epStr = cls === 'hl-custom' ? fNum(ep) : Math.round(ep).toLocaleString();
+      return `<tr class="${cls}"><td>$${epStr} <span class="c-m">(${tag})</span></td><td>$${nav.toFixed(2)}</td><td class="c-c">$${f3(b)}</td><td class="c-p" style="font-weight:900;">$${f3(u)}</td><td class="${du>=0?'c-g':'c-r'}">${du>=0?'+':''}${du.toFixed(1)}%</td></tr>`;
     }).join('');
+    updateCustomEthQuantOutput();
 
     const stkSteps = [-0.25, -0.15, -0.10, -0.05, 0, 0.05, 0.10, 0.20, 0.35];
     G('priceToMnavBody').innerHTML = stkSteps.map(dp => {
@@ -2194,7 +2325,20 @@ function toggleMatrixPause() {
   if (!isMatrixPaused) buildMatrix(false);
 }
 function onMatrixControlChange(reLocate = false) { saveData(); buildMatrix(reLocate); }
-function applyCustomMnavToMain() { const cm = parseFloat(G('mCustomMnav').value); if (cm > 0) { setGlobalMnav(cm); switchTab('t-console'); } }
+function onCustomEthMatrixInput() { saveData(); buildMatrix('customEth'); }
+function clearCustomEthMatrix() { if (G('mCustomEth')) G('mCustomEth').value = ''; saveData(); buildMatrix(true); }
+function applyCustomMnavToMain() {
+  const cm = parseFloat(G('mCustomMnav').value);
+  const ce = parseFloat(G('mCustomEth') ? G('mCustomEth').value : '');
+  if (ce > 0 && isFinite(ce)) {
+    isEthTgtSync = false;
+    G('ethTgtSyncBtn').className = 'act-btn is-manual'; updateManualButtonsText();
+    G('iEthTgt').value = ce.toFixed(2); G('sEthTgt').value = Math.round(ce);
+    if (G('customEthQuantInp')) G('customEthQuantInp').value = ce;
+  }
+  if (cm > 0) setGlobalMnav(cm);
+  switchTab('t-console');
+}
 function pickMatrixCell(ethPx, mnavVal) {
   isEthTgtSync = false;
   G('ethTgtSyncBtn').className = 'act-btn is-manual'; updateManualButtonsText();
@@ -2211,12 +2355,20 @@ function buildMatrix(scrollToLive = false) {
   const ethStart = gN('mStart') || 800, ethEnd = gN('mEnd') || 25000;
   const step = parseInt(G('mStep').value) || 50, fmt = G('mFormat').value, disp = G('mMatrixDisplay').value;
   const customMnav = parseFloat(G('mCustomMnav').value);
+  const customEth = parseFloat(G('mCustomEth') ? G('mCustomEth').value : '');
+  const hasCustomEth = customEth > 0 && isFinite(customEth);
+  if (G('clearMxEthBtn')) G('clearMxEthBtn').style.display = hasCustomEth ? 'inline' : 'none';
 
   const infoEl = G('customMnavPriceInfo');
-  if (customMnav > 0 && curNav > 0) {
-    const cB = curNav * customMnav, cU = calcBmnuPrice(cB, curStk, curBmnu);
+  const refEth = hasCustomEth ? customEth : curEth;
+  const refNav = (ethQty * refEth + btcVal + cash + aff) / sh;
+  const refMnav = customMnav > 0 ? customMnav : curMnav;
+  if (refMnav > 0 && refNav > 0) {
+    const cB = refNav * refMnav, cU = calcBmnuPrice(cB, curStk, curBmnu);
     const dU = curBmnu > 0 ? ((cU / curBmnu) - 1) * 100 : 0, dB = curStk > 0 ? ((cB / curStk) - 1) * 100 : 0;
-    infoEl.innerHTML = `ETH <strong class="c-b">$${fNum(curEth)}</strong> × <strong class="c-b">${customMnav.toFixed(2)}x</strong> ⇒ BMNU 2X: <strong class="c-p">$${f3(cU)}</strong> <span class="${dU>=0?'c-g':'c-r'}">(${dU>=0?'+':''}${dU.toFixed(1)}%)</span> ｜ ${T('stockLbl')}: <strong class="c-c">$${f3(cB)}</strong> <span class="${dB>=0?'c-g':'c-r'}">(${dB>=0?'+':''}${dB.toFixed(1)}%)</span>`;
+    const impM = refNav > 0 ? curStk / refNav : 0;
+    const ethBadge = hasCustomEth ? `<strong class="c-p">$${fNum(refEth)} (${T('customTag')})</strong>` : `<strong class="c-b">$${fNum(refEth)}</strong>`;
+    infoEl.innerHTML = `ETH ${ethBadge} · ${T('navSh')} <strong class="c-t">$${refNav.toFixed(2)}</strong> × <strong class="c-b">${refMnav.toFixed(2)}x</strong> ⇒ BMNU 2X: <strong class="c-p">$${f3(cU)}</strong> <span class="${dU>=0?'c-g':'c-r'}">(${dU>=0?'+':''}${dU.toFixed(1)}%)</span> ｜ ${T('stockLbl')}: <strong class="c-c">$${f3(cB)}</strong> <span class="${dB>=0?'c-g':'c-r'}">(${dB>=0?'+':''}${dB.toFixed(1)}%)</span>${hasCustomEth ? ` ｜ ${T('spotImpliedMnav')} <strong class="${impM<1?'c-g':'c-r'}">${impM.toFixed(3)}×</strong>` : ''}`;
   }
 
   // Build unified sorted mNAV columns (22 bands + Live + Custom = 24 cols -> 4 crisp pages of EXACTLY 6 columns!)
@@ -2267,12 +2419,18 @@ function buildMatrix(scrollToLive = false) {
   if (!rawRows.length) rawRows.push(Math.round(curEth));
   let closestEth = rawRows[0], minD = Math.abs(rawRows[0] - curEth);
   rawRows.forEach(r => { const d = Math.abs(r - curEth); if (d < minD) { minD = d; closestEth = r; } });
-  const allRows = rawRows.map(ep => ({ ep, isLiveRow: false }));
+  const allRows = rawRows.map(ep => ({ ep, isLiveRow: false, isCustomEthRow: false }));
   if (isMatrixLiveSync && curEth > 0) {
     const ex = allRows.findIndex(r => Math.abs(r.ep - curEth) < 0.5);
     if (ex !== -1) allRows[ex].isLiveRow = true;
-    else { allRows.push({ ep: curEth, isLiveRow: true }); allRows.sort((a, b) => a.ep - b.ep); }
+    else allRows.push({ ep: curEth, isLiveRow: true, isCustomEthRow: false });
   }
+  if (hasCustomEth) {
+    const exC = allRows.findIndex(r => !r.isLiveRow && Math.abs(r.ep - customEth) < 0.5);
+    if (exC !== -1) allRows[exC].isCustomEthRow = true;
+    else allRows.push({ ep: customEth, isLiveRow: false, isCustomEthRow: true });
+  }
+  allRows.sort((a, b) => a.ep - b.ep);
   G('mxRangeSummary').textContent = `mNAV ${curSlice.tag} (${finalCols.length} cols) · ${allRows.length} ETH ($${Math.round(allRows[0].ep).toLocaleString()} – $${Math.round(allRows[allRows.length - 1].ep).toLocaleString()})`;
 
   let html = `<thead><tr><th class="th-first">${T('mxEthCol')}</th>` + finalCols.map(c => {
@@ -2280,13 +2438,20 @@ function buildMatrix(scrollToLive = false) {
     return `<th class="${cls}"><div>${c.l}</div><div style="font-size:10.5px;opacity:0.78;margin-top:2px;font-weight:700;">${c.sub}</div></th>`;
   }).join('') + `</tr></thead><tbody>`;
 
-  allRows.forEach(({ ep, isLiveRow }) => {
+  allRows.forEach(({ ep, isLiveRow, isCustomEthRow }) => {
     const nav = (ethQty * ep + btcVal + cash + aff) / sh;
-    const trCls = isLiveRow ? 'row-live' : (ep === closestEth ? 'row-hl' : '');
-    html += `<tr${isLiveRow?' id="matrixLiveRow"':''}${trCls?` class="${trCls}"`:''}><td class="td-first">${isLiveRow?`$${fNum(ep)} (${T('liveTag')})`:`$${ep.toLocaleString()}`}</td>`;
+    const trCls = isLiveRow ? 'row-live' : isCustomEthRow ? 'row-custom' : (ep === closestEth ? 'row-hl' : '');
+    const trId = isLiveRow ? ' id="matrixLiveRow"' : (isCustomEthRow ? ' id="matrixCustomEthRow"' : '');
+    const firstCell = isLiveRow
+      ? `<div>$${fNum(ep)} (${T('liveTag')})</div><div style="font-size:10px;opacity:0.86;font-weight:700;">NAV $${nav.toFixed(2)}</div>`
+      : isCustomEthRow
+        ? `<div>$${fNum(ep)} (${T('customTag')})</div><div style="font-size:10px;opacity:0.88;font-weight:700;">NAV $${nav.toFixed(2)}</div>`
+        : `$${ep.toLocaleString()}`;
+    html += `<tr${trId}${trCls?` class="${trCls}"`:''}><td class="td-first">${firstCell}</td>`;
     finalCols.forEach(c => {
       const hit = isLiveRow && c.isLiveMnav;
-      const cls = hit ? 'cell-live-hit' : c.isLiveMnav ? 'col-live' : c.isCustom ? 'col-custom' : `${c.sub===activeBand?'col-hl ':''}${c.isGreen?'col-green':''}`.trim();
+      const hitCustom = isCustomEthRow && c.isCustom;
+      const cls = hit ? 'cell-live-hit' : hitCustom ? 'cell-custom-hit' : c.isLiveMnav ? 'col-live' : c.isCustom ? 'col-custom' : `${c.sub===activeBand?'col-hl ':''}${c.isGreen?'col-green':''}`.trim();
       const mid = (c.mn + c.mx) / 2;
       const bM = nav * mid, uM = calcBmnuPrice(bM, curStk, curBmnu);
       const b1 = nav * c.mn, b2 = nav * c.mx, u1 = calcBmnuPrice(b1, curStk, curBmnu), u2 = calcBmnuPrice(b2, curStk, curBmnu);
@@ -2304,7 +2469,12 @@ function buildMatrix(scrollToLive = false) {
     html += `</tr>`;
   });
   G('matrixTable').innerHTML = html + '</tbody>';
-  if (scrollToLive) {
+  if (scrollToLive === 'customEth') {
+    setTimeout(() => {
+      const el = G('matrixCustomEthRow');
+      if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }, 50);
+  } else if (scrollToLive) {
     setTimeout(() => {
       const el = G('matrixLiveRow');
       if (el) el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -2606,6 +2776,106 @@ function renderFearGreed(fg) {
 }
 
 // =========================================================
+// REAL-TIME BITCOIN 5TH HALVING COUNTDOWN (MEMPOOL.SPACE)
+// =========================================================
+const HALVING_PREV_BLOCK = 840000;
+const HALVING_TARGET_BLOCK = 1050000;
+const HALVING_PREV_MS = Date.UTC(2024, 3, 20, 0, 9, 27);
+let halvingState = { height: null, tipTs: null, targetTs: null, live: false, srcName: 'mempool.space' };
+
+function applyHalvingSnapshot(height, tipTs, isLive, srcName) {
+  if (!height || !isFinite(height) || height < HALVING_PREV_BLOCK) return;
+  const h = Math.floor(Number(height));
+  const ts = (tipTs && isFinite(tipTs)) ? Number(tipTs) : Math.floor(Date.now() / 1000);
+  const remBlocks = Math.max(0, HALVING_TARGET_BLOCK - h);
+  const prevH = halvingState.height;
+  halvingState = {
+    height: h,
+    tipTs: ts,
+    targetTs: ts + remBlocks * 600,
+    live: !!isLive,
+    srcName: srcName || 'mempool.space'
+  };
+  renderHalvingMeta();
+  tickHalvingClock();
+  if (prevH && h > prevH) flashTick('hlvHeight', prevH, h);
+}
+
+function renderHalvingMeta() {
+  if (!halvingState.height) return;
+  const h = halvingState.height;
+  const remBlocks = Math.max(0, HALVING_TARGET_BLOCK - h);
+  const pct = Math.max(0, Math.min(100, ((h - HALVING_PREV_BLOCK) / 210000) * 100));
+  const daysSince = Math.max(0, Math.floor((Date.now() - HALVING_PREV_MS) / 86400000));
+
+  const etaDt = new Date(halvingState.targetTs * 1000);
+  const etaParts = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai', year: 'numeric', month: '2-digit', day: '2-digit' }).format(etaDt);
+
+  G('hlvSrc').textContent = halvingState.live ? `${T('hlvLiveSrc')} (${halvingState.srcName})` : T('hlvCloudSrc');
+  G('hlvEta').textContent = `${T('hlvEtaPfx')} ${etaParts}`;
+  G('hlvCyclePill').textContent = T('hlvCycleFmt')(pct, daysSince);
+  G('hlvFill').style.width = `${pct.toFixed(2)}%`;
+  G('hlvDot').style.left = `${pct.toFixed(2)}%`;
+  G('hlvHeight').textContent = `${T('hlvBlockPfx')} #${h.toLocaleString()}`;
+  G('hlvRemain').textContent = `${T('hlvRemPfx')} ${remBlocks.toLocaleString()} ${T('hlvBlkUnit')}`;
+}
+
+function tickHalvingClock() {
+  if (!halvingState.targetTs) return;
+  const remSec = Math.max(0, Math.floor(halvingState.targetTs - Date.now() / 1000));
+  const d = Math.floor(remSec / 86400);
+  const hr = Math.floor((remSec % 86400) / 3600);
+  const mn = Math.floor((remSec % 3600) / 60);
+  const sc = remSec % 60;
+  const p2 = n => String(n).padStart(2, '0');
+  if (G('hlvD')) G('hlvD').textContent = String(d);
+  if (G('hlvH')) G('hlvH').textContent = p2(hr);
+  if (G('hlvM')) G('hlvM').textContent = p2(mn);
+  if (G('hlvS')) G('hlvS').textContent = p2(sc);
+}
+
+async function pollBtcHalvingOnce() {
+  if (!cloudSyncEnabled) return;
+  try {
+    const c = new AbortController(); const tid = setTimeout(() => c.abort(), 3500);
+    const r = await fetch('https://mempool.space/api/v1/blocks', { signal: c.signal });
+    clearTimeout(tid);
+    if (r.ok) {
+      const arr = await r.json();
+      if (Array.isArray(arr) && arr.length && arr[0].height) {
+        applyHalvingSnapshot(arr[0].height, arr[0].timestamp, true, 'mempool.space');
+        return;
+      }
+    }
+  } catch (e) {}
+  try {
+    const c = new AbortController(); const tid = setTimeout(() => c.abort(), 3500);
+    const r = await fetch('https://mempool.space/api/blocks/tip/height', { signal: c.signal });
+    clearTimeout(tid);
+    if (r.ok) {
+      const h = parseInt((await r.text()).trim(), 10);
+      if (h > HALVING_PREV_BLOCK) {
+        applyHalvingSnapshot(h, Math.floor(Date.now() / 1000), true, 'mempool.space');
+        return;
+      }
+    }
+  } catch (e) {}
+  try {
+    const c = new AbortController(); const tid = setTimeout(() => c.abort(), 3500);
+    const r = await fetch('https://blockchain.info/latestblock?cors=true', { signal: c.signal });
+    clearTimeout(tid);
+    if (r.ok) {
+      const j = await r.json();
+      if (j && j.height > HALVING_PREV_BLOCK) {
+        applyHalvingSnapshot(j.height, j.time, true, 'blockchain.info');
+        return;
+      }
+    }
+  } catch (e) {}
+}
+setInterval(tickHalvingClock, 1000);
+
+// =========================================================
 // MILLISECOND BINANCE WEBSOCKET + 3-DECIMAL HIGH-FREQ STOCKS
 // =========================================================
 function connectBinanceWS() {
@@ -2707,6 +2977,9 @@ async function pollCloudSnapshot(isBoot = false) {
     DATA = await r.json();
     const sn = DATA.snapshot, vb = DATA.volatility.bmnr, ve = DATA.volatility.eth_dvol;
     if (DATA.fear_greed) renderFearGreed(DATA.fear_greed);
+    if (DATA.btc_halving && (!halvingState.live || !halvingState.height)) {
+      applyHalvingSnapshot(DATA.btc_halving.height, DATA.btc_halving.tip_ts, false, DATA.btc_halving.source || 'mempool.space');
+    }
     if (DATA.options_summary) renderOptionsSummary(DATA.options_summary, vb);
     if ((isBoot || stockMetaState.bmnr.src !== 'live') && G('t1Stk').dataset.manual !== 'true' && sn.bmnr_price) {
       const bq = sn.bmnr_quote || {};
@@ -2757,6 +3030,8 @@ setLang(LANG);
 pollCloudSnapshot(true).then(() => {
   connectBinanceWS();
   stockLoop();
+  pollBtcHalvingOnce();
+  setInterval(pollBtcHalvingOnce, 30000);
   setInterval(() => pollCloudSnapshot(false), 60000);
 });
 </script>
