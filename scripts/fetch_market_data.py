@@ -26,12 +26,15 @@ import requests
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DATA_DIR = os.path.join(ROOT, "data")
 DOCS_DATA_DIR = os.path.join(ROOT, "docs", "data")
+DOCS_JS_DIR = os.path.join(ROOT, "docs", "js")
 os.makedirs(DATA_DIR, exist_ok=True)
 os.makedirs(DOCS_DATA_DIR, exist_ok=True)
+os.makedirs(DOCS_JS_DIR, exist_ok=True)
 
 TREASURY_PATH = os.path.join(DATA_DIR, "treasury.json")
 IV_HIST_PATH = os.path.join(DATA_DIR, "bmnr_iv_history.json")
 OUT_JSON = os.path.join(DOCS_DATA_DIR, "market_data.json")
+CHART_LIB_PATH = os.path.join(DOCS_JS_DIR, "lightweight-charts.standalone.production.js")
 
 BJT = timezone(timedelta(hours=8))
 HEADERS = {
@@ -206,15 +209,128 @@ def fetch_cboe_bmnr_options():
         return {"iv30": None}
 
 
-def fetch_bmnu_snapshot():
+def ensure_local_chart_lib():
+    """Bundle lightweight-charts v4.2.1 locally into docs/js/ so mobile users never hit unpkg timeouts."""
+    if os.path.exists(CHART_LIB_PATH) and os.path.getsize(CHART_LIB_PATH) > 50000:
+        return
+    urls = [
+        "https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js",
+        "https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js",
+    ]
+    for url in urls:
+        try:
+            r = requests.get(url, headers=HEADERS, timeout=20)
+            if r.ok and len(r.text) > 50000 and "LightweightCharts" in r.text:
+                with open(CHART_LIB_PATH, "w", encoding="utf-8") as f:
+                    f.write(r.text)
+                print(f"      Bundled local chart library ({len(r.text)//1024} KB) from {url[:40]}...")
+                return
+        except Exception as e:
+            print(f"  WARN: chart lib fetch failed ({url[:40]}): {e}")
+
+
+def _parse_float(val):
+    if val is None:
+        return None
+    try:
+        s = str(val).replace("%", "").replace("+", "").replace(",", "").strip()
+        if not s or s.lower() in ("nan", "none", "--", "unch"):
+            return 0.0 if s.lower() == "unch" else None
+        v = float(s)
+        return v if math.isfinite(v) else None
+    except Exception:
+        return None
+
+
+def fetch_cnbc_quotes(symbols=("BMNR", "BMNU")):
+    """Fetch regular + pre/post extended-hours quotes from CNBC public API."""
+    sym_str = "|".join(symbols)
+    url = (
+        "https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol"
+        f"?symbols={sym_str}&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json"
+    )
+    out = {}
+    try:
+        data = http_get_json(url, timeout=15)
+        quotes = (data.get("FormattedQuoteResult") or {}).get("FormattedQuote") or []
+        if isinstance(quotes, dict):
+            quotes = [quotes]
+        for q in quotes:
+            sym = str(q.get("symbol") or "").upper()
+            if not sym:
+                continue
+            reg_px = _parse_float(q.get("last"))
+            reg_pct = _parse_float(q.get("change_pct"))
+            status_raw = str(q.get("curmktstatus") or "").upper()
+            ext_q = q.get("ExtendedMktQuote") or {}
+            ext_px = _parse_float(ext_q.get("last"))
+            ext_pct = _parse_float(ext_q.get("change_pct"))
+            ext_type_raw = str(ext_q.get("type") or status_raw or "").upper()
+            ext_type = "pre" if "PRE" in ext_type_raw else ("post" if "POST" in ext_type_raw else None)
+            ext_time = str(ext_q.get("last_time") or "")
+
+            if status_raw == "REG_MKT":
+                session = "reg"
+                active_px = reg_px
+                active_pct = reg_pct
+            elif ext_px and ext_px > 0 and (status_raw in ("PRE_MKT", "POST_MKT") or ext_type in ("pre", "post")):
+                session = ext_type or ("pre" if status_raw == "PRE_MKT" else "post")
+                active_px = ext_px
+                active_pct = ext_pct if ext_pct is not None else reg_pct
+            else:
+                session = "closed"
+                active_px = reg_px
+                active_pct = reg_pct
+
+            if active_px and active_px > 0:
+                out[sym] = {
+                    "price": round(active_px, 3),
+                    "chg_pct": round(active_pct, 2) if active_pct is not None else 0.0,
+                    "session": session,
+                    "regular_price": round(reg_px, 3) if reg_px else round(active_px, 3),
+                    "regular_chg_pct": round(reg_pct, 2) if reg_pct is not None else 0.0,
+                    "ext_price": round(ext_px, 3) if (ext_px and ext_px > 0) else None,
+                    "ext_chg_pct": round(ext_pct, 2) if ext_pct is not None else None,
+                    "ext_type": ext_type,
+                    "ext_time": ext_time,
+                    "source": "CNBC",
+                }
+    except Exception as e:
+        print(f"  WARN: CNBC quotes skipped: {e}")
+    return out
+
+
+def fetch_bmnu_snapshot(cnbc_map=None):
+    cnbc_q = (cnbc_map or {}).get("BMNU")
     try:
         meta, bars = fetch_yahoo_chart("BMNU", "5d", "1d", prepost=True)
-        px = meta.get("regularMarketPrice") or (bars[-1]["c"] if bars else None)
-        prev = meta.get("chartPreviousClose") or (bars[-2]["c"] if len(bars) >= 2 else px)
-        chg_pct = round((px - prev) / prev * 100.0, 2) if (px and prev) else 0.0
-        return {"price": round(float(px), 3), "chg_1d_pct": chg_pct} if px else None
+        reg_px = _parse_float(meta.get("regularMarketPrice")) or (bars[-1]["c"] if bars else None)
+        prev = _parse_float(meta.get("chartPreviousClose")) or (bars[-2]["c"] if len(bars) >= 2 else reg_px)
+        reg_chg = round((reg_px - prev) / prev * 100.0, 2) if (reg_px and prev) else 0.0
+        if cnbc_q and cnbc_q.get("price"):
+            res = dict(cnbc_q)
+            res["chg_1d_pct"] = res.get("chg_pct", reg_chg)
+            if not res.get("regular_price") and reg_px:
+                res["regular_price"] = round(reg_px, 3)
+            return res
+        return {
+            "price": round(float(reg_px), 3),
+            "chg_1d_pct": reg_chg,
+            "chg_pct": reg_chg,
+            "session": "reg",
+            "regular_price": round(float(reg_px), 3),
+            "regular_chg_pct": reg_chg,
+            "ext_price": None,
+            "ext_chg_pct": None,
+            "ext_type": None,
+            "source": "Yahoo",
+        } if reg_px else None
     except Exception as e:
-        print(f"  WARN: BMNU quote skipped: {e}")
+        print(f"  WARN: BMNU Yahoo quote skipped: {e}")
+        if cnbc_q and cnbc_q.get("price"):
+            res = dict(cnbc_q)
+            res["chg_1d_pct"] = res.get("chg_pct", 0.0)
+            return res
         return None
 
 
@@ -461,13 +577,17 @@ def main():
     with open(TREASURY_PATH, "r", encoding="utf-8") as f:
         treasury = json.load(f)
 
-    print("[1/5] Fetching Yahoo Finance BMNR (15m / 1H / 1D) & BMNU snapshot...")
+    print("[0/5] Ensuring local lightweight-charts bundle in docs/js/...")
+    ensure_local_chart_lib()
+
+    print("[1/5] Fetching Yahoo Finance BMNR (15m / 1H / 1D), CNBC full-session quotes & BMNU snapshot...")
     bmnr_meta, bmnr_1d = fetch_yahoo_chart("BMNR", "1y", "1d", prepost=False)
     _, bmnr_1h = fetch_yahoo_chart("BMNR", "60d", "1h", prepost=True)
     _, bmnr_15m = fetch_yahoo_chart("BMNR", "5d", "15m", prepost=True)
-    bmnu_snap = fetch_bmnu_snapshot()
+    cnbc_quotes = fetch_cnbc_quotes(("BMNR", "BMNU"))
+    bmnu_snap = fetch_bmnu_snapshot(cnbc_quotes)
     fx_rate = fetch_usd_cny_rate()
-    print(f"      BMNR 1D={len(bmnr_1d)}, 1H={len(bmnr_1h)}, 15m={len(bmnr_15m)}, BMNU={bmnu_snap}, USD/CNY={fx_rate}")
+    print(f"      BMNR 1D={len(bmnr_1d)}, 1H={len(bmnr_1h)}, 15m={len(bmnr_15m)}, CNBC={list(cnbc_quotes.keys())}, BMNU={bmnu_snap}, USD/CNY={fx_rate}")
 
     print("[2/5] Fetching Binance ETH (15m / 1H / 4H / 1D) & BTC...")
     eth_1d = fetch_binance_klines("ETHUSDT", "1d", 370)
@@ -530,7 +650,27 @@ def main():
     bmnr_iv_rank_3m, bmnr_iv_pct_3m = calc_rank_pctile(iv_1y_vals[-63:], iv30_cur)
 
     print("[5/5] Building 5-timeframe mNAV OHLC & BMNR/ETH bundles (15m / 1H / 4H / 1D / 1W)...")
-    bmnr_px = float(bmnr_meta.get("regularMarketPrice") or bmnr_1d[-1]["c"])
+    cnbc_bmnr = cnbc_quotes.get("BMNR")
+    bmnr_reg_px = float(bmnr_meta.get("regularMarketPrice") or bmnr_1d[-1]["c"])
+    bmnr_1d_pct = pct_change_lookback(bmnr_1d, 1)
+    if cnbc_bmnr and cnbc_bmnr.get("price"):
+        bmnr_px = float(cnbc_bmnr["price"])
+        bmnr_quote = dict(cnbc_bmnr)
+    else:
+        ext_bar_px = float(bmnr_15m[-1]["c"]) if bmnr_15m else None
+        has_ext_diff = ext_bar_px and abs(ext_bar_px - bmnr_reg_px) >= 0.005
+        bmnr_px = ext_bar_px if has_ext_diff else bmnr_reg_px
+        bmnr_quote = {
+            "price": round(bmnr_px, 3),
+            "chg_pct": round((bmnr_px - bmnr_reg_px) / bmnr_reg_px * 100.0, 2) if has_ext_diff else bmnr_1d_pct,
+            "session": "post" if has_ext_diff else "reg",
+            "regular_price": round(bmnr_reg_px, 3),
+            "regular_chg_pct": bmnr_1d_pct,
+            "ext_price": round(ext_bar_px, 3) if has_ext_diff else None,
+            "ext_chg_pct": round((ext_bar_px - bmnr_reg_px) / bmnr_reg_px * 100.0, 2) if has_ext_diff else None,
+            "ext_type": "post" if has_ext_diff else None,
+            "source": "Yahoo",
+        }
     eth_px = float(eth_1d[-1]["c"])
     btc_px = float(btc_1d[-1]["c"])
 
@@ -559,6 +699,7 @@ def main():
         "fear_greed": fear_greed,
         "snapshot": {
             "bmnr_price": round(bmnr_px, 3),
+            "bmnr_quote": bmnr_quote,
             "bmnr_1d_pct": pct_change_lookback(bmnr_1d, 1),
             "bmnr_1w_pct": pct_change_lookback(bmnr_1d, 5),
             "bmnr_1m_pct": pct_change_lookback(bmnr_1d, 21),
