@@ -6,7 +6,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"/>
 <meta name="theme-color" content="#ffffff"/>
 <title>BMNR · BMNU 2X 量化终端 — 毫秒实时流 · 多周期 mNAV · 双向估值模型</title>
-<script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+<script src="./js/lightweight-charts.standalone.production.js" onerror="var s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js';document.head.appendChild(s);"></script>
 <style>
   :root {
     --bg: #f4f7fb;
@@ -138,6 +138,36 @@
   .k-sub { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .tick-up { color: #059669 !important; text-shadow: 0 0 10px rgba(16, 185, 129, 0.25); }
   .tick-dn { color: #e11d48 !important; text-shadow: 0 0 10px rgba(225, 29, 72, 0.25); }
+  .k-card.alert-buy { border-color: #10b981 !important; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22), 0 4px 14px rgba(5, 150, 105, 0.14) !important; }
+  .k-card.alert-sell { border-color: #f59e0b !important; box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.24), 0 4px 14px rgba(217, 119, 6, 0.14) !important; }
+  .k-edit-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--slate);
+    font-size: 10.5px; line-height: 1; padding: 2px 5px; border-radius: 6px;
+    cursor: pointer; transition: all 0.15s; flex-shrink: 0;
+  }
+  .k-edit-btn:hover, .k-edit-btn.active { background: var(--blue-bg); border-color: var(--blue-bd); color: var(--blue); }
+  .quick-price-bar {
+    display: none; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+    background: linear-gradient(90deg, #eff6ff 0%, #f5f3ff 100%);
+    border: 1px solid var(--blue-bd); border-radius: 13px; padding: 9px 14px;
+  }
+  .quick-price-bar.open { display: flex; }
+  .qp-group { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; }
+  .qp-inp {
+    width: 88px; background: #fff; border: 1px solid #93c5fd; border-radius: 8px;
+    padding: 5px 8px; font-size: 13px; font-weight: 800; color: var(--text); outline: none;
+  }
+  .qp-inp:focus { border-color: var(--blue); box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.15); }
+  .alert-inline {
+    display: inline-flex; align-items: center; gap: 4px;
+    background: var(--subtle); border: 1px solid var(--border); border-radius: 9px;
+    padding: 3px 8px; font-size: 11px; font-weight: 700; color: var(--slate);
+  }
+  .alert-inp {
+    width: 48px; border: 1px solid var(--border); background: #fff; border-radius: 6px;
+    padding: 2px 4px; font-size: 11px; font-weight: 800; text-align: center; color: var(--text); outline: none;
+  }
+  .alert-inp:focus { border-color: var(--blue); }
 
   .redline-rows { display: flex; flex-direction: column; gap: 4px; }
   .rl-item { display: flex; justify-content: space-between; align-items: center; gap: 5px; padding: 4px 7px; border-radius: 8px; font-size: 10.5px; font-weight: 700; }
@@ -414,19 +444,42 @@
     .stats-strip { grid-template-columns: repeat(3, 1fr); }
   }
   @media (max-width: 640px) {
-    .topbar { padding: 8px 12px; }
-    .container { padding: 0 10px; margin-top: 10px; gap: 11px; }
-    .card { padding: 13px; border-radius: 14px; gap: 10px; }
-    .kpi-6, .opt-grid, .quant-hero, .stats-strip { grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .k-card { padding: 10px 11px; }
+    .topbar { padding: 6px 10px; }
+    .topbar-inner { gap: 6px; flex-wrap: nowrap; }
+    .brand-left { gap: 5px; min-width: 0; }
+    .brand-logo { font-size: 13.5px; gap: 5px; white-space: nowrap; }
+    .brand-logo svg { width: 17px; height: 17px; flex-shrink: 0; }
+    .hide-mobile { display: none !important; }
+    .hdr-right { gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
+    .lang-btn { padding: 3px 6px; font-size: 10.5px; }
+    .clock-chip { display: none; }
+    .sync-chip { padding: 3px 8px 3px 7px; font-size: 10.5px; gap: 5px; }
+    .mob-clock-strip { display: flex !important; }
+    .container { padding: 0 10px; margin-top: 8px; gap: 9px; }
+    .card { padding: 12px; border-radius: 14px; gap: 9px; }
+    .kpi-6, .opt-grid, .quant-hero, .stats-strip { grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .k-card { padding: 9px 10px; gap: 3px; border-radius: 13px; }
     .k-val { font-size: 17px; }
+    .k-sub { font-size: 10px; }
     .sub-grid-2, .sub-grid-3 { grid-template-columns: 1fr; }
-    .tv-chart-box { height: 280px; }
-    .fng-card { padding: 12px 14px; }
-    .fng-score { font-size: 26px; }
-    .nav-tab { padding: 8px 11px; font-size: 12px; }
-    .t-matrix tbody td { padding: 9px 7px; }
-    .t-matrix tbody td.td-first, .t-matrix thead th.th-first { padding-left: 10px; }
+    .tv-chart-box { height: 270px; }
+    .fng-card { padding: 9px 12px; gap: 5px; border-radius: 13px; }
+    .fng-score { font-size: 22px; }
+    .fng-pill { font-size: 11px; padding: 2px 8px; }
+    #fngHint { display: none; }
+    .fng-bar-wrap { padding: 4px 0 2px; }
+    .nav-tab { padding: 7px 10px; font-size: 12px; }
+    .t-matrix thead th, .t-matrix tbody td { min-width: 106px; padding: 9px 7px; font-size: 11.5px; }
+    .t-matrix thead th.th-first, .t-matrix tbody td.td-first {
+      min-width: 86px; max-width: 94px; padding-left: 8px; padding-right: 6px;
+      font-size: 11px; white-space: normal; line-height: 1.25;
+    }
+    .alert-inline { width: 100%; justify-content: space-between; }
+  }
+  .mob-clock-strip {
+    display: none; align-items: center; justify-content: space-between; gap: 8px;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+    padding: 5px 10px; font-size: 11px; font-weight: 700; color: var(--slate);
   }
 </style>
 </head>
@@ -443,8 +496,8 @@
         </svg>
         <span data-i18n="brandTitle">BMNR · BMNU 2X 量化终端</span>
       </a>
-      <span class="pill-tag pill-violet">2X QUANT</span>
-      <span class="pill-tag pill-emerald" data-i18n="brandPill">毫秒直连 · 手机通用</span>
+      <span class="pill-tag pill-violet hide-mobile">2X QUANT</span>
+      <span class="pill-tag pill-emerald hide-mobile" data-i18n="brandPill">毫秒直连 · 手机通用</span>
     </div>
 
     <div class="hdr-right">
@@ -474,6 +527,12 @@
 
 <main class="container">
 
+  <!-- MOBILE SLIM CLOCK & SESSION STRIP -->
+  <div class="mob-clock-strip mono" id="mobClockStrip">
+    <span id="mobEstClock">EST --</span>
+    <span id="mobMktStatus" style="font-family:inherit;">--</span>
+  </div>
+
   <!-- ROW 1: 6-CARD MILLISECOND LIVE COMMAND STRIP -->
   <section class="kpi-6">
     <div class="k-card" style="--accent: var(--amber);">
@@ -486,8 +545,14 @@
       <div class="k-val mono c-b" id="hdrEthVal">$--</div>
       <div class="k-sub mono" id="hdrEthSub">DVOL --</div>
     </div>
-    <div class="k-card" style="--accent: var(--cyan);">
-      <div class="k-top"><span class="k-lbl" data-i18n="kpiBmnr">BMNR 正股锚定</span><span class="k-badge" id="hdrBmnrChgBadge" style="color:var(--cyan);background:var(--cyan-bg);border-color:var(--cyan-bd);">1X</span></div>
+    <div class="k-card" id="hdrBmnrCard" style="--accent: var(--cyan);">
+      <div class="k-top">
+        <span class="k-lbl" data-i18n="kpiBmnr">BMNR 正股锚定</span>
+        <div style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
+          <span class="k-badge" id="hdrBmnrChgBadge" style="color:var(--cyan);background:var(--cyan-bg);border-color:var(--cyan-bd);">1X</span>
+          <button class="k-edit-btn" id="hdrQuickEditBtn" onclick="toggleQuickPriceBar()" title="夜盘/快捷填价">✏️</button>
+        </div>
+      </div>
       <div class="k-val mono c-c" id="hdrBmnrVal">$--</div>
       <div class="k-sub mono" id="hdrBmnrSub">IV -- · HV --</div>
     </div>
@@ -496,7 +561,7 @@
       <div class="k-val mono c-p" id="hdrBmnuVal">$--</div>
       <div class="k-sub mono" id="hdrBmnuSub">--</div>
     </div>
-    <div class="k-card" style="--accent: var(--emerald); background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 70%);">
+    <div class="k-card" id="hdrMnavCard" style="--accent: var(--emerald); background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 70%);">
       <div class="k-top"><span class="k-lbl" data-i18n="kpiMnav">底层 BMNR mNAV</span><span class="k-badge" id="hdrMnavBadge">--</span></div>
       <div class="k-val mono c-g" id="hdrMnavVal">0.000x</div>
       <div class="k-sub mono" id="hdrNavPerShSub">NAV/sh $--</div>
@@ -513,6 +578,22 @@
           <span class="c-m">ETH <strong id="hdrArbDownTarget" class="c-t">$--</strong></span>
         </div>
       </div>
+    </div>
+  </section>
+
+  <!-- 1-TAP OVERNIGHT / QUICK PRICE OVERRIDE BAR -->
+  <section class="quick-price-bar" id="quickPriceBar">
+    <div class="qp-group">
+      <span class="pill-tag pill-blue" data-i18n="qpTitle">🌙 夜盘 / 快捷填价</span>
+      <span style="font-size:11.5px;color:var(--slate);font-weight:700;">BMNR $</span>
+      <input type="number" step="0.005" id="qpBmnr" class="qp-inp mono" placeholder="12.835"/>
+      <span style="font-size:11.5px;color:var(--violet);font-weight:700;">BMNU $</span>
+      <input type="number" step="0.005" id="qpBmnu" class="qp-inp mono" placeholder="自动2X" style="border-color:var(--violet-bd);"/>
+    </div>
+    <div class="qp-group">
+      <button class="act-btn is-blue" onclick="applyQuickPrice()" data-i18n="qpApply">✅ 应用联动</button>
+      <button class="act-btn is-live" onclick="resetQuickPriceToLive()" data-i18n="qpReset">↺ 恢复实时</button>
+      <button class="act-btn" onclick="toggleQuickPriceBar(false)">✕</button>
     </div>
   </section>
 
@@ -552,6 +633,12 @@
         <span class="deck-summary-chip mono" id="deckSummaryChip">--</span>
       </div>
       <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <div class="alert-inline mono" title="mNAV Alert Thresholds">
+          <span data-i18n="alertLbl">🔔 预警</span>
+          <span class="c-g">≤</span><input type="number" step="0.01" id="pAlertLow" class="alert-inp c-g" value="0.78" placeholder="0.78" oninput="runAll()"/>
+          <span class="c-r">≥</span><input type="number" step="0.01" id="pAlertHigh" class="alert-inp c-r" value="1.20" placeholder="1.20" oninput="runAll()"/>
+        </div>
+        <button class="act-btn is-violet" id="copyBriefBtn" onclick="copyLiveBrief()" data-i18n="btnCopyBrief">📋 复制快报</button>
         <button class="act-btn" id="resetDeckBtn" style="display:none;" onclick="resetDefaultParams()" data-i18n="btnReset">↺ 恢复默认</button>
         <button class="act-btn is-blue" id="toggleDeckBtn" onclick="toggleAssetDeck()" data-i18n="btnOpenDeck">⚙️ 展开编辑资产参数</button>
       </div>
@@ -1072,7 +1159,7 @@
   </section>
 
   <footer class="footer">
-    <div data-i18n="footerTop">BMNR · BMNU 2X 机构量化终端 · Binance WebSocket 毫秒级币价流 + 东财/CNBC 三位小数高频美股流 + CBOE 实盘期权链 + CoinMarketCap 恐慌贪婪指数</div>
+    <div data-i18n="footerTop">BMNR · BMNU 2X 机构量化终端 · Binance WebSocket 毫秒级币价流 + CNBC/Yahoo 全时段美股流 + CBOE 实盘期权链 + CoinMarketCap 恐慌贪婪指数</div>
     <div id="footerSync">--</div>
   </footer>
 </main>
@@ -1137,9 +1224,14 @@ const I18N = {
     btcTitle: '📐 ETH/BTC 完整比值矩阵', btcSub: '结合 BTC 不同周期价格与历史 ETH/BTC 汇率中枢推演 ETH 价格', btnLocate: '🎯 再次定位', btnSyncLocate: '⚡ 同步现价定位',
     btcStart: 'BTC 起始 ($)', btcEnd: 'BTC 终止 ($)', btcStep: 'BTC 步长', btcPhase: '市场阶段', btcCustom: '自定义比值', btcCur: '显示货币',
     wpTitle1: '⚡ BMNU 2X 杠杆 ETF 核心量化模型与风控铁律', wpTag: '2X 杠杆引擎', wpTitle2: '📖 底层估值系数实盘测算与执行框架',
-    footerTop: 'BMNR · BMNU 2X 机构量化终端 · Binance WebSocket 毫秒级币价流 + 东财/CNBC 三位小数高频美股流 + CBOE 实盘期权链 + CoinMarketCap 恐慌贪婪指数',
+    footerTop: 'BMNR · BMNU 2X 机构量化终端 · Binance WebSocket 毫秒级币价流 + CNBC/Yahoo 全时段美股流 + CBOE 实盘期权链 + CoinMarketCap 恐慌贪婪指数',
+    qpTitle: '🌙 夜盘 / 快捷填价', qpApply: '✅ 应用联动', qpReset: '↺ 恢复实时',
+    alertLbl: '🔔 预警', btnCopyBrief: '📋 复制快报', btnCopied: '✅ 已复制',
+    alertBuyHit: '🔔 触及低估区', alertSellHit: '🔔 触及止盈区',
+    sessReg: '盘中', sessPre: '盘前', sessPost: '盘后', sessOvernight: '夜盘', sessClosed: '收盘', sessManual: '手动',
+    srcLive: 'CNBC实时', srcCloud: '云端快照', srcManual: '手动夜盘', regLbl: '常规',
     // Dynamic fragments
-    mktPre: '盘前交易', mktReg: '盘中交易', mktPost: '盘后交易', mktOff: '夜盘休市', mktWknd: '周末休市',
+    mktPre: '盘前交易', mktReg: '盘中交易', mktPost: '盘后交易', mktOvernight: '夜盘 24H', mktOff: '夜盘休市', mktWknd: '周末休市',
     wsLive: '⚡ WS 毫秒直连', wsPaused: '⚪ 实时流已暂停', disc: '折价', prem: '溢价', navSh: '每股 NAV',
     yest: '昨日', wkAgo: '上周', fngLabels: ['极度恐慌 · Extreme Fear', '恐慌 · Fear', '中性 · Neutral', '贪婪 · Greed', '极度贪婪 · Extreme Greed'],
     tfNames: { '15m':'15分钟（近5日含盘前盘后）', '1H':'1小时（近40日含盘前盘后）', '4H':'4小时（近60日）', '1D':'1天（近1年日线）', '1W':'1周（近1年周线）' },
@@ -1219,8 +1311,13 @@ const I18N = {
     btcTitle: '📐 ETH/BTC Historical Ratio Matrix', btcSub: 'Project ETH prices across BTC cycle targets and historical ETH/BTC ratios', btnLocate: '🎯 Re-center', btnSyncLocate: '⚡ Sync Live Ratio',
     btcStart: 'BTC Start ($)', btcEnd: 'BTC End ($)', btcStep: 'BTC Step', btcPhase: 'Regime', btcCustom: 'Custom Ratio', btcCur: 'Currency',
     wpTitle1: '⚡ BMNU 2X Leveraged ETF Quant Mechanics & Risk Rules', wpTag: '2X Engine', wpTitle2: '📖 Live mNAV Calibration & Behavioral Execution Bands',
-    footerTop: 'BMNR · BMNU 2X Quant Terminal · Millisecond Binance WS + Sub-penny Equities + Live CBOE Options + CoinMarketCap Fear & Greed',
-    mktPre: 'Pre-Market', mktReg: 'Market Open', mktPost: 'After-Hours', mktOff: 'Closed', mktWknd: 'Weekend',
+    footerTop: 'BMNR · BMNU 2X Quant Terminal · Millisecond Binance WS + CNBC/Yahoo Full-Session Equities + Live CBOE Options + CoinMarketCap Fear & Greed',
+    qpTitle: '🌙 Overnight / Quick Price', qpApply: '✅ Apply', qpReset: '↺ Resume Live',
+    alertLbl: '🔔 Alert', btnCopyBrief: '📋 Copy Brief', btnCopied: '✅ Copied',
+    alertBuyHit: '🔔 Buy Zone Hit', alertSellHit: '🔔 Trim Zone Hit',
+    sessReg: 'Reg', sessPre: 'Pre', sessPost: 'Post', sessOvernight: '24H', sessClosed: 'Close', sessManual: 'Manual',
+    srcLive: 'CNBC Live', srcCloud: 'Cloud Snap', srcManual: 'Manual', regLbl: 'Reg',
+    mktPre: 'Pre-Market', mktReg: 'Market Open', mktPost: 'After-Hours', mktOvernight: 'Overnight 24H', mktOff: 'Closed', mktWknd: 'Weekend',
     wsLive: '⚡ WS ms Live', wsPaused: '⚪ Stream Paused', disc: 'Disc', prem: 'Prem', navSh: 'NAV/sh',
     yest: 'Yest', wkAgo: '7d ago', fngLabels: ['Extreme Fear', 'Fear', 'Neutral', 'Greed', 'Extreme Greed'],
     tfNames: { '15m':'15m (5d Extended)', '1H':'1H (40d Extended)', '4H':'4H (60d)', '1D':'1D (1Y Daily)', '1W':'1W (1Y Weekly)' },
@@ -1300,8 +1397,13 @@ const I18N = {
     btcTitle: '📐 Матрица соотношения ETH/BTC', btcSub: 'Прогноз цены ETH при разных уровнях BTC и исторических курсах ETH/BTC', btnLocate: '🎯 К рынку', btnSyncLocate: '⚡ Привязка к рынку',
     btcStart: 'BTC от ($)', btcEnd: 'BTC до ($)', btcStep: 'Шаг BTC', btcPhase: 'Фаза', btcCustom: 'Свой курс', btcCur: 'Валюта',
     wpTitle1: '⚡ Квант-механика и риск-менеджмент BMNU 2X ETF', wpTag: 'Движок 2X', wpTitle2: '📖 Калибровка mNAV и поведенческие зоны действий',
-    footerTop: 'BMNR · BMNU 2X Квант-Терминал · Binance WebSocket (мс) + Котировки акций до 3 знаков + Опционы CBOE + Индекс страха CoinMarketCap',
-    mktPre: 'Премаркет', mktReg: 'Торги', mktPost: 'Постмаркет', mktOff: 'Закрыто', mktWknd: 'Выходной',
+    footerTop: 'BMNR · BMNU 2X Квант-Терминал · Binance WebSocket (мс) + CNBC/Yahoo Полные сессии акций + Опционы CBOE + Индекс страха CoinMarketCap',
+    qpTitle: '🌙 Ночная / Быстрая цена', qpApply: '✅ Применить', qpReset: '↺ Онлайн',
+    alertLbl: '🔔 Алерт', btnCopyBrief: '📋 Сводка', btnCopied: '✅ Скопировано',
+    alertBuyHit: '🔔 Зона покупки', alertSellHit: '🔔 Зона фиксации',
+    sessReg: 'Осн.', sessPre: 'Пре', sessPost: 'Пост', sessOvernight: 'Ночь', sessClosed: 'Закр.', sessManual: 'Ручн.',
+    srcLive: 'CNBC Онлайн', srcCloud: 'Облако', srcManual: 'Вручную', regLbl: 'Осн.',
+    mktPre: 'Премаркет', mktReg: 'Торги', mktPost: 'Постмаркет', mktOvernight: 'Ночная 24H', mktOff: 'Закрыто', mktWknd: 'Выходной',
     wsLive: '⚡ WS мс-поток', wsPaused: '⚪ Пауза', disc: 'Дисконт', prem: 'Премия', navSh: 'NAV/акц',
     yest: 'Вчера', wkAgo: '7д назад', fngLabels: ['Крайний страх · Extreme Fear', 'Страх · Fear', 'Нейтрально · Neutral', 'Жадность · Greed', 'Крайняя жадность · Extreme Greed'],
     tfNames: { '15m':'15м (5д расш.)', '1H':'1Ч (40д расш.)', '4H':'4Ч (60д)', '1D':'1Д (1 год)', '1W':'1Н (недели)' },
@@ -1363,7 +1465,7 @@ const DEFAULTS = {
   pEthQty: 6117059, pBtcQty: 216, pShares: 620000000, pCash: 185000000, pAffStock: 290000000,
   pAtmNew: 0, pDehyd: 0, pFx: 6.66, pInv: 100000, pInvUsd: 15015.02,
   mCustomMnav: 1.00, pTargetMnav: 1.00, levMode: 'linear', pVol: 81.4, pHoldDays: 30,
-  currencyMode: 'dual', mMatrixDisplay: 'both', mFormat: 'range'
+  currencyMode: 'dual', mMatrixDisplay: 'both', mFormat: 'range', pAlertLow: 0.78, pAlertHigh: 1.20
 };
 const QUICK_MNAVS = [0.70, 0.75, 0.80, 0.85, 0.90, 0.95, 1.00, 1.10, 1.20, 1.30, 1.50, 1.80, 2.00, 2.50, 3.00];
 const ALL_RATIOS = [
@@ -1382,7 +1484,7 @@ const ALL_RATIOS = [
 ];
 
 const STORAGE_PREFIX = 'bmnr_quant_v4_';
-const PERSIST_IDS = ['pEthQty','pBtcQty','pShares','pCash','pAffStock','pAtmNew','pDehyd','pFx','pInv','pInvUsd','pCost','currencyMode','mCustomRatio','mCustomMnav','pTargetMnav','levMode','pVol','pHoldDays','mMatrixDisplay','mFormat','mPageSize'];
+const PERSIST_IDS = ['pEthQty','pBtcQty','pShares','pCash','pAffStock','pAtmNew','pDehyd','pFx','pInv','pInvUsd','pCost','currencyMode','mCustomRatio','mCustomMnav','pTargetMnav','levMode','pVol','pHoldDays','mMatrixDisplay','mFormat','mPageSize','pAlertLow','pAlertHigh'];
 
 let DATA = null;
 let cloudSyncEnabled = true;
@@ -1408,9 +1510,16 @@ let isMatrixLiveSync = true;
 let isMatrixPaused = false;
 let isBtcLiveSync = false;
 let lastHeavyRenderMs = 0;
+let lastChartTickMs = 0;
+let isCrosshairHovering = false;
 let rafPending = false;
 let wsConn = null;
 let isUsRegularHours = false;
+let currentUsSession = 'closed'; // 'pre' | 'reg' | 'post' | 'overnight' | 'weekend'
+let stockMetaState = {
+  bmnr: { regPx: null, regPct: null, session: 'closed', src: 'cloud', chgPct: null },
+  bmnu: { regPx: null, regPct: null, session: 'closed', src: 'cloud', chgPct: null }
+};
 
 // =========================================================
 // LANGUAGE ENGINE
@@ -1435,6 +1544,7 @@ function setLang(lang) {
   renderWhitepaperStatic();
   renderQuickMnavPills();
   updateESTClock();
+  renderStockBadges();
 
   if (DATA) {
     if (DATA.fear_greed) renderFearGreed(DATA.fear_greed);
@@ -1531,25 +1641,169 @@ function nowMsStr() {
 }
 
 // =========================================================
-// EST CLOCK
+// EST CLOCK (PRE / REG / POST / 24H OVERNIGHT / WEEKEND)
 // =========================================================
 function updateESTClock() {
   const now = new Date();
   const est = new Date(now.toLocaleString('en-US', { timeZone: 'America/New_York' }));
   const pad = n => String(n).padStart(2, '0');
   const day = est.getDay(), hhmm = est.getHours() * 100 + est.getMinutes();
-  let status = T('mktOff'), color = 'var(--muted)', dot = '⚪';
+  let status = T('mktWknd'), color = 'var(--muted)', dot = '🔴';
   isUsRegularHours = false;
+  currentUsSession = 'weekend';
   if (day >= 1 && day <= 5) {
-    if (hhmm >= 400 && hhmm < 930) { status = T('mktPre'); color = 'var(--amber)'; dot = '🟠'; }
-    else if (hhmm >= 930 && hhmm < 1600) { status = T('mktReg'); color = 'var(--emerald)'; dot = '🟢'; isUsRegularHours = true; }
-    else if (hhmm >= 1600 && hhmm < 2000) { status = T('mktPost'); color = 'var(--blue)'; dot = '🔵'; }
-  } else { status = T('mktWknd'); dot = '🔴'; }
-  G('estClock').textContent = `EST ${est.getFullYear()}-${pad(est.getMonth()+1)}-${pad(est.getDate())} ${pad(est.getHours())}:${pad(est.getMinutes())}:${pad(est.getSeconds())}`;
+    if (hhmm >= 400 && hhmm < 930) { status = T('mktPre'); color = 'var(--amber)'; dot = '🟠'; currentUsSession = 'pre'; }
+    else if (hhmm >= 930 && hhmm < 1600) { status = T('mktReg'); color = 'var(--emerald)'; dot = '🟢'; isUsRegularHours = true; currentUsSession = 'reg'; }
+    else if (hhmm >= 1600 && hhmm < 2000) { status = T('mktPost'); color = 'var(--blue)'; dot = '🔵'; currentUsSession = 'post'; }
+    else if (hhmm < 400 || (day <= 4 && hhmm >= 2000)) { status = T('mktOvernight'); color = 'var(--violet)'; dot = '🌙'; currentUsSession = 'overnight'; }
+  } else if (day === 0 && hhmm >= 2000) {
+    status = T('mktOvernight'); color = 'var(--violet)'; dot = '🌙'; currentUsSession = 'overnight';
+  }
+  const clkTxt = `EST ${est.getFullYear()}-${pad(est.getMonth()+1)}-${pad(est.getDate())} ${pad(est.getHours())}:${pad(est.getMinutes())}:${pad(est.getSeconds())}`;
+  G('estClock').textContent = clkTxt;
   G('mktStatus').textContent = status; G('mktStatus').style.color = color;
+  if (G('mobEstClock')) G('mobEstClock').textContent = clkTxt;
+  if (G('mobMktStatus')) { G('mobMktStatus').textContent = `${dot} ${status}`; G('mobMktStatus').style.color = color; }
   G('hdrBmnuStateBadge').textContent = `${dot} ${status}`; G('hdrBmnuStateBadge').style.color = color;
 }
 setInterval(updateESTClock, 1000);
+
+// =========================================================
+// 1-TAP OVERNIGHT / QUICK PRICE BAR & COPY SNAPSHOT BRIEF
+// =========================================================
+function toggleQuickPriceBar(forceState) {
+  const bar = G('quickPriceBar'), btn = G('hdrQuickEditBtn');
+  if (!bar) return;
+  const open = forceState !== undefined ? forceState : !bar.classList.contains('open');
+  bar.classList.toggle('open', open);
+  if (btn) btn.classList.toggle('active', open);
+  if (open) {
+    G('qpBmnr').value = f3(gN('pStk'));
+    G('qpBmnu').value = '';
+    setTimeout(() => G('qpBmnr').focus(), 40);
+  }
+}
+function applyQuickPrice() {
+  const bVal = parseFloat(G('qpBmnr').value);
+  const uVal = parseFloat(G('qpBmnu').value);
+  if (!bVal || bVal <= 0) return;
+  const prevStk = gN('pStk'), prevU = gN('pBmnu');
+  G('t1Stk').dataset.manual = 'true';
+  G('btnManStk').className = 'act-btn is-manual';
+  G('pStk').value = f3(bVal); G('t1Stk').value = f3(bVal);
+  if (uVal && uVal > 0) {
+    G('t1Bmnu').dataset.manual = 'true';
+    G('btnManBmnu').className = 'act-btn is-manual';
+    G('pBmnu').value = f3(uVal); G('t1Bmnu').value = f3(uVal);
+  } else if (prevStk > 0 && prevU > 0) {
+    const estU = Math.max(0, prevU * (1 + 2 * ((bVal - prevStk) / prevStk)));
+    G('pBmnu').value = f3(estU); G('t1Bmnu').value = f3(estU);
+  }
+  G('pBmnrBase').value = f3(bVal);
+  stockMetaState.bmnr.session = 'manual'; stockMetaState.bmnr.src = 'manual';
+  stockMetaState.bmnu.session = 'manual'; stockMetaState.bmnu.src = 'manual';
+  updateManualButtonsText();
+  renderStockBadges();
+  runAll(false);
+  toggleQuickPriceBar(false);
+}
+function resetQuickPriceToLive() {
+  G('t1Stk').dataset.manual = 'false'; G('btnManStk').className = 'act-btn is-live';
+  G('t1Bmnu').dataset.manual = 'false'; G('btnManBmnu').className = 'act-btn is-live';
+  updateManualButtonsText();
+  toggleQuickPriceBar(false);
+  pollCloudSnapshot(false);
+  pollStocksOnce();
+}
+function copyLiveBrief() {
+  const eth = gN('pEth'), btc = gN('pBtc'), stk = gN('pStk'), bmnu = gN('pBmnu');
+  const dehyd = gN('pDehyd'), ethQty = gN('pEthQty') * (1 - dehyd / 100), btcQty = gN('pBtcQty') * (1 - dehyd / 100);
+  const sh = gN('pShares') || 1, nav = (ethQty * eth + btcQty * btc + gN('pCash') + gN('pAffStock')) / sh;
+  const mnav = nav > 0 ? stk / nav : 0, diff = (mnav - 1) * 100;
+  const fg = DATA && DATA.fear_greed ? `${DATA.fear_greed.score} (${DATA.fear_greed.name || ''})` : '--';
+  const opt = DATA && DATA.options_summary ? DATA.options_summary : null;
+  const optLine = opt && opt.nearest
+    ? `CBOE IV30 ${opt.iv30}% | MaxPain $${opt.nearest.max_pain} (${opt.nearest.expiry.slice(5)}) | Call $${opt.nearest.call_wall} / Put $${opt.nearest.put_wall}`
+    : '';
+  const sessTxt = G('mktStatus') ? G('mktStatus').textContent : '';
+  const ts = new Date().toLocaleString('zh-CN', { timeZone: 'Asia/Shanghai', hour12: false });
+  const lines = LANG === 'en' ? [
+    `[BMNR · BMNU 2X Live Brief] ${ts} BJT (${sessTxt})`,
+    `ETH $${fNum(eth)} | BTC $${fNum(btc)}`,
+    `BMNR $${f3(stk)} | BMNU 2X $${f3(bmnu)}`,
+    `mNAV ${mnav.toFixed(3)}x (${diff>=0?'+':''}${diff.toFixed(2)}%) | NAV/sh $${nav.toFixed(2)}`,
+    `CMC Fear & Greed: ${fg}`,
+    optLine
+  ] : LANG === 'ru' ? [
+    `[BMNR · BMNU 2X Сводка] ${ts} BJT (${sessTxt})`,
+    `ETH $${fNum(eth)} | BTC $${fNum(btc)}`,
+    `BMNR $${f3(stk)} | BMNU 2X $${f3(bmnu)}`,
+    `mNAV ${mnav.toFixed(3)}x (${diff>=0?'+':''}${diff.toFixed(2)}%) | NAV/акц $${nav.toFixed(2)}`,
+    `CMC Fear & Greed: ${fg}`,
+    optLine
+  ] : [
+    `【BMNR · BMNU 2X 实盘快报】${ts} BJT (${sessTxt})`,
+    `ETH $${fNum(eth)} ｜ BTC $${fNum(btc)}`,
+    `BMNR $${f3(stk)} ｜ BMNU 2X $${f3(bmnu)}`,
+    `底层 mNAV ${mnav.toFixed(3)}x (${diff<0?'折价':'溢价'} ${Math.abs(diff).toFixed(2)}%) ｜ 每股 NAV $${nav.toFixed(2)}`,
+    `CMC 恐慌贪婪指数: ${fg}`,
+    optLine
+  ];
+  const txt = lines.filter(Boolean).join('\n');
+  const done = () => {
+    const btn = G('copyBriefBtn');
+    if (btn) { btn.textContent = T('btnCopied'); setTimeout(() => { btn.textContent = T('btnCopyBrief'); }, 2000); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  } else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, cb) {
+  try {
+    const ta = document.createElement('textarea'); ta.value = txt; ta.style.position = 'fixed'; ta.style.opacity = '0';
+    document.body.appendChild(ta); ta.select(); document.execCommand('copy'); document.body.removeChild(ta); cb();
+  } catch (e) {}
+}
+function renderStockBadges() {
+  const sessMap = {
+    reg: [T('sessReg'), '🟢', 'color:var(--teal);background:var(--emerald-bg);border-color:var(--emerald-bd);'],
+    pre: [T('sessPre'), '🟠', 'color:var(--amber);background:var(--amber-bg);border-color:var(--amber-bd);'],
+    post: [T('sessPost'), '🔵', 'color:var(--blue);background:var(--blue-bg);border-color:var(--blue-bd);'],
+    overnight: [T('sessOvernight'), '🌙', 'color:var(--violet);background:var(--violet-bg);border-color:var(--violet-bd);'],
+    manual: [T('sessManual'), '✍️', 'color:var(--amber);background:var(--amber-bg);border-color:var(--amber-bd);'],
+    closed: [T('sessClosed'), '⚪', 'color:var(--slate);background:var(--tile);border-color:var(--border);']
+  };
+  const srcTxt = s => s === 'live' ? T('srcLive') : s === 'manual' ? T('srcManual') : T('srcCloud');
+  const bm = stockMetaState.bmnr;
+  const effSess = G('t1Stk').dataset.manual === 'true' ? 'manual' : (bm.session || currentUsSession || 'closed');
+  const [sLbl, sDot, sCss] = sessMap[effSess] || sessMap.closed;
+  const bBadge = G('hdrBmnrChgBadge');
+  if (bBadge) {
+    const pctStr = (effSess !== 'manual' && bm.chgPct != null && isFinite(bm.chgPct)) ? ` ${bm.chgPct>=0?'+':''}${bm.chgPct.toFixed(2)}%` : '';
+    bBadge.textContent = `${sDot} ${sLbl}${pctStr}`;
+    bBadge.style.cssText = (effSess === 'reg' && bm.chgPct != null)
+      ? (bm.chgPct >= 0 ? 'color:var(--teal);background:var(--emerald-bg);border-color:var(--emerald-bd);' : 'color:var(--rose);background:var(--rose-bg);border-color:var(--rose-bd);')
+      : sCss;
+  }
+  const bSub = G('hdrBmnrSub');
+  if (bSub) {
+    const ivStr = DATA && DATA.volatility && DATA.volatility.bmnr ? `IV ${DATA.volatility.bmnr.iv30.toFixed(1)}%` : '';
+    const regNote = (bm.regPx && effSess !== 'reg' && Math.abs(bm.regPx - gN('pStk')) >= 0.005) ? `${T('regLbl')} $${f3(bm.regPx)} · ` : (ivStr ? `${ivStr} · ` : '');
+    bSub.textContent = `${regNote}${srcTxt(G('t1Stk').dataset.manual === 'true' ? 'manual' : bm.src)}`;
+  }
+  const bu = stockMetaState.bmnu;
+  const uSub = G('hdrBmnuSub');
+  if (uSub) {
+    const uSrc = srcTxt(G('t1Bmnu').dataset.manual === 'true' ? 'manual' : bu.src);
+    if (bu.chgPct != null && isFinite(bu.chgPct) && G('t1Bmnu').dataset.manual !== 'true') {
+      uSub.textContent = `${bu.chgPct>=0?'+':''}${bu.chgPct.toFixed(2)}% · ${uSrc}`;
+      uSub.className = `k-sub mono ${bu.chgPct>=0?'c-g':'c-r'}`;
+    } else {
+      uSub.textContent = `2X · ${uSrc}`;
+      uSub.className = 'k-sub mono c-m';
+    }
+  }
+}
 
 // =========================================================
 // QUANT CALCULATIONS & INPUTS
@@ -1726,7 +1980,20 @@ function runAll(fromAutoTick = false) {
   G('hdrBmnrVal').textContent = `$${f3(curStk)}`;
   G('hdrBmnuVal').textContent = `$${f3(curBmnu)}`;
   G('hdrMnavVal').textContent = `${curMnav.toFixed(3)}x`;
-  G('hdrNavPerShSub').textContent = `${T('navSh')} $${curNav.toFixed(2)}`;
+  const alLo = parseFloat(G('pAlertLow') ? G('pAlertLow').value : ''), alHi = parseFloat(G('pAlertHigh') ? G('pAlertHigh').value : '');
+  const mCard = G('hdrMnavCard');
+  let navSubTxt = `${T('navSh')} $${curNav.toFixed(2)}`;
+  if (mCard) {
+    mCard.classList.remove('alert-buy', 'alert-sell');
+    if (curMnav > 0 && alLo > 0 && curMnav <= alLo) {
+      mCard.classList.add('alert-buy');
+      navSubTxt = `${T('alertBuyHit')} ≤${alLo.toFixed(2)}x · NAV $${curNav.toFixed(2)}`;
+    } else if (curMnav > 0 && alHi > 0 && curMnav >= alHi) {
+      mCard.classList.add('alert-sell');
+      navSubTxt = `${T('alertSellHit')} ≥${alHi.toFixed(2)}x · NAV $${curNav.toFixed(2)}`;
+    }
+  }
+  G('hdrNavPerShSub').textContent = navSubTxt;
 
   const diffPct = (curMnav - 1) * 100, mBadge = G('hdrMnavBadge');
   if (curMnav < 1.0) {
@@ -1826,6 +2093,10 @@ function runAll(fromAutoTick = false) {
   cp.innerHTML = `<span>${curFloatRmb>=0?'💡':'⚠️'} BMNU 2X P&amp;L ($${f3(bCost)} × ${shares.toLocaleString()} sh):</span><span class="mono" style="font-size:19px;">${curFloatRmb>=0?'+':'-'}${dispCur} (${curRoi>=0?'+':''}${curRoi.toFixed(2)}%)</span>`;
 
   const nowMs = Date.now(), canHeavy = !fromAutoTick || (nowMs - lastHeavyRenderMs > 300);
+  if (activeTab === 't-hist' && (!fromAutoTick || nowMs - lastChartTickMs > 500)) {
+    syncLiveChartCandle(curMnav, curStk, eth, curNav);
+    lastChartTickMs = nowMs;
+  }
 
   if (activeTab === 't-console' && canHeavy) {
     G('leftLadderTitle').textContent = `② ${tgMnav.toFixed(2)}x mNAV → ETH`;
@@ -2096,6 +2367,7 @@ function updateReadout(r) {
   G('roBmnr').textContent = `$${r.b.toFixed(2)}`; G('roEth').textContent = `$${Number(r.e).toLocaleString(undefined,{maximumFractionDigits:1})}`; G('roNav').textContent = `$${r.n.toFixed(2)}`;
 }
 function initCharts() {
+  if (typeof LightweightCharts === 'undefined') { setTimeout(initCharts, 400); return; }
   const el = G('mainChart'); el.innerHTML = '';
   mainChart = LightweightCharts.createChart(el, {
     layout: { background: { color: '#ffffff' }, textColor: '#64748b', fontSize: 11 },
@@ -2114,8 +2386,18 @@ function initCharts() {
   mnavOverlaySeries = mainChart.addLineSeries({ priceScaleId: 'left', visible: false, color: '#7c3aed', lineWidth: 2, priceFormat: { type: 'price', precision: 3, minMove: 0.001 } });
   mainChart.subscribeCrosshairMove(p => {
     const ch = DATA && DATA.charts[currentTf];
-    if (!p || !p.time) { if (ch && ch.details.length) updateReadout(ch.details[ch.details.length - 1]); return; }
-    const row = detailMap.get(normTimeKey(p.time)); if (row) updateReadout(row);
+    if (!p || !p.time) {
+      isCrosshairHovering = false;
+      if (ch && ch.details.length) {
+        const lastKey = String(ch.details[ch.details.length - 1].t);
+        updateReadout(detailMap.get(lastKey) || ch.details[ch.details.length - 1]);
+      }
+      return;
+    }
+    const key = normTimeKey(p.time);
+    const lastKey = ch && ch.details.length ? String(ch.details[ch.details.length - 1].t) : '';
+    isCrosshairHovering = (key !== lastKey);
+    const row = detailMap.get(key); if (row) updateReadout(row);
   });
 
   const ivEl = G('ivHvChart'); ivEl.innerHTML = '';
@@ -2137,6 +2419,50 @@ function initCharts() {
 function setChartMode(m) { currentMode = m; document.querySelectorAll('[data-mode]').forEach(b => b.classList.toggle('mode-active', b.dataset.mode === m)); renderActiveTf(); }
 function setTf(tf) { currentTf = tf; document.querySelectorAll('[data-tf]').forEach(b => b.classList.toggle('active', b.dataset.tf === tf)); renderActiveTf(); }
 function setTableLimit(n) { currentTableLimit = n; ['24','60','All'].forEach(k => G('tblLim'+k).classList.toggle('active', (k==='All'?999:+k)===n)); renderHistoryTable(); }
+function syncLiveChartCandle(curMnav, curStk, curEth, curNav) {
+  if (!DATA || !mainChart || !mnavCandleSeries || !curMnav || !isFinite(curMnav) || curMnav <= 0) return;
+  const ch = DATA.charts[currentTf];
+  if (!ch || !ch.mnav_ohlc || !ch.mnav_ohlc.length || !ch.details || !ch.details.length) return;
+  const lastIdx = ch.mnav_ohlc.length - 1;
+  const baseBar = ch.mnav_ohlc[lastIdx];
+  const liveBar = {
+    time: baseBar.time,
+    open: baseBar.open,
+    high: Number(Math.max(baseBar.high, curMnav).toFixed(4)),
+    low: Number(Math.min(baseBar.low, curMnav).toFixed(4)),
+    close: Number(curMnav.toFixed(4))
+  };
+  try {
+    if (currentMode === 'mnav') {
+      mnavCandleSeries.update(liveBar);
+    } else if (ch.ratio_ohlc && ch.ratio_ohlc.length && curEth > 0) {
+      const rb = ch.ratio_ohlc[ch.ratio_ohlc.length - 1];
+      const liveRatio = curStk / curEth;
+      ratioCandleSeries.update({
+        time: rb.time, open: rb.open,
+        high: Number(Math.max(rb.high, liveRatio).toFixed(6)),
+        low: Number(Math.min(rb.low, liveRatio).toFixed(6)),
+        close: Number(liveRatio.toFixed(6))
+      });
+      mnavOverlaySeries.update({ time: baseBar.time, value: liveBar.close });
+    }
+  } catch (e) {}
+
+  const lastDet = ch.details[ch.details.length - 1];
+  const lastKey = String(lastDet.t);
+  const liveRow = Object.assign({}, lastDet, {
+    o: liveBar.open, h: liveBar.high, l: liveBar.low, m: liveBar.close,
+    d: Number(((curMnav - 1.0) * 100).toFixed(2)),
+    b: Number(curStk.toFixed(3)), e: Number(curEth.toFixed(1)), n: Number(curNav.toFixed(2))
+  });
+  detailMap.set(lastKey, liveRow);
+  if (!isCrosshairHovering) {
+    updateReadout(liveRow);
+    if (G('stCur')) G('stCur').textContent = `${liveBar.close.toFixed(3)}×`;
+    if (G('stCurDisc')) G('stCurDisc').textContent = fmtPct2(liveRow.d);
+  }
+}
+
 function renderActiveTf() {
   if (!DATA || !mainChart) return;
   const ch = DATA.charts[currentTf] || DATA.charts['1D'], details = ch.details || [], ohlc = ch.mnav_ohlc || [];
@@ -2295,64 +2621,63 @@ function connectBinanceWS() {
 let stockLoopActive = false;
 async function pollStocksOnce() {
   if (!cloudSyncEnabled) return;
-  let bPx = null, bPct = null, uPx = null, uPct = null, src = '';
-  if (isUsRegularHours) {
-    try {
-      const c = new AbortController(); const tid = setTimeout(() => c.abort(), 2000);
-      const r = await fetch('https://push2.eastmoney.com/api/qt/ulist.np/get?fltt=1&secids=106.BMNR,107.BMNU&fields=f2,f3,f12,f18&_=' + Date.now(), { signal: c.signal });
-      clearTimeout(tid);
-      if (r.ok) {
-        const j = await r.json();
-        ((j.data && j.data.diff) || []).forEach(it => {
-          const px = it.f2 > 0 ? it.f2 / 1000 : null, pct = it.f3 != null ? it.f3 / 100 : null;
-          if (it.f12 === 'BMNR' && px) { bPx = px; bPct = pct; }
-          if (it.f12 === 'BMNU' && px) { uPx = px; uPct = pct; }
-        });
-        if (bPx || uPx) src = 'EM-3D';
-      }
-    } catch (e) {}
-  }
-  if (!bPx && !uPx) {
-    try {
-      const c = new AbortController(); const tid = setTimeout(() => c.abort(), 2500);
-      const r = await fetch('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=BMNR|BMNU&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=' + Date.now(), { signal: c.signal });
-      clearTimeout(tid);
-      if (r.ok) {
-        const j = await r.json();
-        ((j.FormattedQuoteResult && j.FormattedQuoteResult.FormattedQuote) || []).forEach(q => {
-          const ext = (q.curmktstatus === 'PRE_MKT' || q.curmktstatus === 'POST_MKT') && q.ExtendedMktQuote && parseFloat(q.ExtendedMktQuote.last) > 0;
-          const px = parseFloat(ext ? q.ExtendedMktQuote.last : q.last);
-          const pct = parseFloat(String(ext ? q.ExtendedMktQuote.change_pct : q.change_pct || '').replace('%','').replace('+',''));
-          if (q.symbol === 'BMNR' && px > 0) { bPx = px; bPct = isFinite(pct) ? pct : null; }
-          if (q.symbol === 'BMNU' && px > 0) { uPx = px; uPct = isFinite(pct) ? pct : null; }
-        });
-        if (bPx || uPx) src = 'CNBC';
-      }
-    } catch (e) {}
-  }
+  let bPx = null, bPct = null, bReg = null, bSess = null;
+  let uPx = null, uPct = null, uReg = null, uSess = null;
+  try {
+    const c = new AbortController(); const tid = setTimeout(() => c.abort(), 3200);
+    const r = await fetch('https://quote.cnbc.com/quote-html-webservice/restQuote/symbolType/symbol?symbols=BMNR|BMNU&requestMethod=itv&noform=1&partnerId=2&fund=1&exthrs=1&output=json&_=' + Date.now(), { signal: c.signal });
+    clearTimeout(tid);
+    if (r.ok) {
+      const j = await r.json();
+      const rawList = j.FormattedQuoteResult && j.FormattedQuoteResult.FormattedQuote;
+      const list = Array.isArray(rawList) ? rawList : (rawList ? [rawList] : []);
+      list.forEach(q => {
+        const stRaw = String(q.curmktstatus || '').toUpperCase();
+        const regPx = parseFloat(q.last);
+        const regPct = parseFloat(String(q.change_pct || '').replace('%','').replace('+',''));
+        const extQ = q.ExtendedMktQuote || {};
+        const extPx = parseFloat(extQ.last);
+        const extPct = parseFloat(String(extQ.change_pct || '').replace('%','').replace('+',''));
+        const extTypeRaw = String(extQ.type || stRaw || '').toUpperCase();
+        const extType = extTypeRaw.includes('PRE') ? 'pre' : (extTypeRaw.includes('POST') ? 'post' : null);
+
+        let px = regPx, pct = regPct, sess = currentUsSession || 'closed';
+        if (stRaw === 'REG_MKT' && regPx > 0) {
+          px = regPx; pct = regPct; sess = 'reg';
+        } else if (extPx > 0 && (stRaw === 'PRE_MKT' || stRaw === 'POST_MKT' || extType === 'pre' || extType === 'post')) {
+          px = extPx; pct = isFinite(extPct) ? extPct : regPct; sess = extType || (stRaw === 'PRE_MKT' ? 'pre' : 'post');
+        } else if (regPx > 0) {
+          px = regPx; pct = regPct; sess = currentUsSession === 'overnight' ? 'overnight' : 'closed';
+        }
+
+        if (q.symbol === 'BMNR' && px > 0) { bPx = px; bPct = isFinite(pct) ? pct : null; bReg = regPx > 0 ? regPx : px; bSess = sess; }
+        if (q.symbol === 'BMNU' && px > 0) { uPx = px; uPct = isFinite(pct) ? pct : null; uReg = regPx > 0 ? regPx : px; uSess = sess; }
+      });
+    }
+  } catch (e) {}
+
   let hit = false;
   if (bPx && G('t1Stk').dataset.manual !== 'true') {
     const p = gN('pStk'); G('pStk').value = f3(bPx); G('pBmnrBase').value = f3(bPx); flashTick('hdrBmnrVal', p, bPx);
-    if (bPct != null && isFinite(bPct)) {
-      const b = G('hdrBmnrChgBadge'); b.textContent = `${bPct>=0?'+':''}${bPct.toFixed(2)}%`;
-      b.style.cssText = bPct >= 0 ? 'color:var(--teal);background:var(--emerald-bg);border-color:var(--emerald-bd);' : 'color:var(--rose);background:var(--rose-bg);border-color:var(--rose-bd);';
-    }
+    stockMetaState.bmnr = { regPx: bReg, regPct: bPct, session: bSess, src: 'live', chgPct: bPct };
     hit = true;
   }
   if (uPx && G('t1Bmnu').dataset.manual !== 'true') {
     const p = gN('pBmnu'); G('pBmnu').value = f3(uPx); flashTick('hdrBmnuVal', p, uPx);
-    if (uPct != null && isFinite(uPct)) {
-      const el = G('hdrBmnuSub'); el.textContent = `${uPct>=0?'+':''}${uPct.toFixed(2)}% · ${src}`;
-      el.className = `k-sub mono ${uPct>=0?'c-g':'c-r'}`;
-    }
+    stockMetaState.bmnu = { regPx: uReg, regPct: uPct, session: uSess, src: 'live', chgPct: uPct };
     hit = true;
   }
+  renderStockBadges();
   if (hit) scheduleFastTick();
 }
 async function stockLoop() {
   if (stockLoopActive) return;
   stockLoopActive = true;
-  while (cloudSyncEnabled) { await pollStocksOnce(); await new Promise(r => setTimeout(r, 650)); }
+  while (cloudSyncEnabled) {
+    await pollStocksOnce();
+    const waitMs = (currentUsSession === 'reg' || currentUsSession === 'pre' || currentUsSession === 'post') ? 1200 : 4500;
+    await new Promise(r => setTimeout(r, waitMs));
+  }
   stockLoopActive = false;
 }
 
@@ -2368,13 +2693,30 @@ async function pollCloudSnapshot(isBoot = false) {
     const sn = DATA.snapshot, vb = DATA.volatility.bmnr, ve = DATA.volatility.eth_dvol;
     if (DATA.fear_greed) renderFearGreed(DATA.fear_greed);
     if (DATA.options_summary) renderOptionsSummary(DATA.options_summary, vb);
-    if (isBoot && G('t1Stk').dataset.manual !== 'true' && sn.bmnr_price) {
-      G('pStk').value = f3(sn.bmnr_price); G('pBmnrBase').value = f3(sn.bmnr_price);
-      G('revBmnrInp').value = (Math.ceil(sn.bmnr_price) + 2).toFixed(2);
+    if ((isBoot || stockMetaState.bmnr.src !== 'live') && G('t1Stk').dataset.manual !== 'true' && sn.bmnr_price) {
+      const bq = sn.bmnr_quote || {};
+      const px = bq.price || sn.bmnr_price;
+      G('pStk').value = f3(px); G('pBmnrBase').value = f3(px);
+      if (isBoot) G('revBmnrInp').value = (Math.ceil(px) + 2).toFixed(2);
+      stockMetaState.bmnr = {
+        regPx: bq.regular_price || sn.bmnr_price,
+        regPct: bq.regular_chg_pct != null ? bq.regular_chg_pct : sn.bmnr_1d_pct,
+        session: bq.session || currentUsSession || 'closed',
+        src: 'cloud',
+        chgPct: bq.chg_pct != null ? bq.chg_pct : sn.bmnr_1d_pct
+      };
     }
-    if (isBoot && G('t1Bmnu').dataset.manual !== 'true' && sn.bmnu && sn.bmnu.price) {
-      G('pBmnu').value = f3(sn.bmnu.price);
-      if (!localStorage.getItem(STORAGE_PREFIX + 'pCost')) G('pCost').value = f3(sn.bmnu.price);
+    if ((isBoot || stockMetaState.bmnu.src !== 'live') && G('t1Bmnu').dataset.manual !== 'true' && sn.bmnu && sn.bmnu.price) {
+      const uq = sn.bmnu;
+      G('pBmnu').value = f3(uq.price);
+      if (isBoot && !localStorage.getItem(STORAGE_PREFIX + 'pCost')) G('pCost').value = f3(uq.price);
+      stockMetaState.bmnu = {
+        regPx: uq.regular_price || uq.price,
+        regPct: uq.regular_chg_pct != null ? uq.regular_chg_pct : uq.chg_1d_pct,
+        session: uq.session || currentUsSession || 'closed',
+        src: 'cloud',
+        chgPct: uq.chg_pct != null ? uq.chg_pct : uq.chg_1d_pct
+      };
     }
     if (isBoot && sn.eth_price && G('t1Eth').dataset.manual !== 'true') G('pEth').value = Number(sn.eth_price).toFixed(2);
     if (isBoot && sn.btc_price) G('pBtc').value = Number(sn.btc_price).toFixed(2);
@@ -2383,7 +2725,7 @@ async function pollCloudSnapshot(isBoot = false) {
     G('hdrEthChg').textContent = `1D ${fmtPct(sn.eth_1d_pct)}`;
     G('hdrEthChg').style.color = sn.eth_1d_pct >= 0 ? 'var(--emerald)' : 'var(--rose)';
     G('hdrEthSub').textContent = `DVOL ${ve.current.toFixed(1)} (${fmtPct(ve.chg_1d)})`;
-    G('hdrBmnrSub').textContent = `IV ${vb.iv30.toFixed(1)}% · HV ${vb.hv30.toFixed(1)}%`;
+    renderStockBadges();
     G('footerSync').textContent = `Cloud Sync: ${DATA.updated_at_bjt}`;
 
     if (isBoot) { initCharts(); setVolWin('1Y'); }
