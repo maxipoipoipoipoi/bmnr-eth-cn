@@ -3179,8 +3179,15 @@ function renderActiveTf(preserveRange = false) {
   mainChart.priceScale('right').applyOptions({ autoScale: true });
   if (!preserveRange) {
     isSyncingTimeScale = true;
-    mainChart.timeScale().fitContent();
-    if (kdjChart && showKdjMaster) kdjChart.timeScale().fitContent();
+    const totalBars = ohlc.length;
+    if (totalBars > 125 && (currentTf === '1D' || currentTf === '1H' || currentTf === '15m' || currentTf === '5m' || currentTf === '1m')) {
+      const visRange = { from: totalBars - 115, to: totalBars + 3 };
+      mainChart.timeScale().setVisibleLogicalRange(visRange);
+      if (kdjChart && showKdjMaster) kdjChart.timeScale().setVisibleLogicalRange(visRange);
+    } else {
+      mainChart.timeScale().fitContent();
+      if (kdjChart && showKdjMaster) kdjChart.timeScale().fitContent();
+    }
     isSyncingTimeScale = false;
   }
   if (details.length) {
