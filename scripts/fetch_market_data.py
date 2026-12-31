@@ -635,32 +635,56 @@ def main():
     print("[0/5] Ensuring local lightweight-charts bundle in docs/js/...")
     ensure_local_chart_lib()
 
-    print("[1/5] Fetching Yahoo Finance BMNR (15m / 1H / 1D), CNBC full-session quotes & BMNU snapshot...")
-    bmnr_meta, bmnr_1d = fetch_yahoo_chart("BMNR", "1y", "1d", prepost=False)
+    print("[1/5] Fetching Yahoo Finance BMNR (1m / 5m / 15m / 1H / 2Y-1D), CNBC full-session quotes & BMNU snapshot...")
+    bmnr_meta, bmnr_1d = fetch_yahoo_chart("BMNR", "2y", "1d", prepost=False)
+    if len(bmnr_1d) < 30:
+        bmnr_meta, bmnr_1d = fetch_yahoo_chart("BMNR", "1y", "1d", prepost=False)
     _, bmnr_1h = fetch_yahoo_chart("BMNR", "60d", "1h", prepost=True)
     _, bmnr_15m = fetch_yahoo_chart("BMNR", "5d", "15m", prepost=True)
+    try:
+        _, bmnr_5m = fetch_yahoo_chart("BMNR", "5d", "5m", prepost=True)
+    except Exception as e:
+        print(f"  WARN: BMNR 5m skipped: {e}")
+        bmnr_5m = []
+    try:
+        _, bmnr_1m = fetch_yahoo_chart("BMNR", "2d", "1m", prepost=True)
+    except Exception as e:
+        print(f"  WARN: BMNR 1m skipped: {e}")
+        bmnr_1m = []
     cnbc_quotes = fetch_cnbc_quotes(("BMNR", "BMNU"))
     bmnu_snap = fetch_bmnu_snapshot(cnbc_quotes)
     fx_rate = fetch_usd_cny_rate()
-    print(f"      BMNR 1D={len(bmnr_1d)}, 1H={len(bmnr_1h)}, 15m={len(bmnr_15m)}, CNBC={list(cnbc_quotes.keys())}, BMNU={bmnu_snap}, USD/CNY={fx_rate}")
+    print(f"      BMNR 1D={len(bmnr_1d)}, 1H={len(bmnr_1h)}, 15m={len(bmnr_15m)}, 5m={len(bmnr_5m)}, 1m={len(bmnr_1m)}, CNBC={list(cnbc_quotes.keys())}, USD/CNY={fx_rate}")
 
-    print("[2/5] Fetching Binance ETH (15m / 1H / 4H / 1D) & BTC...")
-    eth_1d = fetch_binance_klines("ETHUSDT", "1d", 370)
+    print("[2/5] Fetching Binance ETH (1m / 5m / 15m / 1H / 4H / 2Y-1D) & BTC...")
+    eth_1d = fetch_binance_klines("ETHUSDT", "1d", 800)
     eth_4h = fetch_binance_klines("ETHUSDT", "4h", 500)
     eth_1h = fetch_binance_klines("ETHUSDT", "1h", 1000)
     eth_15m = fetch_binance_klines("ETHUSDT", "15m", 600)
+    eth_5m = fetch_binance_klines("ETHUSDT", "5m", 1000)
+    eth_1m = fetch_binance_klines("ETHUSDT", "1m", 1000)
     btc_1d = fetch_binance_klines("BTCUSDT", "1d", 5)
     if not eth_1d:
-        _, eth_1d = fetch_yahoo_chart("ETH-USD", "1y", "1d")
+        _, eth_1d = fetch_yahoo_chart("ETH-USD", "2y", "1d")
     if not eth_1h:
         _, eth_1h = fetch_yahoo_chart("ETH-USD", "60d", "1h")
     if not eth_4h:
         eth_4h = agg_bars(eth_1h, 14400)
     if not eth_15m:
         _, eth_15m = fetch_yahoo_chart("ETH-USD", "5d", "15m")
+    if not eth_5m:
+        try:
+            _, eth_5m = fetch_yahoo_chart("ETH-USD", "5d", "5m")
+        except Exception:
+            eth_5m = []
+    if not eth_1m:
+        try:
+            _, eth_1m = fetch_yahoo_chart("ETH-USD", "2d", "1m")
+        except Exception:
+            eth_1m = []
     if not btc_1d:
         _, btc_1d = fetch_yahoo_chart("BTC-USD", "5d", "1d")
-    print(f"      ETH 1D={len(eth_1d)}, 4H={len(eth_4h)}, 1H={len(eth_1h)}, 15m={len(eth_15m)}, ETH=${eth_1d[-1]['c']:.2f}, BTC=${btc_1d[-1]['c']:.2f}")
+    print(f"      ETH 1D={len(eth_1d)}, 4H={len(eth_4h)}, 1H={len(eth_1h)}, 15m={len(eth_15m)}, 5m={len(eth_5m)}, 1m={len(eth_1m)}, ETH=${eth_1d[-1]['c']:.2f}, BTC=${btc_1d[-1]['c']:.2f}")
 
     print("[3/5] Fetching Deribit ETH DVOL 1Y history...")
     dvol_1y = fetch_deribit_dvol_1y()
@@ -730,11 +754,13 @@ def main():
     eth_px = float(eth_1d[-1]["c"])
     btc_px = float(btc_1d[-1]["c"])
 
+    tf_1m = build_tf_bundle(bmnr_1m[-320:], eth_1m, treasury, btc_px, is_date_key=False, max_gap_sec=300) if (bmnr_1m and eth_1m) else {"mnav_ohlc": [], "mnav_line": [], "ratio_ohlc": [], "details": []}
+    tf_5m = build_tf_bundle(bmnr_5m[-360:], eth_5m, treasury, btc_px, is_date_key=False, max_gap_sec=900) if (bmnr_5m and eth_5m) else {"mnav_ohlc": [], "mnav_line": [], "ratio_ohlc": [], "details": []}
     tf_15m = build_tf_bundle(bmnr_15m[-260:], eth_15m, treasury, btc_px, is_date_key=False, max_gap_sec=1800)
     tf_1h = build_tf_bundle(bmnr_1h[-420:], eth_1h, treasury, btc_px, is_date_key=False, max_gap_sec=5400)
     tf_4h = build_tf_bundle(agg_bars(bmnr_1h, 14400), eth_4h, treasury, btc_px, is_date_key=False, max_gap_sec=21600)
-    tf_1d = build_tf_bundle(bmnr_1d[-252:], eth_1d, treasury, btc_px, is_date_key=True)
-    refine_daily_mnav_from_intraday(tf_1d, tf_1h, tf_15m)
+    tf_1d = build_tf_bundle(bmnr_1d[-520:], eth_1d, treasury, btc_px, is_date_key=True)
+    refine_daily_mnav_from_intraday(tf_1d, tf_1h, tf_15m, tf_5m)
     tf_1w = build_tf_bundle(agg_weekly(bmnr_1d), agg_weekly(eth_1d), treasury, btc_px, is_date_key=True)
 
     eth_val = treasury["eth_held"] * eth_px
@@ -793,6 +819,8 @@ def main():
             "iv_hv_series": iv_hv_chart,
         },
         "charts": {
+            "1m": tf_1m,
+            "5m": tf_5m,
             "15m": tf_15m,
             "1H": tf_1h,
             "4H": tf_4h,
@@ -803,7 +831,7 @@ def main():
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False)
-    print(f"DONE! {OUT_JSON} ({os.path.getsize(OUT_JSON)//1024} KB) | bars: 15m={len(tf_15m['mnav_ohlc'])}, 1H={len(tf_1h['mnav_ohlc'])}, 4H={len(tf_4h['mnav_ohlc'])}, 1D={len(tf_1d['mnav_ohlc'])}, 1W={len(tf_1w['mnav_ohlc'])}")
+    print(f"DONE! {OUT_JSON} ({os.path.getsize(OUT_JSON)//1024} KB) | bars: 1m={len(tf_1m['mnav_ohlc'])}, 5m={len(tf_5m['mnav_ohlc'])}, 15m={len(tf_15m['mnav_ohlc'])}, 1H={len(tf_1h['mnav_ohlc'])}, 4H={len(tf_4h['mnav_ohlc'])}, 1D={len(tf_1d['mnav_ohlc'])}, 1W={len(tf_1w['mnav_ohlc'])}")
 
 
 if __name__ == "__main__":
