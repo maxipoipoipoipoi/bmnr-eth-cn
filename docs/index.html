@@ -1689,6 +1689,8 @@ let emaDataByTime = new Map(); // timeKey -> { ema1: val, ... }
 let kdjDataByTime = new Map(); // timeKey -> { k, d, j }
 let activeBundleCache = null;
 let isSyncingTimeScale = false;
+let isSyncingCrosshair = false;
+let ratioByTime = new Map();
 let liveSecTicks = []; // { tSec, mnav, b, e, n }
 let ivHvChart = null, ivLineSeries = null, hvLineSeries = null;
 
@@ -2970,7 +2972,11 @@ function initCharts() {
     rightPriceScale: { visible: true, borderColor: '#e2e8f0', minimumWidth: 64, scaleMargins: { top: 0.08, bottom: 0.06 } },
     timeScale: { visible: !showKdjMaster, borderColor: '#e2e8f0', timeVisible: true, secondsVisible: false, tickMarkFormatter: formatBjtAxis },
     localization: { timeFormatter: formatBjtAxis },
-    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    crosshair: {
+      mode: LightweightCharts.CrosshairMode.Normal,
+      vertLine: { color: '#64748b', width: 1, style: LightweightCharts.LineStyle.Dashed, visible: true, labelVisible: true },
+      horzLine: { color: '#94a3b8', width: 1, style: LightweightCharts.LineStyle.Dashed, visible: true, labelVisible: true }
+    },
     handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
     handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true }
   });
@@ -2995,7 +3001,11 @@ function initCharts() {
     rightPriceScale: { visible: true, borderColor: '#e2e8f0', minimumWidth: 64, scaleMargins: { top: 0.1, bottom: 0.1 } },
     timeScale: { visible: true, borderColor: '#e2e8f0', timeVisible: true, secondsVisible: false, tickMarkFormatter: formatBjtAxis },
     localization: { timeFormatter: formatBjtAxis },
-    crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+    crosshair: {
+      mode: LightweightCharts.CrosshairMode.Normal,
+      vertLine: { color: '#64748b', width: 1, style: LightweightCharts.LineStyle.Dashed, visible: true, labelVisible: true },
+      horzLine: { color: '#94a3b8', width: 1, style: LightweightCharts.LineStyle.Dashed, visible: true, labelVisible: true }
+    },
     handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
     handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true }
   });
@@ -3020,7 +3030,8 @@ function initCharts() {
     isSyncingTimeScale = false;
   });
 
-  const handleHover = p => {
+  const syncFromMain = p => {
+    if (isSyncingCrosshair) return;
     const ch = activeBundleCache;
     if (!p || !p.time) {
       isCrosshairHovering = false;
@@ -3028,15 +3039,56 @@ function initCharts() {
         const lastKey = String(ch.details[ch.details.length - 1].t);
         updateReadout(detailMap.get(lastKey) || ch.details[ch.details.length - 1]);
       }
+      if (kdjChart && showKdjMaster) {
+        isSyncingCrosshair = true;
+        try { kdjChart.clearCrosshairPosition(); } catch (e) {}
+        isSyncingCrosshair = false;
+      }
       return;
     }
     const key = normTimeKey(p.time);
     const lastKey = ch && ch.details.length ? String(ch.details[ch.details.length - 1].t) : '';
     isCrosshairHovering = (key !== lastKey);
     const row = detailMap.get(key); if (row) updateReadout(row);
+    const kv = kdjDataByTime.get(key);
+    if (kdjChart && showKdjMaster && kdjKSeries && kv) {
+      isSyncingCrosshair = true;
+      try { kdjChart.setCrosshairPosition(kv.k, p.time, kdjKSeries); } catch (e) {}
+      isSyncingCrosshair = false;
+    }
   };
-  mainChart.subscribeCrosshairMove(handleHover);
-  kdjChart.subscribeCrosshairMove(handleHover);
+  const syncFromKdj = p => {
+    if (isSyncingCrosshair) return;
+    const ch = activeBundleCache;
+    if (!p || !p.time) {
+      isCrosshairHovering = false;
+      if (ch && ch.details.length) {
+        const lastKey = String(ch.details[ch.details.length - 1].t);
+        updateReadout(detailMap.get(lastKey) || ch.details[ch.details.length - 1]);
+      }
+      if (mainChart) {
+        isSyncingCrosshair = true;
+        try { mainChart.clearCrosshairPosition(); } catch (e) {}
+        isSyncingCrosshair = false;
+      }
+      return;
+    }
+    const key = normTimeKey(p.time);
+    const lastKey = ch && ch.details.length ? String(ch.details[ch.details.length - 1].t) : '';
+    isCrosshairHovering = (key !== lastKey);
+    const row = detailMap.get(key); if (row) updateReadout(row);
+    const tgtSeries = currentMode === 'mnav' ? mnavCandleSeries : ratioCandleSeries;
+    const tgtPrice = currentMode === 'mnav' ? (row ? row.m : null) : ratioByTime.get(key);
+    if (mainChart && tgtSeries && tgtPrice != null && isFinite(tgtPrice)) {
+      isSyncingCrosshair = true;
+      try { mainChart.setCrosshairPosition(tgtPrice, p.time, tgtSeries); } catch (e) {}
+      isSyncingCrosshair = false;
+    }
+  };
+  mainChart.subscribeCrosshairMove(syncFromMain);
+  mainChart.subscribeClick(syncFromMain);
+  kdjChart.subscribeCrosshairMove(syncFromKdj);
+  kdjChart.subscribeClick(syncFromKdj);
 
   const ivEl = G('ivHvChart'); ivEl.innerHTML = '';
   ivHvChart = LightweightCharts.createChart(ivEl, {
@@ -3120,6 +3172,8 @@ function renderActiveTf(preserveRange = false) {
   activeBundleCache = ch;
   const details = ch.details || [], ohlc = ch.mnav_ohlc || [];
   detailMap = new Map();
+  ratioByTime = new Map();
+  (ch.ratio_ohlc || []).forEach(rb => { ratioByTime.set(String(rb.time), rb.close); });
   details.forEach((r, i) => {
     const bar = ohlc[i];
     const merged = bar ? Object.assign({}, r, { o: r.o != null ? r.o : bar.open, h: r.h != null ? r.h : bar.high, l: r.l != null ? r.l : bar.low }) : r;
