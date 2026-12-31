@@ -345,6 +345,61 @@ def fetch_usd_cny_rate():
     return 7.25
 
 
+def fetch_btc_halving_snapshot():
+    """Fetch live Bitcoin tip block height & timestamp from mempool.space (with blockchain.info fallback)."""
+    height = None
+    tip_ts = None
+    avg_block_ms = 600000
+    source = "mempool.space"
+    try:
+        blocks = http_get_json("https://mempool.space/api/v1/blocks", timeout=12)
+        if isinstance(blocks, list) and blocks and blocks[0].get("height"):
+            height = int(blocks[0]["height"])
+            tip_ts = int(blocks[0].get("timestamp") or datetime.now(timezone.utc).timestamp())
+        try:
+            da = http_get_json("https://mempool.space/api/v1/difficulty-adjustment", timeout=10)
+            if isinstance(da, dict) and da.get("timeAvg"):
+                avg_block_ms = int(da["timeAvg"])
+        except Exception:
+            pass
+    except Exception as e:
+        print(f"  WARN: mempool.space skipped ({e}), trying blockchain.info...")
+
+    if height is None:
+        try:
+            lb = http_get_json("https://blockchain.info/latestblock", timeout=12)
+            if isinstance(lb, dict) and lb.get("height"):
+                height = int(lb["height"])
+                tip_ts = int(lb.get("time") or datetime.now(timezone.utc).timestamp())
+                source = "blockchain.info"
+        except Exception as e:
+            print(f"  WARN: blockchain.info skipped: {e}")
+
+    if height is None:
+        return None
+
+    prev_halving_block = 840000
+    target_block = 1050000
+    blocks_rem = max(0, target_block - height)
+    progress_pct = round(max(0.0, min(100.0, (height - prev_halving_block) / 210000.0 * 100.0)), 2)
+    est_target_ts = int(tip_ts + blocks_rem * 600)
+    est_bjt = datetime.fromtimestamp(est_target_ts, tz=BJT).strftime("%Y-%m-%d %H:%M BJT")
+    return {
+        "source": source,
+        "height": height,
+        "tip_ts": tip_ts,
+        "prev_block": prev_halving_block,
+        "target_block": target_block,
+        "blocks_remaining": blocks_rem,
+        "progress_pct": progress_pct,
+        "avg_block_sec": round(avg_block_ms / 1000.0, 1),
+        "est_target_ts": est_target_ts,
+        "est_date_bjt": est_bjt,
+        "cur_reward": 3.125,
+        "next_reward": 1.5625,
+    }
+
+
 def fetch_cmc_fear_greed():
     """Fetch official CoinMarketCap Crypto Fear & Greed Index (with alternative.me fallback)."""
     now_ts = int(datetime.now(timezone.utc).timestamp())
@@ -618,8 +673,9 @@ def main():
     cboe_opt = fetch_cboe_bmnr_options()
     cboe_iv30 = cboe_opt.get("iv30")
     fear_greed = fetch_cmc_fear_greed()
+    btc_halving = fetch_btc_halving_snapshot()
     print(f"      CBOE Options: IV30={cboe_iv30}%, OI={cboe_opt.get('total_oi')}, P/C={cboe_opt.get('pc_oi_ratio')}, Nearest={cboe_opt.get('nearest')}")
-    print(f"      CMC Fear & Greed = {fear_greed}")
+    print(f"      CMC Fear & Greed = {fear_greed} | BTC Halving = {btc_halving}")
     hv_series = compute_rolling_hv(bmnr_1d, window=30)
     hv30_cur = hv_series[-1]["hv"] if hv_series else 90.0
     iv30_cur = cboe_iv30 if cboe_iv30 is not None else round(hv30_cur * 1.03, 2)
@@ -697,6 +753,7 @@ def main():
         "updated_epoch": int(now_bjt.timestamp()),
         "treasury": treasury,
         "fear_greed": fear_greed,
+        "btc_halving": btc_halving,
         "snapshot": {
             "bmnr_price": round(bmnr_px, 3),
             "bmnr_quote": bmnr_quote,
