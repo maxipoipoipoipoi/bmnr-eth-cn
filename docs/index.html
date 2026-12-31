@@ -25,6 +25,32 @@
     --cyan: #0891b2; --cyan-bg: #ecfeff; --cyan-bd: #a5f3fc;
     --amber: #d97706; --amber-bg: #fffbeb; --amber-bd: #fde68a;
     --rose: #e11d48; --rose-bg: #fff1f2; --rose-bd: #fecdd3;
+    --topbar-bg: rgba(255, 255, 255, 0.92);
+    --card-shadow: 0 1px 3px rgba(15, 23, 42, 0.04), 0 4px 14px rgba(15, 23, 42, 0.025);
+    --inv-bg: #0f172a; --inv-fg: #ffffff;
+    --chart-bg: #ffffff; --chart-grid: #f1f5f9; --chart-text: #64748b; --chart-border: #e2e8f0;
+  }
+  html[data-theme="dark"] {
+    --bg: #0b0f17;
+    --surface: #111827;
+    --subtle: #161f2f;
+    --tile: #1c2638;
+    --border: #243147;
+    --border-soft: #1a2436;
+    --text: #f1f5f9;
+    --slate: #cbd5e1;
+    --muted: #94a3b8;
+
+    --emerald: #34d399; --emerald-bg: rgba(16, 185, 129, 0.14); --emerald-bd: rgba(52, 211, 153, 0.34); --teal: #34d399;
+    --violet: #a78bfa; --violet-bg: rgba(139, 92, 246, 0.16); --violet-bd: rgba(167, 139, 250, 0.36);
+    --blue: #60a5fa; --blue-bg: rgba(59, 130, 246, 0.15); --blue-bd: rgba(96, 165, 250, 0.35);
+    --cyan: #22d3ee; --cyan-bg: rgba(6, 182, 212, 0.15); --cyan-bd: rgba(34, 211, 238, 0.35);
+    --amber: #fbbf24; --amber-bg: rgba(245, 158, 11, 0.15); --amber-bd: rgba(251, 191, 36, 0.34);
+    --rose: #fb7185; --rose-bg: rgba(244, 63, 94, 0.15); --rose-bd: rgba(251, 113, 133, 0.35);
+    --topbar-bg: rgba(11, 15, 23, 0.90);
+    --card-shadow: 0 2px 14px rgba(0, 0, 0, 0.32);
+    --inv-bg: #f1f5f9; --inv-fg: #0f172a;
+    --chart-bg: #111827; --chart-grid: #1a2436; --chart-text: #94a3b8; --chart-border: #243147;
   }
 
   * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -55,8 +81,8 @@
   /* Sticky Top Header */
   .topbar {
     position: sticky; top: 0; z-index: 60;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    background: var(--topbar-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
     border-bottom: 1px solid var(--border);
     padding: 9px 20px;
   }
@@ -91,7 +117,14 @@
     cursor: pointer; font-family: inherit; transition: all 0.15s;
   }
   .lang-btn:hover { color: var(--text); }
-  .lang-btn.active { background: #0f172a; color: #ffffff; box-shadow: 0 1px 4px rgba(15,23,42,0.18); }
+  .lang-btn.active { background: var(--inv-bg); color: var(--inv-fg); box-shadow: 0 1px 4px rgba(15,23,42,0.18); }
+  .theme-btn {
+    border: 1px solid var(--border); background: var(--subtle); color: var(--text);
+    width: 30px; height: 28px; border-radius: 999px; cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center;
+    font-size: 13px; transition: all 0.16s; flex-shrink: 0;
+  }
+  .theme-btn:hover { background: var(--tile); border-color: var(--muted); }
 
   .clock-chip {
     display: inline-flex; align-items: center; gap: 7px;
@@ -119,23 +152,26 @@
     display: flex; flex-direction: column; gap: 14px;
   }
 
-  /* ROW 1: 6-CARD MILLISECOND LIVE STRIP */
+  /* ROW 1: 6-CARD MILLISECOND LIVE STRIP — RESTRAINED INSTITUTIONAL HIERARCHY */
   .kpi-6 { display: grid; grid-template-columns: repeat(6, 1fr); gap: 10px; }
   .k-card {
     background: var(--surface); border: 1px solid var(--border); border-radius: 15px;
-    padding: 12px 14px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.028);
+    padding: 12px 14px; box-shadow: var(--card-shadow);
     display: flex; flex-direction: column; justify-content: space-between; gap: 5px;
-    position: relative; overflow: hidden; transition: border-color 0.15s;
+    position: relative; overflow: hidden; transition: border-color 0.16s, transform 0.16s;
   }
-  .k-card::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--accent, var(--border)); }
+  .k-card:hover { border-color: var(--muted); }
+  .k-card.k-hero-mnav { background: linear-gradient(180deg, var(--emerald-bg) 0%, var(--surface) 78%); border-color: var(--emerald-bd); }
+  .k-card.k-hero-2x { background: linear-gradient(180deg, var(--violet-bg) 0%, var(--surface) 78%); border-color: var(--violet-bd); }
   .k-top { display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   .k-lbl { font-size: 11px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .k-badge {
     font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
     border: 1px solid var(--border); background: var(--subtle); color: var(--slate); white-space: nowrap; flex-shrink: 0;
   }
-  .k-val { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.15; transition: color 0.15s; }
+  .k-val { font-size: 22px; font-weight: 900; letter-spacing: -0.5px; line-height: 1.15; color: var(--text); transition: color 0.15s; }
   .k-sub { font-size: 11px; color: var(--muted); font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .k-sub-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
   .tick-up { color: #059669 !important; text-shadow: 0 0 10px rgba(16, 185, 129, 0.25); }
   .tick-dn { color: #e11d48 !important; text-shadow: 0 0 10px rgba(225, 29, 72, 0.25); }
   .k-card.alert-buy { border-color: #10b981 !important; box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.22), 0 4px 14px rgba(5, 150, 105, 0.14) !important; }
@@ -239,15 +275,15 @@
   .nav-tabs-wrap::-webkit-scrollbar { display: none; }
   .nav-tab { border: none; background: transparent; color: var(--muted); font-size: 13px; font-weight: 800; padding: 9px 15px; border-radius: 10px; cursor: pointer; white-space: nowrap; font-family: inherit; transition: all 0.16s; }
   .nav-tab:hover { background: var(--tile); color: var(--text); }
-  .nav-tab.active { background: #0f172a; color: #ffffff; box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16); }
+  .nav-tab.active { background: var(--inv-bg); color: var(--inv-fg); box-shadow: 0 3px 10px rgba(15, 23, 42, 0.16); }
   .pane { display: none; flex-direction: column; gap: 14px; }
   .pane.active { display: flex; }
 
   /* Buttons */
   .seg-ctrl { display: inline-flex; background: var(--tile); border-radius: 10px; padding: 3px; gap: 2px; }
   .seg-btn { border: none; background: transparent; color: var(--muted); font-size: 12px; font-weight: 700; padding: 6px 11px; border-radius: 8px; cursor: pointer; font-family: inherit; white-space: nowrap; transition: all 0.15s; }
-  .seg-btn.active { background: #0f172a; color: #fff; }
-  .seg-btn.mode-active { background: var(--teal); color: #fff; }
+  .seg-btn.active { background: var(--inv-bg); color: var(--inv-fg); }
+  .seg-btn.mode-active { background: var(--surface); color: var(--text); box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12); }
 
   .act-btn {
     border: 1px solid var(--border); background: var(--surface); color: var(--slate);
@@ -261,22 +297,35 @@
   .act-btn.is-manual { background: var(--amber-bg); color: var(--amber); border-color: var(--amber-bd); }
   .act-btn.is-blue { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
   .act-btn.is-violet { background: var(--violet-bg); color: var(--violet); border-color: var(--violet-bd); }
-  .act-btn.sel-dark { background: #0f172a; color: #fff; border-color: #0f172a; }
+  .act-btn.sel-dark { background: var(--inv-bg); color: var(--inv-fg); border-color: var(--inv-bg); }
 
   /* Charts & Stats — Futu-Style Multi-TF + EMA + KDJ */
   .readout-bar { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px 18px; background: var(--subtle); border: 1px solid var(--border); border-radius: 11px; padding: 8px 14px; font-size: 12.5px; }
   .ro-item { display: inline-flex; align-items: baseline; gap: 6px; }
   .ro-k { font-size: 11px; color: var(--muted); font-weight: 700; }
   .ro-v { font-weight: 800; color: var(--text); }
+  .chart-stage { position: relative; width: 100%; }
   .tv-chart-box { width: 100%; height: 350px; position: relative; }
+  .chart-float-card {
+    position: absolute; top: 10px; left: 12px; z-index: 15; pointer-events: none;
+    background: var(--topbar-bg); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    border: 1px solid var(--border); border-radius: 10px; padding: 8px 11px;
+    box-shadow: 0 8px 24px rgba(15, 23, 42, 0.14);
+    font-size: 11px; line-height: 1.55; min-width: 175px;
+    opacity: 0; transform: translateY(-3px); transition: opacity 0.14s, transform 0.14s;
+  }
+  .chart-float-card.show { opacity: 1; transform: translateY(0); }
+  .cfc-row { display: flex; justify-content: space-between; gap: 12px; }
+  .cfc-k { color: var(--muted); font-weight: 700; }
+  .cfc-v { color: var(--text); font-weight: 800; }
   .futu-chart-stack {
-    border: 1px solid var(--border); border-radius: 13px; background: #ffffff;
+    border: 1px solid var(--border); border-radius: 13px; background: var(--surface);
     overflow: hidden; display: flex; flex-direction: column;
   }
   .ind-legend-bar {
     display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap;
     gap: 6px 14px; padding: 6px 12px; font-size: 11.5px; font-weight: 700;
-    background: #fafcff; border-bottom: 1px solid var(--border-soft);
+    background: var(--subtle); border-bottom: 1px solid var(--border-soft);
   }
   .ind-legend-vals { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 12px; }
   .kdj-pane-wrap { border-top: 1.5px solid var(--border); display: flex; flex-direction: column; }
@@ -285,8 +334,8 @@
   .pop-anchor { position: relative; display: inline-flex; }
   .futu-popover {
     display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 80;
-    background: #ffffff; border: 1px solid #cbd5e1; border-radius: 13px;
-    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.16);
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+    box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
     padding: 10px 12px; min-width: 230px; max-height: 70vh; overflow-y: auto;
   }
   .futu-popover.open { display: block; }
@@ -301,28 +350,32 @@
   .tf-opt-row.active { background: var(--blue-bg); color: var(--blue); font-weight: 800; }
   .tf-star {
     background: none; border: none; cursor: pointer; font-size: 14px; line-height: 1;
-    padding: 2px 4px; color: #cbd5e1; transition: color 0.12s, transform 0.12s;
+    padding: 2px 4px; color: var(--border); transition: color 0.12s, transform 0.12s;
   }
   .tf-star.pinned { color: #f59e0b; }
   .tf-star:hover { transform: scale(1.18); }
   .ema-cfg-row {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 5px 4px; border-bottom: 1px solid var(--border-soft); font-size: 12px; font-weight: 700;
+    padding: 5px 4px; border-bottom: 1px solid var(--border-soft); font-size: 12px; font-weight: 700; color: var(--slate);
   }
   .ema-cfg-row:last-child { border-bottom: none; }
   .ema-sw { width: 12px; height: 12px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
   .ema-p-inp {
-    width: 56px; padding: 3px 6px; border: 1px solid #cbd5e1; border-radius: 6px;
+    width: 56px; padding: 3px 6px; border: 1px solid var(--border); background: var(--subtle); border-radius: 6px;
     font-size: 12px; font-weight: 800; text-align: center; color: var(--text);
   }
-  .ind-chip-bar { display: inline-flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .ind-chip-bar { display: inline-flex; align-items: center; gap: 4px; flex-wrap: wrap; }
   .ind-chip {
-    border: 1px solid var(--border); background: var(--subtle); color: var(--muted);
-    font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 8px;
-    cursor: pointer; font-family: inherit; transition: all 0.14s;
+    border: 1px solid var(--border); background: var(--surface); color: var(--muted);
+    font-size: 11.5px; font-weight: 800; padding: 5px 10px; border-radius: 9px;
+    cursor: pointer; font-family: inherit; display: inline-flex; align-items: center; gap: 5px; transition: all 0.14s;
   }
-  .ind-chip.on { background: var(--amber-bg); color: #b45309; border-color: var(--amber-bd); }
-  .ind-chip.on-kdj { background: var(--blue-bg); color: var(--blue); border-color: var(--blue-bd); }
+  .ind-chip:hover { background: var(--tile); color: var(--text); }
+  .ind-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--border); transition: background 0.14s; }
+  .ind-chip.on { color: var(--text); border-color: var(--border); background: var(--subtle); }
+  .ind-chip.on .ind-dot { background: #f59e0b; box-shadow: 0 0 0 2px rgba(245, 158, 11, 0.22); }
+  .ind-chip.on-kdj { color: var(--text); border-color: var(--border); background: var(--subtle); }
+  .ind-chip.on-kdj .ind-dot { background: #3b82f6; box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.22); }
 
   .stats-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .stat-pill { background: var(--subtle); border: 1px solid var(--border-soft); border-radius: 11px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; }
@@ -339,20 +392,42 @@
   /* Tables */
   .table-wrap { width: 100%; overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; max-height: 420px; overflow-y: auto; -webkit-overflow-scrolling: touch; background: var(--surface); }
   table.clean-tbl { width: 100%; border-collapse: collapse; font-size: 12.5px; min-width: 500px; }
-  .clean-tbl thead th { position: sticky; top: 0; z-index: 3; background: #f8fafc; color: var(--muted); font-size: 11px; font-weight: 800; text-align: right; padding: 9px 11px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+  .clean-tbl thead th { position: sticky; top: 0; z-index: 3; background: var(--subtle); color: var(--muted); font-size: 11px; font-weight: 800; text-align: right; padding: 9px 11px; border-bottom: 1px solid var(--border); white-space: nowrap; }
   .clean-tbl thead th:first-child { text-align: left; }
-  .clean-tbl tbody td { padding: 8.5px 11px; border-bottom: 1px solid var(--border-soft); text-align: right; white-space: nowrap; font-weight: 600; }
+  .clean-tbl tbody td { padding: 8.5px 11px; border-bottom: 1px solid var(--border-soft); text-align: right; white-space: nowrap; font-weight: 600; color: var(--text); }
   .clean-tbl tbody td:first-child { text-align: left; color: var(--slate); font-weight: 700; }
-  .clean-tbl tbody tr:hover { background: #f8fafc; }
-  .clean-tbl tbody tr.hl-live { background: #ecfdf5 !important; }
-  .clean-tbl tbody tr.hl-live td { font-weight: 800; color: #065f46; }
-  .clean-tbl tbody tr.hl-custom { background: #f5f3ff !important; }
-  .clean-tbl tbody tr.hl-custom td { font-weight: 800; color: #5b21b6; }
+  .clean-tbl tbody tr:hover { background: var(--subtle); }
+  .clean-tbl tbody tr.hl-live { background: var(--emerald-bg) !important; }
+  .clean-tbl tbody tr.hl-live td { font-weight: 800; color: var(--teal); }
+  .clean-tbl tbody tr.hl-custom { background: var(--violet-bg) !important; }
+  .clean-tbl tbody tr.hl-custom td { font-weight: 800; color: var(--violet); }
   .eth-solve-box {
-    background: linear-gradient(90deg, #f5f3ff 0%, #ecfdf5 100%);
+    background: linear-gradient(90deg, var(--violet-bg) 0%, var(--emerald-bg) 100%);
     border: 1px solid var(--violet-bd); border-radius: 12px; padding: 11px 14px;
     display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; justify-content: space-between;
   }
+  .clean-tbl.btc-tbl thead th:first-child,
+  .clean-tbl.btc-tbl tbody td:first-child { position: sticky; left: 0; z-index: 4; background: var(--subtle); border-right: 1px solid var(--border); }
+  .clean-tbl.btc-tbl thead th:first-child { z-index: 6; }
+  .clean-tbl.btc-tbl tbody td:not(:first-child) { cursor: pointer; }
+  .clean-tbl.btc-tbl tbody td:not(:first-child):hover { background: var(--blue-bg); color: var(--blue); }
+  .clean-tbl.btc-tbl tbody tr.btc-live-row td { background: var(--emerald-bg); color: var(--teal); font-weight: 800; }
+  .clean-tbl.btc-tbl tbody tr.btc-live-row td:first-child { background: #059669; color: #ffffff; }
+  .clean-tbl.btc-tbl tbody tr.btc-custom-row td { background: var(--blue-bg); color: var(--blue); font-weight: 800; }
+  .clean-tbl.btc-tbl tbody td.btc-hit { background: #047857 !important; color: #ffffff !important; font-weight: 900; }
+  .btc-col-hl { background: var(--amber-bg) !important; color: var(--amber) !important; }
+  .back-top-btn {
+    position: fixed; right: 16px; bottom: 20px; z-index: 75;
+    width: 38px; height: 38px; border-radius: 999px;
+    border: 1px solid var(--border); background: var(--topbar-bg); color: var(--text);
+    backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+    box-shadow: 0 6px 18px rgba(15, 23, 42, 0.16);
+    cursor: pointer; font-size: 16px; font-weight: 900;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; pointer-events: none; transform: translateY(8px); transition: all 0.2s;
+  }
+  .back-top-btn.show { opacity: 1; pointer-events: auto; transform: translateY(0); }
+  .back-top-btn:hover { background: var(--inv-bg); color: var(--inv-fg); }
   .badge-mnav { display: inline-block; padding: 2px 8px; border-radius: 999px; font-weight: 800; font-size: 11.5px; }
   .badge-disc { background: var(--emerald-bg); color: var(--teal); }
   .badge-prem { background: var(--rose-bg); color: var(--rose); }
@@ -362,8 +437,35 @@
   .ctrl-grid { display: flex; flex-wrap: wrap; gap: 10px; align-items: flex-end; background: var(--subtle); border: 1px solid var(--border); border-radius: 13px; padding: 12px 14px; }
   .field { flex: 1; min-width: 125px; display: flex; flex-direction: column; gap: 5px; }
   .field label { font-size: 11px; color: var(--muted); font-weight: 700; display: flex; justify-content: space-between; align-items: center; gap: 6px; }
-  .inp, select.inp { width: 100%; background: var(--surface); border: 1px solid #cbd5e1; border-radius: 9px; padding: 7.5px 10px; font-size: 12.5px; font-weight: 700; color: var(--text); outline: none; font-family: inherit; }
-  .inp:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+  .inp, select.inp { width: 100%; background: var(--surface); border: 1px solid var(--border); border-radius: 9px; padding: 7.5px 10px; font-size: 12.5px; font-weight: 700; color: var(--text); outline: none; font-family: inherit; }
+  .inp:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.14); }
+  .quant-hero { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; background: linear-gradient(135deg, var(--subtle) 0%, var(--violet-bg) 100%); border: 1px solid var(--violet-bd); border-radius: 14px; padding: 14px 16px; }
+  .custom-bar {
+    display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
+    background: linear-gradient(90deg, var(--blue-bg) 0%, var(--violet-bg) 100%);
+    border: 1px solid var(--blue-bd); border-radius: 12px; padding: 8px 13px;
+  }
+  .legend-mini { display: flex; flex-wrap: wrap; gap: 4px 12px; font-size: 11px; color: var(--muted); font-weight: 700; align-items: center; }
+  .lg-dot { display: inline-flex; align-items: center; gap: 5px; }
+  .mx-range-drawer { display: none; gap: 8px; align-items: center; flex-wrap: wrap; padding: 8px 12px; background: var(--subtle); border: 1px dashed var(--border); border-radius: 10px; font-size: 11.5px; font-weight: 700; }
+  .mx-range-drawer.open { display: flex; }
+  html[data-theme="dark"] .t-matrix thead th { background: #161f2f; color: #cbd5e1; border-bottom-color: #2c3b55; border-right-color: #1f2b40; }
+  html[data-theme="dark"] .t-matrix thead th.th-first { background: #1c273b; color: #f1f5f9; border-right-color: #2c3b55; }
+  html[data-theme="dark"] .t-matrix tbody td { background: #111827; color: #e2e8f0; border-bottom-color: #1b2538; border-right-color: #172032; }
+  html[data-theme="dark"] .t-matrix tbody td.td-first { background: #141d2e; color: #f1f5f9; border-right-color: #26344d; }
+  html[data-theme="dark"] .t-matrix tbody tr:hover td { background: #182234; }
+  html[data-theme="dark"] .t-matrix tbody tr.row-hl td { background: rgba(245, 158, 11, 0.10); }
+  html[data-theme="dark"] .t-matrix tbody tr.row-hl td.td-first { background: rgba(245, 158, 11, 0.22); color: #fcd34d; }
+  html[data-theme="dark"] .t-matrix thead th.col-hl, html[data-theme="dark"] .t-matrix tbody td.col-hl { background: rgba(244, 63, 94, 0.10); border-left-color: rgba(251, 113, 133, 0.3); border-right-color: rgba(251, 113, 133, 0.3); }
+  html[data-theme="dark"] .t-matrix thead th.col-green, html[data-theme="dark"] .t-matrix tbody td.col-green { background: rgba(16, 185, 129, 0.08); }
+  html[data-theme="dark"] .t-matrix thead th.col-live, html[data-theme="dark"] .t-matrix tbody td.col-live { background: rgba(16, 185, 129, 0.12); border-left-color: rgba(52, 211, 153, 0.35); border-right-color: rgba(52, 211, 153, 0.35); }
+  html[data-theme="dark"] .t-matrix thead th.col-custom, html[data-theme="dark"] .t-matrix tbody td.col-custom { background: rgba(59, 130, 246, 0.12); border-left-color: rgba(96, 165, 250, 0.35); border-right-color: rgba(96, 165, 250, 0.35); }
+  html[data-theme="dark"] .t-matrix tbody tr.row-live td { background: rgba(16, 185, 129, 0.18) !important; color: #d1fae5; }
+  html[data-theme="dark"] .t-matrix tbody tr.row-custom td { background: rgba(139, 92, 246, 0.18) !important; color: #ede9fe; border-top-color: rgba(167, 139, 250, 0.45); border-bottom-color: rgba(167, 139, 250, 0.45); }
+  html[data-theme="dark"] .inline-input:not([readonly]), html[data-theme="dark"] .alert-inp, html[data-theme="dark"] .qp-inp { background: #0f172a; color: #f1f5f9; border-color: #334155; }
+  html[data-theme="dark"] .quick-price-bar { background: linear-gradient(90deg, rgba(59, 130, 246, 0.16) 0%, rgba(139, 92, 246, 0.16) 100%); }
+  html[data-theme="dark"] .brand-logo path:first-child { fill: #f1f5f9; }
+  html[data-theme="dark"] .fng-dot { background: #0f172a; border-color: #f8fafc; }
   .inp-wrap { position: relative; }
   .inp-pfx { position: absolute; left: 10px; top: 50%; transform: translateY(-50%); font-weight: 800; color: var(--muted); pointer-events: none; }
   .inp.has-pfx { padding-left: 26px; }
@@ -531,6 +633,7 @@
     .hide-mobile { display: none !important; }
     .hdr-right { gap: 5px; flex-wrap: nowrap; flex-shrink: 0; }
     .lang-btn { padding: 3px 6px; font-size: 10px; }
+    .theme-btn { width: 24px; height: 24px; font-size: 11.5px; }
     .clock-chip { display: none; }
     .sync-chip { padding: 3px 7px 3px 6px; font-size: 10px; gap: 4px; }
     .mob-clock-strip { display: flex !important; }
@@ -598,6 +701,7 @@
         <button class="lang-btn" data-lang="en" onclick="setLang('en')">EN</button>
         <button class="lang-btn" data-lang="ru" onclick="setLang('ru')">RU</button>
       </div>
+      <button class="theme-btn" id="themeToggleBtn" onclick="toggleTheme()" title="Light / Dark Theme">🌙</button>
       <div class="clock-chip mono">
         <span id="estClock">EST --</span>
         <span id="mktStatus" style="font-family:inherit;color:var(--muted);">--</span>
@@ -627,38 +731,38 @@
 
   <!-- ROW 1: 6-CARD MILLISECOND LIVE COMMAND STRIP -->
   <section class="kpi-6">
-    <div class="k-card" style="--accent: var(--amber);">
+    <div class="k-card">
       <div class="k-top"><span class="k-lbl" data-i18n="kpiBtc">BTC 实时价 (USD)</span><span class="k-badge" id="hdrBtcSrc" style="color:var(--teal);background:var(--emerald-bg);border-color:var(--emerald-bd);">WS</span></div>
-      <div class="k-val mono c-o" id="hdrBtcVal">$--</div>
+      <div class="k-val mono" id="hdrBtcVal">$--</div>
       <div class="k-sub mono" id="hdrBtcSub" data-i18n="kpiBtcSub">Binance WebSocket 实时流</div>
     </div>
-    <div class="k-card" style="--accent: var(--blue);">
+    <div class="k-card">
       <div class="k-top"><span class="k-lbl" data-i18n="kpiEth">ETH 实时价 (USD)</span><span class="k-badge" id="hdrEthChg">--</span></div>
-      <div class="k-val mono c-b" id="hdrEthVal">$--</div>
+      <div class="k-val mono" id="hdrEthVal">$--</div>
       <div class="k-sub mono" id="hdrEthSub">DVOL --</div>
     </div>
-    <div class="k-card" id="hdrBmnrCard" style="--accent: var(--cyan);">
+    <div class="k-card" id="hdrBmnrCard">
       <div class="k-top">
-        <span class="k-lbl" data-i18n="kpiBmnr">BMNR 正股锚定</span>
-        <div style="display:inline-flex;align-items:center;gap:4px;flex-shrink:0;">
-          <span class="k-badge" id="hdrBmnrChgBadge" style="color:var(--cyan);background:var(--cyan-bg);border-color:var(--cyan-bd);">1X</span>
-          <button class="k-edit-btn" id="hdrQuickEditBtn" onclick="toggleQuickPriceBar()" title="夜盘/快捷填价">✏️</button>
-        </div>
+        <span class="k-lbl" data-i18n="kpiBmnr">BMNR 正股</span>
+        <span class="k-badge" id="hdrBmnrChgBadge" style="color:var(--cyan);background:var(--cyan-bg);border-color:var(--cyan-bd);">1X</span>
       </div>
-      <div class="k-val mono c-c" id="hdrBmnrVal">$--</div>
-      <div class="k-sub mono" id="hdrBmnrSub">IV -- · HV --</div>
+      <div class="k-val mono" id="hdrBmnrVal">$--</div>
+      <div class="k-sub-row">
+        <div class="k-sub mono" id="hdrBmnrSub">IV -- · HV --</div>
+        <button class="k-edit-btn" id="hdrQuickEditBtn" onclick="toggleQuickPriceBar()" title="夜盘/快捷填价">✏️</button>
+      </div>
     </div>
-    <div class="k-card" style="--accent: var(--violet); background: linear-gradient(180deg, #faf5ff 0%, #ffffff 70%);">
+    <div class="k-card k-hero-2x">
       <div class="k-top"><span class="k-lbl c-p" data-i18n="kpiBmnu">BMNU 2X 实时价</span><span class="k-badge" id="hdrBmnuStateBadge">--</span></div>
       <div class="k-val mono c-p" id="hdrBmnuVal">$--</div>
       <div class="k-sub mono" id="hdrBmnuSub">--</div>
     </div>
-    <div class="k-card" id="hdrMnavCard" style="--accent: var(--emerald); background: linear-gradient(180deg, #ecfdf5 0%, #ffffff 70%);">
+    <div class="k-card k-hero-mnav" id="hdrMnavCard">
       <div class="k-top"><span class="k-lbl" data-i18n="kpiMnav">底层 BMNR mNAV</span><span class="k-badge" id="hdrMnavBadge">--</span></div>
       <div class="k-val mono c-g" id="hdrMnavVal">0.000x</div>
       <div class="k-sub mono" id="hdrNavPerShSub">NAV/sh $--</div>
     </div>
-    <div class="k-card" style="--accent: var(--rose); padding: 10px 12px;">
+    <div class="k-card" style="padding: 10px 12px;">
       <div class="k-top"><span class="k-lbl" data-i18n="kpiRedline">BMNU 2X 套利与爆仓红线</span></div>
       <div class="redline-rows mono">
         <div class="rl-item rl-up">
@@ -868,12 +972,12 @@
             <div class="futu-popover" id="tfMoreMenu" onclick="event.stopPropagation()"></div>
           </div>
           <div class="ind-chip-bar">
-            <button class="ind-chip on" id="btnToggleEma" onclick="toggleEmaMaster()">EMA</button>
+            <button class="ind-chip on" id="btnToggleEma" onclick="toggleEmaMaster()"><span class="ind-dot"></span>EMA</button>
             <div class="pop-anchor">
-              <button class="ind-chip" id="btnEmaCfg" onclick="toggleEmaCfgMenu(event)" title="EMA 参数设置">⚙️ EMA</button>
+              <button class="ind-chip" id="btnEmaCfg" onclick="toggleEmaCfgMenu(event)" title="EMA 参数设置">⚙️</button>
               <div class="futu-popover" id="emaCfgMenu" style="min-width:255px;" onclick="event.stopPropagation()"></div>
             </div>
-            <button class="ind-chip on-kdj" id="btnToggleKdj" onclick="toggleKdjMaster()">KDJ</button>
+            <button class="ind-chip on-kdj" id="btnToggleKdj" onclick="toggleKdjMaster()"><span class="ind-dot"></span>KDJ</button>
           </div>
         </div>
       </div>
@@ -895,7 +999,10 @@
           <div class="ind-legend-vals" id="emaLegendVals"><span class="c-m">EMA</span></div>
           <span class="c-m" style="font-size:10.5px;" id="emaLegendHint"></span>
         </div>
-        <div class="tv-chart-box" id="mainChart"></div>
+        <div class="chart-stage">
+          <div class="chart-float-card mono" id="chartFloatCard"></div>
+          <div class="tv-chart-box" id="mainChart"></div>
+        </div>
         <div class="kdj-pane-wrap" id="kdjPaneWrap">
           <div class="ind-legend-bar mono" id="kdjLegendBar">
             <div class="ind-legend-vals" id="kdjLegendVals">
@@ -1165,26 +1272,31 @@
     </div>
   </section>
 
-  <!-- TAB 3: PAGINATED INSTITUTIONAL mNAV DEFENSE MATRIX -->
+  <!-- TAB 3: PAGINATED INSTITUTIONAL mNAV DEFENSE MATRIX (SLIM 2-ROW TOOLBAR) -->
   <section id="t-matrix" class="pane">
-    <div class="card">
+    <div class="card" style="gap:10px;">
       <div class="card-hdr">
         <div>
           <div class="card-title" data-i18n="mxTitle">🎯 BMNU 2X &amp; 正股 mNAV 核心防线对照矩阵</div>
-          <div class="card-sub" data-i18n="mxSub">分页清爽浏览各 ETH 价位带，自动定位实盘所在页；点击任意单元格直接带入量化模型</div>
+          <div class="card-sub" data-i18n="mxSub">每页 6 列全区间清爽对照，点击任意格直接带入量化模型</div>
         </div>
         <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
-          <button class="act-btn is-blue" onclick="jumpToMatrixLivePage()" data-i18n="btnJumpLive">🎯 跳至实盘页</button>
-          <button class="act-btn is-live" onclick="lockMatrixPar()" data-i18n="btnLockPar">📌 锁定 1.00x</button>
+          <button class="act-btn" onclick="toggleMxRangeDrawer()" data-i18n="btnMxRange">⚙️ 范围</button>
+          <button class="act-btn is-live" onclick="lockMatrixPar()" data-i18n="btnLockPar">📌 1.00x</button>
           <button id="matrixLiveSyncBtn" class="act-btn is-live" onclick="toggleMatrixLiveSync()">⚡</button>
           <button id="matrixPauseBtn" class="act-btn" onclick="toggleMatrixPause()">⏸️</button>
         </div>
       </div>
 
-      <div class="ctrl-grid">
-        <div class="field"><label><span data-i18n="mxStart">ETH 起始 ($)</span></label><input class="inp mono" type="number" id="mStart" value="800" step="100" oninput="onMatrixControlChange(false)"/></div>
-        <div class="field"><label><span data-i18n="mxEnd">ETH 终止 ($)</span></label><input class="inp mono" type="number" id="mEnd" value="25000" step="500" oninput="onMatrixControlChange(false)"/></div>
-        <div class="field">
+      <div class="mx-range-drawer" id="mxRangeDrawer">
+        <span data-i18n="mxStart">ETH 起始 ($)</span>
+        <input class="inp mono" type="number" id="mStart" value="800" step="100" style="width:92px;padding:4px 8px;" oninput="onMatrixControlChange(false)"/>
+        <span data-i18n="mxEnd">ETH 终止 ($)</span>
+        <input class="inp mono" type="number" id="mEnd" value="25000" step="500" style="width:98px;padding:4px 8px;" oninput="onMatrixControlChange(false)"/>
+      </div>
+
+      <div class="ctrl-grid" style="padding:9px 12px;">
+        <div class="field" style="min-width:105px;">
           <label><span data-i18n="mxStep">ETH 间距</span></label>
           <select class="inp" id="mStep" onchange="onMatrixControlChange(true)">
             <option value="50" selected>+$50</option>
@@ -1198,11 +1310,11 @@
           <label><span class="c-p" data-i18n="mxCustomEth">自定义 ETH ($)</span><span id="clearMxEthBtn" style="display:none;cursor:pointer;color:var(--muted);font-size:11px;" onclick="clearCustomEthMatrix()">✕</span></label>
           <input class="inp mono c-p" type="number" id="mCustomEth" step="50" min="1" placeholder="如 2200" style="border-color:var(--violet-bd);background:var(--violet-bg);" oninput="onCustomEthMatrixInput()"/>
         </div>
-        <div class="field" style="min-width:125px;">
+        <div class="field" style="min-width:118px;">
           <label><span class="c-b" data-i18n="mxCustom">自定义 mNAV</span></label>
           <input class="inp mono c-b" type="number" id="mCustomMnav" value="1.00" step="0.01" min="0.05" style="border-color:var(--blue-bd);background:var(--blue-bg);" oninput="onMatrixControlChange(false)"/>
         </div>
-        <div class="field">
+        <div class="field" style="min-width:130px;">
           <label><span data-i18n="mxTarget">显示标的</span></label>
           <select class="inp" id="mMatrixDisplay" onchange="onMatrixControlChange(false)">
             <option value="both" selected data-i18n="optBoth">BMNU 2X / BMNR 双显</option>
@@ -1210,7 +1322,7 @@
             <option value="bmnr" data-i18n="optBmnrOnly">仅 BMNR 正股</option>
           </select>
         </div>
-        <div class="field">
+        <div class="field" style="min-width:130px;">
           <label><span data-i18n="mxFmt">数值格式</span></label>
           <select class="inp" id="mFormat" onchange="onMatrixControlChange(false)">
             <option value="range" selected data-i18n="optRange">完整区间 ($X–$Y)</option>
@@ -1219,20 +1331,18 @@
         </div>
       </div>
 
-      <!-- Custom mNAV Live Banner -->
+      <!-- Unified Compact Custom Preview + mNAV Pager Strip -->
       <div class="custom-bar">
-        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-          <span class="pill-tag pill-blue" data-i18n="mxCustomTag">🎯 自定义 mNAV 速览</span>
-          <span id="customMnavPriceInfo" class="mono" style="font-size:12.5px;font-weight:700;color:var(--slate);">--</span>
-        </div>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <span id="matrixStatusPill" class="pill-tag pill-emerald">--</span>
+          <span class="pill-tag pill-blue" data-i18n="mxCustomTag">🎯 自定义速览</span>
+          <span id="customMnavPriceInfo" class="mono" style="font-size:12px;font-weight:700;color:var(--slate);">--</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
           <button id="applyCustomMnavBtn" class="act-btn is-violet" onclick="applyCustomMnavToMain()" data-i18n="btnSendQuant">↗ 带入量化模型</button>
         </div>
       </div>
 
-      <!-- mNAV Column Pagination Bar (Flip across 0.50x -> 4.00x mNAV bands!) -->
-      <div class="pager-bar">
+      <div class="pager-bar" style="padding:7px 12px;">
         <div class="pager-group">
           <button class="act-btn" id="mxPrevBtn" onclick="stepMatrixPage(-1)" data-i18n="btnPrevMnav">◀ 更低 mNAV</button>
           <span class="pager-info mono" id="mxPageInfo">--</span>
@@ -1240,17 +1350,16 @@
         </div>
         <div class="pager-group" id="mxMnavPagePills"></div>
         <div class="pager-group">
-          <button class="act-btn is-live" onclick="jumpToMatrixLivePage()" data-i18n="btnLivePage">📍 定位实盘 ETH &amp; mNAV</button>
+          <button class="act-btn is-live" onclick="jumpToMatrixLivePage()" data-i18n="btnLivePage">📍 定位实盘</button>
         </div>
       </div>
 
-      <div class="legend-row">
-        <div class="lg-chip"><span class="lg-sw" style="background:#059669;"></span><span data-i18n="lgLive">翠绿：实盘 ETH × 实盘 mNAV</span></div>
-        <div class="lg-chip"><span class="lg-sw" style="background:#7c3aed;"></span><span data-i18n="lgCustEth">紫色：自定义 ETH 价格行</span></div>
-        <div class="lg-chip"><span class="lg-sw" style="background:#2563eb;"></span><span data-i18n="lgCust">蓝色：自定义 / 1.00x 列</span></div>
-        <div class="lg-chip"><span class="lg-sw" style="background:#eab308;"></span><span data-i18n="lgNear">暖黄：最接近实盘 ETH</span></div>
-        <div class="lg-chip"><span class="lg-sw" style="background:#e11d48;"></span><span data-i18n="lgBand">浅红：当前 mNAV 区间带</span></div>
-        <div class="lg-chip"><span class="lg-sw" style="background:#10b981;"></span><span data-i18n="lgFloor">浅绿：1.00x 价值地板</span></div>
+      <div class="legend-mini">
+        <span class="lg-dot"><span class="lg-sw" style="background:#059669;"></span><span data-i18n="lgLive">翠绿：实盘 ETH × 实盘 mNAV</span></span>
+        <span class="lg-dot"><span class="lg-sw" style="background:#7c3aed;"></span><span data-i18n="lgCustEth">紫：自定义 ETH 行</span></span>
+        <span class="lg-dot"><span class="lg-sw" style="background:#2563eb;"></span><span data-i18n="lgCust">蓝：自定义/1.00x 列</span></span>
+        <span class="lg-dot"><span class="lg-sw" style="background:#eab308;"></span><span data-i18n="lgNear">黄：最近实盘 ETH</span></span>
+        <span class="lg-dot"><span class="lg-sw" style="background:#e11d48;"></span><span data-i18n="lgBand">红：当前 mNAV 带</span></span>
       </div>
 
       <!-- Paginated Clean Card Matrix -->
@@ -1258,14 +1367,9 @@
         <table id="matrixTable" class="t-matrix mono"></table>
       </div>
 
-      <!-- Bottom Quick mNAV Pager -->
-      <div class="pager-bar">
-        <span class="mono c-m" style="font-size:11.5px;font-weight:700;" id="mxRangeSummary">--</span>
-        <div class="pager-group">
-          <button class="act-btn" id="mxPrevBtn2" onclick="stepMatrixPage(-1)" data-i18n="btnPrevMnav">◀ 更低 mNAV</button>
-          <span class="pager-info mono" id="mxPageInfo2">--</span>
-          <button class="act-btn" id="mxNextBtn2" onclick="stepMatrixPage(1)" data-i18n="btnNextMnav">更高 mNAV ▶</button>
-        </div>
+      <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px;padding:0 2px;">
+        <span class="mono c-m" style="font-size:11px;font-weight:700;" id="mxRangeSummary">--</span>
+        <span class="mono c-m" style="font-size:11px;font-weight:700;" id="mxPageInfo2">--</span>
       </div>
     </div>
   </section>
@@ -1298,7 +1402,7 @@
           <button class="act-btn" onclick="changeBtcPage(1)" data-i18n="btnNext">下一页 ▶</button>
         </div>
       </div>
-      <div class="table-wrap" style="max-height:64vh;"><table id="matrixBtcTable" class="clean-tbl mono"></table></div>
+      <div class="table-wrap" style="max-height:64vh;"><table id="matrixBtcTable" class="clean-tbl btc-tbl mono"></table></div>
     </div>
   </section>
 
@@ -1326,6 +1430,8 @@
   </footer>
 </main>
 
+<button class="back-top-btn" id="backTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Top">↑</button>
+
 <script>
 // =========================================================
 // TRILINGUAL I18N DICTIONARY (ZH / EN / RU)
@@ -1336,7 +1442,7 @@ const I18N = {
     brandTitle: 'BMNR · BMNU 2X 量化终端',
     brandPill: '毫秒直连 · 手机通用',
     kpiBtc: 'BTC 实时价 (USD)', kpiBtcSub: 'Binance WebSocket 实时流',
-    kpiEth: 'ETH 实时价 (USD)', kpiBmnr: 'BMNR 正股锚定', kpiBmnu: 'BMNU 2X 实时价',
+    kpiEth: 'ETH 实时价 (USD)', kpiBmnr: 'BMNR 正股', kpiBmnu: 'BMNU 2X 实时价',
     kpiMnav: '底层 BMNR mNAV', kpiRedline: 'BMNU 2X 套利与爆仓红线',
     rlPar: '1xNAV回归:', rlWipe: '-50%归零:',
     fngKicker: 'CMC CRYPTO FEAR & GREED · 加密恐慌贪婪指数',
@@ -1387,7 +1493,7 @@ const I18N = {
     inCap: 'BMNU 计划投入金额 (RMB ⇌ USD)', curDual: '双币种', inCost: 'BMNU 买入成本 ($)', btnFillLive: '填入现价', inEthTgt: 'ETH 目标预期 ($)',
     macroTitle: '不同 ETH 宏观周期剧本 × 所选 mNAV — BMNR & BMNU 2X 终局回报',
     mxTitle: '🎯 BMNU 2X & 正股 mNAV 核心防线对照矩阵', mxSub: '分页清爽浏览各 ETH 价位带，自动定位实盘所在页；点击任意单元格直接带入量化模型',
-    btnJumpLive: '🎯 跳至实盘页', btnLockPar: '📌 锁定 1.00x', mxStart: 'ETH 起始 ($)', mxEnd: 'ETH 终止 ($)', mxStep: 'ETH 间距', mxSpan: 'mNAV 区间', mxCustomEth: '自定义 ETH ($)', mxCustom: '自定义 mNAV',
+    btnJumpLive: '🎯 跳至实盘页', btnMxRange: '⚙️ 范围', btnLockPar: '📌 1.00x', mxStart: 'ETH 起始 ($)', mxEnd: 'ETH 终止 ($)', mxStep: 'ETH 间距', mxSpan: 'mNAV 区间', mxCustomEth: '自定义 ETH ($)', mxCustom: '自定义 mNAV',
     mxTarget: '显示标的', optBoth: 'BMNU 2X / BMNR 双显', optBmnuOnly: '仅 BMNU 2X', optBmnrOnly: '仅 BMNR 正股',
     mxFmt: '数值格式', optSingle: '单价中轴 ($X.XX)', optRange: '完整区间 ($X-$Y)', mxCustomTag: '🎯 自定义速览', btnSendQuant: '↗ 带入量化模型',
     btnPrev: '◀ 上一页', btnNext: '下一页 ▶', btnPrevMnav: '◀ 更低 mNAV', btnNextMnav: '更高 mNAV ▶', mxPerPage: '每页行数:', btnLivePage: '📍 定位实盘 ETH & mNAV', livePillLbl: '实时',
@@ -1483,7 +1589,7 @@ const I18N = {
     inCap: 'Planned Capital (RMB ⇌ USD)', curDual: 'Dual Currency', inCost: 'BMNU Entry Cost ($)', btnFillLive: 'Use Live', inEthTgt: 'Target ETH ($)',
     macroTitle: 'Macro ETH Scenarios × Selected mNAV — BMNR & BMNU 2X Payoff',
     mxTitle: '🎯 BMNU 2X & BMNR mNAV Core Defense Matrix', mxSub: 'Clean paginated price bands centered automatically on live ETH; click any cell to load into the Quant Model',
-    btnJumpLive: '🎯 Live ETH Page', btnLockPar: '📌 Lock 1.00x', mxStart: 'ETH Start ($)', mxEnd: 'ETH End ($)', mxStep: 'ETH Step', mxSpan: 'mNAV Band', mxCustomEth: 'Custom ETH ($)', mxCustom: 'Custom mNAV',
+    btnJumpLive: '🎯 Live ETH Page', btnMxRange: '⚙️ Range', btnLockPar: '📌 1.00x', mxStart: 'ETH Start ($)', mxEnd: 'ETH End ($)', mxStep: 'ETH Step', mxSpan: 'mNAV Band', mxCustomEth: 'Custom ETH ($)', mxCustom: 'Custom mNAV',
     mxTarget: 'Display', optBoth: 'BMNU 2X & BMNR', optBmnuOnly: 'BMNU 2X Only', optBmnrOnly: 'BMNR Only',
     mxFmt: 'Format', optSingle: 'Midpoint ($X.XX)', optRange: 'Full Range ($X-$Y)', mxCustomTag: '🎯 Custom Snapshot', btnSendQuant: '↗ Load in Quant',
     btnPrev: '◀ Prev', btnNext: 'Next ▶', btnPrevMnav: '◀ Lower mNAV', btnNextMnav: 'Higher mNAV ▶', mxPerPage: 'Rows / Page:', btnLivePage: '📍 Center Live ETH & mNAV', livePillLbl: 'Live',
@@ -1578,7 +1684,7 @@ const I18N = {
     inCap: 'Плановый капитал (RMB ⇌ USD)', curDual: 'Две валюты', inCost: 'Цена входа BMNU ($)', btnFillLive: 'Текущая', inEthTgt: 'Целевой ETH ($)',
     macroTitle: 'Макросценарии ETH × Выбранный mNAV — Итоговая доходность',
     mxTitle: '🎯 Матрица защитных уровней mNAV (BMNU 2X и BMNR)', mxSub: 'Удобная постраничная навигация с автопереходом на текущую цену ETH; клик по ячейке загружает её в модель',
-    btnJumpLive: '🎯 Стр. рынка', btnLockPar: '📌 1.00x Паритет', mxStart: 'ETH от ($)', mxEnd: 'ETH до ($)', mxStep: 'Шаг ETH', mxSpan: 'Диапазон mNAV', mxCustomEth: 'Свой ETH ($)', mxCustom: 'Свой mNAV',
+    btnJumpLive: '🎯 Стр. рынка', btnMxRange: '⚙️ Диапазон', btnLockPar: '📌 1.00x', mxStart: 'ETH от ($)', mxEnd: 'ETH до ($)', mxStep: 'Шаг ETH', mxSpan: 'Диапазон mNAV', mxCustomEth: 'Свой ETH ($)', mxCustom: 'Свой mNAV',
     mxTarget: 'Показать', optBoth: 'BMNU 2X и BMNR', optBmnuOnly: 'Только BMNU 2X', optBmnrOnly: 'Только BMNR',
     mxFmt: 'Формат', optSingle: 'Средняя ($X.XX)', optRange: 'Диапазон ($X-$Y)', mxCustomTag: '🎯 Свой расчёт', btnSendQuant: '↗ В квант-модель',
     btnPrev: '◀ Назад', btnNext: 'Вперёд ▶', btnPrevMnav: '◀ Ниже mNAV', btnNextMnav: 'Выше mNAV ▶', mxPerPage: 'Строк/стр:', btnLivePage: '📍 К рынку ETH и mNAV', livePillLbl: 'Рынок',
@@ -1729,7 +1835,8 @@ let isMnavLiveSync = false;
 let lastLiveMnavVal = 0.808;
 let isMatrixLiveSync = true;
 let isMatrixPaused = false;
-let isBtcLiveSync = false;
+let isBtcLiveSync = true;
+let THEME = 'light';
 let lastHeavyRenderMs = 0;
 let lastChartTickMs = 0;
 let isCrosshairHovering = false;
@@ -1794,9 +1901,46 @@ function updateMatrixActionTexts() {
   G('matrixLiveSyncBtn').className = isMatrixLiveSync ? 'act-btn is-live' : 'act-btn is-manual';
   G('matrixPauseBtn').textContent = isMatrixPaused ? T('mxResume') : T('mxPause');
   G('matrixPauseBtn').className = isMatrixPaused ? 'act-btn is-manual' : 'act-btn';
-  G('matrixStatusPill').textContent = isMatrixPaused ? T('mxStatusPaused') : T('mxStatusLive');
-  G('matrixStatusPill').className = isMatrixPaused ? 'pill-tag pill-amber' : 'pill-tag pill-emerald';
+  if (G('matrixStatusPill')) {
+    G('matrixStatusPill').textContent = isMatrixPaused ? T('mxStatusPaused') : T('mxStatusLive');
+    G('matrixStatusPill').className = isMatrixPaused ? 'pill-tag pill-amber' : 'pill-tag pill-emerald';
+  }
 }
+function toggleMxRangeDrawer() {
+  const el = G('mxRangeDrawer');
+  if (el) el.classList.toggle('open');
+}
+function getChartPalette() {
+  return THEME === 'dark'
+    ? { bg: '#111827', text: '#94a3b8', grid: '#1a2436', border: '#243147' }
+    : { bg: '#ffffff', text: '#64748b', grid: '#f1f5f9', border: '#e2e8f0' };
+}
+function applyChartTheme() {
+  const p = getChartPalette();
+  const opts = {
+    layout: { background: { color: p.bg }, textColor: p.text },
+    grid: { vertLines: { color: p.grid }, horzLines: { color: p.grid } },
+    rightPriceScale: { borderColor: p.border },
+    leftPriceScale: { borderColor: p.border },
+    timeScale: { borderColor: p.border }
+  };
+  [mainChart, kdjChart, ivHvChart].forEach(c => { if (c) try { c.applyOptions(opts); } catch (e) {} });
+}
+function applyTheme(t) {
+  THEME = t === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', THEME);
+  try { localStorage.setItem(STORAGE_PREFIX + 'theme', THEME); } catch (e) {}
+  const btn = G('themeToggleBtn');
+  if (btn) btn.textContent = THEME === 'dark' ? '☀️' : '🌙';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', THEME === 'dark' ? '#0b0f17' : '#ffffff');
+  applyChartTheme();
+}
+function toggleTheme() { applyTheme(THEME === 'dark' ? 'light' : 'dark'); }
+window.addEventListener('scroll', () => {
+  const b = G('backTopBtn');
+  if (b) b.classList.toggle('show', window.scrollY > 360);
+}, { passive: true });
 
 function renderWhitepaperStatic() {
   G('wpBody1').innerHTML = `<p style="margin-bottom:10px;">${T('wpP1')}</p><p style="margin-bottom:10px;">${T('wpP2')}</p><p>${T('wpP3')}</p>`;
@@ -1821,6 +1965,8 @@ function saveData() {
 }
 function loadSavedData() {
   try {
+    const savedTheme = localStorage.getItem(STORAGE_PREFIX + 'theme');
+    if (savedTheme === 'dark' || savedTheme === 'light') THEME = savedTheme;
     const savedLang = localStorage.getItem(STORAGE_PREFIX + 'lang');
     if (savedLang && I18N[savedLang]) LANG = savedLang;
     PERSIST_IDS.forEach(id => { const v = localStorage.getItem(STORAGE_PREFIX + id); if (v !== null && G(id)) G(id).value = v; });
@@ -2536,9 +2682,12 @@ function buildMatrix(scrollToLive = false) {
 
   // Update mNAV Pager Bar & Quick Band Pills
   const pTxt = `mNAV ${T('pageFmt')(matrixPage + 1, matrixTotalPages)} (${curSlice.tag})`;
-  G('mxPageInfo').textContent = pTxt; G('mxPageInfo2').textContent = pTxt;
-  G('mxPrevBtn').disabled = matrixPage === 0; G('mxPrevBtn2').disabled = matrixPage === 0;
-  G('mxNextBtn').disabled = matrixPage >= matrixTotalPages - 1; G('mxNextBtn2').disabled = matrixPage >= matrixTotalPages - 1;
+  if (G('mxPageInfo')) G('mxPageInfo').textContent = pTxt;
+  if (G('mxPageInfo2')) G('mxPageInfo2').textContent = pTxt;
+  if (G('mxPrevBtn')) G('mxPrevBtn').disabled = matrixPage === 0;
+  if (G('mxPrevBtn2')) G('mxPrevBtn2').disabled = matrixPage === 0;
+  if (G('mxNextBtn')) G('mxNextBtn').disabled = matrixPage >= matrixTotalPages - 1;
+  if (G('mxNextBtn2')) G('mxNextBtn2').disabled = matrixPage >= matrixTotalPages - 1;
   G('mxMnavPagePills').innerHTML = pageSlices.map((pg, idx) =>
     `<button class="act-btn${idx === matrixPage ? ' sel-dark' : ''}" onclick="setMatrixPage(${idx})">${pg.tag}</button>`
   ).join('');
@@ -2623,10 +2772,22 @@ function toggleBtcLiveSync() {
   buildBtcMatrix(isBtcLiveSync);
 }
 function changeBtcPage(d) { if (isBtcLiveSync) toggleBtcLiveSync(); btcPage += d; buildBtcMatrix(false); }
+function pickBtcEthCell(ep) {
+  isEthTgtSync = false;
+  G('ethTgtSyncBtn').className = 'act-btn is-manual'; updateManualButtonsText();
+  G('iEthTgt').value = Math.round(ep); G('sEthTgt').value = Math.round(ep);
+  if (G('customEthQuantInp')) G('customEthQuantInp').value = Math.round(ep);
+  switchTab('t-console');
+}
 function buildBtcMatrix(scroll = false) {
   const btcS = gN('mBtcS') || 40000, btcE = gN('mBtcE') || 300000, step = parseInt(G('mBtcStep').value) || 20000;
   const rmode = G('mRatioMode').value, fmt = G('mBtcFmt').value, customR = parseFloat(G('mCustomRatio').value);
   const curEth = gN('pEth'), curBtc = gN('pBtc'), fx = gN('pFx') || 6.66, liveR = curBtc > 0 ? curEth / curBtc : 0;
+  if (G('btcLiveSyncBtn')) {
+    G('btcLiveSyncBtn').textContent = isBtcLiveSync ? T('syncOn') : T('btnSyncLocate');
+    G('btcLiveSyncBtn').className = isBtcLiveSync ? 'act-btn is-live' : 'act-btn is-manual';
+  }
+  if (G('btcLocateAgainBtn')) G('btcLocateAgainBtn').style.display = isBtcLiveSync ? 'inline-flex' : 'none';
   const btcs = []; for (let b = btcS; b <= btcE && btcs.length < 300; b += step) btcs.push(b);
   let closestCol = null;
   if (curBtc > 0 && btcs.length) {
@@ -2638,17 +2799,21 @@ function buildBtcMatrix(scroll = false) {
   btcPage = Math.max(0, Math.min(maxP, btcPage));
   G('btcPageInfo').textContent = T('pageFmt')(btcPage + 1, maxP + 1);
   const pageBtcs = btcs.slice(btcPage * BTC_COLS_PER_PAGE, (btcPage + 1) * BTC_COLS_PER_PAGE);
-  let html = `<thead><tr><th>ETH/BTC</th>` + pageBtcs.map(b => `<th style="${isBtcLiveSync&&b===closestCol?'background:#fef3c7;color:#b45309;':''}">BTC $${(b/1000).toFixed(0)}K</th>`).join('') + `</tr></thead><tbody>`;
-  const ratios = (rmode === 'bear' ? ALL_RATIOS.filter(r => r[0] <= 0.05) : rmode === 'bull' ? ALL_RATIOS.filter(r => r[0] >= 0.05) : ALL_RATIOS).slice();
-  if (customR > 0) ratios.push([customR, `${customR} (★)`, '#eff6ff', '#1d4ed8', false]);
-  if (isBtcLiveSync && liveR > 0) ratios.push([liveR, `${liveR.toFixed(4)} (${T('liveTag')})`, '#d1fae5', '#047857', true]);
+  let html = `<thead><tr><th>ETH/BTC</th>` + pageBtcs.map(b => `<th class="${isBtcLiveSync&&b===closestCol?'btc-col-hl':''}">BTC $${(b/1000).toFixed(0)}K</th>`).join('') + `</tr></thead><tbody>`;
+  const ratios = (rmode === 'bear' ? ALL_RATIOS.filter(r => r[0] <= 0.05) : rmode === 'bull' ? ALL_RATIOS.filter(r => r[0] >= 0.05) : ALL_RATIOS).map(r => [r[0], r[1], 'std']);
+  if (customR > 0) ratios.push([customR, `${customR} (★)`, 'custom']);
+  if (isBtcLiveSync && liveR > 0) ratios.push([liveR, `${liveR.toFixed(4)} (${T('liveTag')})`, 'live']);
   ratios.sort((a, b) => a[0] - b[0]);
-  ratios.forEach(([r, lbl, bg, fg, isL]) => {
-    html += `<tr${isL?' id="btcLiveRatioRow"':''} style="background:${bg};"><td style="color:${fg};font-weight:800;">${lbl}</td>` +
+  ratios.forEach(([r, lbl, kind]) => {
+    const trCls = kind === 'live' ? 'btc-live-row' : kind === 'custom' ? 'btc-custom-row' : '';
+    const trId = kind === 'live' ? ' id="btcLiveRatioRow"' : '';
+    const tag = r <= 0.025 ? ' · 极低' : (Math.abs(r - 0.05) < 0.001 ? ' · 中枢' : (Math.abs(r - 0.08) < 0.001 ? ' · 牛市' : ''));
+    html += `<tr${trId}${trCls?` class="${trCls}"`:''}><td>${lbl}${kind==='std'&&LANG==='zh'?`<span style="font-size:10px;opacity:0.65;">${tag}</span>`:''}</td>` +
       pageBtcs.map(b => {
         const ep = Math.round(r * b), rp = Math.round(ep * fx);
         const txt = fmt === 'usd' ? `$${ep.toLocaleString()}` : fmt === 'rmb' ? `¥${rp.toLocaleString()}` : `$${ep.toLocaleString()}<br><span style="font-size:10px;opacity:0.7;">¥${rp.toLocaleString()}</span>`;
-        return `<td style="${isL&&isBtcLiveSync&&b===closestCol?'background:#059669;color:#fff;font-weight:900;':`color:${fg};`}">${txt}</td>`;
+        const hit = kind === 'live' && isBtcLiveSync && b === closestCol;
+        return `<td class="${hit?'btc-hit':(isBtcLiveSync&&b===closestCol&&kind==='std'?'btc-col-hl':'')}" onclick="pickBtcEthCell(${ep})">${txt}</td>`;
       }).join('') + `</tr>`;
   });
   G('matrixBtcTable').innerHTML = html + '</tbody>';
@@ -2962,15 +3127,30 @@ function updateReadout(r) {
   updateIndicatorLegends(String(r.t));
 }
 
+function updateChartFloatCard(r, show) {
+  const el = G('chartFloatCard'); if (!el) return;
+  if (!show || !r) { el.classList.remove('show'); return; }
+  const hVal = r.h != null ? r.h : r.m, lVal = r.l != null ? r.l : r.m, oVal = r.o != null ? r.o : r.m;
+  el.innerHTML = `<div style="font-weight:900;color:var(--text);margin-bottom:3px;border-bottom:1px solid var(--border-soft);padding-bottom:3px;">${r.lbl}</div>` +
+    `<div class="cfc-row"><span class="cfc-k">${T('roHigh')}</span><span class="cfc-v c-g">${hVal.toFixed(4)}×</span></div>` +
+    `<div class="cfc-row"><span class="cfc-k">${T('roLow')}</span><span class="cfc-v c-r">${lVal.toFixed(4)}×</span></div>` +
+    `<div class="cfc-row"><span class="cfc-k">${T('roClose')}</span><span class="cfc-v">${r.m.toFixed(4)}×</span></div>` +
+    `<div class="cfc-row"><span class="cfc-k">${T('roOpen')}</span><span class="cfc-v c-m">${oVal.toFixed(4)}×</span></div>` +
+    `<div class="cfc-row"><span class="cfc-k">${T('roDisc')}</span><span class="cfc-v ${r.d>=0?'c-r':'c-g'}">${fmtPct2(r.d)}</span></div>` +
+    `<div class="cfc-row"><span class="cfc-k">BMNR / ETH</span><span class="cfc-v">$${r.b.toFixed(2)} / $${Math.round(r.e).toLocaleString()}</span></div>`;
+  el.classList.add('show');
+}
+
 function initCharts() {
   if (typeof LightweightCharts === 'undefined') { setTimeout(initCharts, 400); return; }
+  const pal = getChartPalette();
   const el = G('mainChart'); el.innerHTML = '';
   mainChart = LightweightCharts.createChart(el, {
-    layout: { background: { color: '#ffffff' }, textColor: '#64748b', fontSize: 11 },
-    grid: { vertLines: { color: '#f1f5f9' }, horzLines: { color: '#f1f5f9' } },
-    leftPriceScale: { visible: false, borderColor: '#e2e8f0' },
-    rightPriceScale: { visible: true, borderColor: '#e2e8f0', minimumWidth: 64, scaleMargins: { top: 0.08, bottom: 0.06 } },
-    timeScale: { visible: !showKdjMaster, borderColor: '#e2e8f0', timeVisible: true, secondsVisible: false, tickMarkFormatter: formatBjtAxis },
+    layout: { background: { color: pal.bg }, textColor: pal.text, fontSize: 11, attributionLogo: false },
+    grid: { vertLines: { color: pal.grid }, horzLines: { color: pal.grid } },
+    leftPriceScale: { visible: false, borderColor: pal.border },
+    rightPriceScale: { visible: true, borderColor: pal.border, minimumWidth: 64, scaleMargins: { top: 0.08, bottom: 0.06 } },
+    timeScale: { visible: !showKdjMaster, borderColor: pal.border, timeVisible: true, secondsVisible: false, tickMarkFormatter: formatBjtAxis },
     localization: { timeFormatter: formatBjtAxis },
     crosshair: {
       mode: LightweightCharts.CrosshairMode.Normal,
@@ -2992,14 +3172,14 @@ function initCharts() {
   ratioCandleSeries = mainChart.addCandlestickSeries({ priceScaleId: 'right', visible: false, upColor: '#0891b2', downColor: '#e11d48', borderUpColor: '#0891b2', borderDownColor: '#e11d48', wickUpColor: '#0891b2', wickDownColor: '#e11d48', priceFormat: { type: 'price', precision: 5, minMove: 0.00001 } });
   mnavOverlaySeries = mainChart.addLineSeries({ priceScaleId: 'left', visible: false, color: '#7c3aed', lineWidth: 2, priceFormat: { type: 'price', precision: 3, minMove: 0.001 } });
 
-  // Synced KDJ(9,3,3) Sub-Chart (NO Volume!)
+  // Synced KDJ(9,3,3) Sub-Chart (NO Volume, NO duplicate TV watermark!)
   const kEl = G('kdjChart'); kEl.innerHTML = '';
   kdjChart = LightweightCharts.createChart(kEl, {
-    layout: { background: { color: '#ffffff' }, textColor: '#64748b', fontSize: 11 },
-    grid: { vertLines: { color: '#f1f5f9' }, horzLines: { color: '#f1f5f9' } },
+    layout: { background: { color: pal.bg }, textColor: pal.text, fontSize: 11, attributionLogo: false },
+    grid: { vertLines: { color: pal.grid }, horzLines: { color: pal.grid } },
     leftPriceScale: { visible: false },
-    rightPriceScale: { visible: true, borderColor: '#e2e8f0', minimumWidth: 64, scaleMargins: { top: 0.1, bottom: 0.1 } },
-    timeScale: { visible: true, borderColor: '#e2e8f0', timeVisible: true, secondsVisible: false, tickMarkFormatter: formatBjtAxis },
+    rightPriceScale: { visible: true, borderColor: pal.border, minimumWidth: 64, scaleMargins: { top: 0.1, bottom: 0.1 } },
+    timeScale: { visible: true, borderColor: pal.border, timeVisible: true, secondsVisible: false, tickMarkFormatter: formatBjtAxis },
     localization: { timeFormatter: formatBjtAxis },
     crosshair: {
       mode: LightweightCharts.CrosshairMode.Normal,
@@ -3035,6 +3215,7 @@ function initCharts() {
     const ch = activeBundleCache;
     if (!p || !p.time) {
       isCrosshairHovering = false;
+      updateChartFloatCard(null, false);
       if (ch && ch.details.length) {
         const lastKey = String(ch.details[ch.details.length - 1].t);
         updateReadout(detailMap.get(lastKey) || ch.details[ch.details.length - 1]);
@@ -3049,7 +3230,8 @@ function initCharts() {
     const key = normTimeKey(p.time);
     const lastKey = ch && ch.details.length ? String(ch.details[ch.details.length - 1].t) : '';
     isCrosshairHovering = (key !== lastKey);
-    const row = detailMap.get(key); if (row) updateReadout(row);
+    const row = detailMap.get(key);
+    if (row) { updateReadout(row); updateChartFloatCard(row, true); }
     const kv = kdjDataByTime.get(key);
     if (kdjChart && showKdjMaster && kdjKSeries && kv) {
       isSyncingCrosshair = true;
@@ -3062,6 +3244,7 @@ function initCharts() {
     const ch = activeBundleCache;
     if (!p || !p.time) {
       isCrosshairHovering = false;
+      updateChartFloatCard(null, false);
       if (ch && ch.details.length) {
         const lastKey = String(ch.details[ch.details.length - 1].t);
         updateReadout(detailMap.get(lastKey) || ch.details[ch.details.length - 1]);
@@ -3076,7 +3259,8 @@ function initCharts() {
     const key = normTimeKey(p.time);
     const lastKey = ch && ch.details.length ? String(ch.details[ch.details.length - 1].t) : '';
     isCrosshairHovering = (key !== lastKey);
-    const row = detailMap.get(key); if (row) updateReadout(row);
+    const row = detailMap.get(key);
+    if (row) { updateReadout(row); updateChartFloatCard(row, true); }
     const tgtSeries = currentMode === 'mnav' ? mnavCandleSeries : ratioCandleSeries;
     const tgtPrice = currentMode === 'mnav' ? (row ? row.m : null) : ratioByTime.get(key);
     if (mainChart && tgtSeries && tgtPrice != null && isFinite(tgtPrice)) {
@@ -3092,9 +3276,9 @@ function initCharts() {
 
   const ivEl = G('ivHvChart'); ivEl.innerHTML = '';
   ivHvChart = LightweightCharts.createChart(ivEl, {
-    layout: { background: { color: '#ffffff' }, textColor: '#64748b', fontSize: 11 },
-    grid: { vertLines: { color: '#f1f5f9' }, horzLines: { color: '#f1f5f9' } },
-    rightPriceScale: { borderColor: '#e2e8f0' }, timeScale: { borderColor: '#e2e8f0' }
+    layout: { background: { color: pal.bg }, textColor: pal.text, fontSize: 11, attributionLogo: false },
+    grid: { vertLines: { color: pal.grid }, horzLines: { color: pal.grid } },
+    rightPriceScale: { borderColor: pal.border }, timeScale: { borderColor: pal.border }
   });
   ivLineSeries = ivHvChart.addLineSeries({ color: '#10b981', lineWidth: 2.2, title: 'IV30 %' });
   hvLineSeries = ivHvChart.addLineSeries({ color: '#6366f1', lineWidth: 2.0, title: 'HV30 %' });
@@ -3599,6 +3783,7 @@ async function pollCloudSnapshot(isBoot = false) {
 // BOOTSTRAP
 // =========================================================
 loadSavedData();
+applyTheme(THEME);
 setLang(LANG);
 pollCloudSnapshot(true).then(() => {
   connectBinanceWS();
