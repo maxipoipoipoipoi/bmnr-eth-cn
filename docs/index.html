@@ -1374,8 +1374,79 @@
     </div>
   </section>
 
-  <!-- TAB 4: ETH / BTC RATIO MATRIX -->
+  <!-- TAB 4: ETH / BTC ALL-TIME K-LINE (EMA + KDJ) & RATIO MATRIX -->
   <section id="t-btc" class="pane">
+    <div class="card" id="ethBtcChartCard">
+      <div class="card-hdr">
+        <div>
+          <div class="card-title">
+            <span data-i18n="ebChartTitle">📊 ETH/BTC 全历史汇率走势图</span>
+            <a href="https://tw.tradingview.com/symbols/ETHBTC/?timeframe=ALL" target="_blank" rel="noopener" style="font-size:11px;font-weight:700;color:var(--blue);text-decoration:none;background:var(--blue-bg);border:1px solid var(--blue-bd);padding:1px 7px;border-radius:999px;">TradingView ↗</a>
+          </div>
+          <div class="card-sub" id="ebChartSubNote">--</div>
+        </div>
+        <div class="tf-bar-wrap">
+          <div class="seg-ctrl" id="ebTfPrimaryBar"></div>
+          <div class="pop-anchor">
+            <button class="act-btn" id="ebTfMoreBtn" onclick="toggleEbTfMoreMenu(event)">更多 ▾</button>
+            <div class="futu-popover" id="ebTfMoreMenu" onclick="event.stopPropagation()"></div>
+          </div>
+          <div class="ind-chip-bar">
+            <button class="ind-chip on" id="ebBtnToggleEma" onclick="toggleEmaMaster()"><span class="ind-dot"></span>EMA</button>
+            <div class="pop-anchor">
+              <button class="ind-chip" id="ebBtnEmaCfg" onclick="toggleEbEmaCfgMenu(event)" title="EMA 参数设置">⚙️</button>
+              <div class="futu-popover" id="ebEmaCfgMenu" style="min-width:255px;" onclick="event.stopPropagation()"></div>
+            </div>
+            <button class="ind-chip on-kdj" id="ebBtnToggleKdj" onclick="toggleKdjMaster()"><span class="ind-dot"></span>KDJ</button>
+            <button class="ind-chip on" id="ebBtnAnchors" onclick="toggleEbAnchors()" title="历史锚点线"><span class="ind-dot" style="background:#10b981;"></span><span data-i18n="ebAnchors">锚点线</span></button>
+          </div>
+        </div>
+      </div>
+
+      <div class="readout-bar mono">
+        <div class="ro-item"><span class="ro-k" data-i18n="roTime">时间(BJT)</span><span class="ro-v" id="ebRoTime">--</span></div>
+        <div class="ro-item"><span class="ro-k" data-i18n="ebHigh">最高</span><span class="ro-v c-g" id="ebRoHigh">--</span></div>
+        <div class="ro-item"><span class="ro-k" data-i18n="ebLow">最低</span><span class="ro-v c-r" id="ebRoLow">--</span></div>
+        <div class="ro-item"><span class="ro-k" data-i18n="ebClose">收盘</span><span class="ro-v" id="ebRoClose">--</span></div>
+        <div class="ro-item"><span class="ro-k" data-i18n="roOpen">开盘</span><span class="ro-v c-m" id="ebRoOpen">--</span></div>
+        <div class="ro-item"><span class="ro-k" data-i18n="ebChg">涨跌</span><span class="ro-v" id="ebRoChg">--%</span></div>
+        <div class="ro-item"><span class="ro-k" data-i18n="ebImpEth">折算ETH</span><span class="ro-v c-b" id="ebRoImpEth">$--</span></div>
+        <button class="act-btn is-blue" style="padding:3px 8px;font-size:11px;" onclick="applyEbRatioToMatrix()" data-i18n="ebApplyMx">📌 套入下方矩阵</button>
+      </div>
+
+      <div class="futu-chart-stack">
+        <div class="ind-legend-bar mono" id="ebEmaLegendBar">
+          <div class="ind-legend-vals" id="ebEmaLegendVals"><span class="c-m">EMA</span></div>
+          <span class="c-m" style="font-size:10.5px;">Binance ETHBTC · Live WS</span>
+        </div>
+        <div class="chart-stage">
+          <div class="chart-float-card mono" id="ebChartFloatCard"></div>
+          <div class="tv-chart-box" id="ethBtcMainChart"></div>
+        </div>
+        <div class="kdj-pane-wrap" id="ebKdjPaneWrap">
+          <div class="ind-legend-bar mono">
+            <div class="ind-legend-vals" id="ebKdjLegendVals">
+              <span style="color:var(--slate);font-weight:800;">KDJ(9,3,3)</span>
+              <span style="color:#2563eb;">K: --</span>
+              <span style="color:#f59e0b;">D: --</span>
+              <span style="color:#e11d48;">J: --</span>
+            </div>
+            <span class="c-m" style="font-size:10.5px;" data-i18n="kdjZoneHint">超买 80 · 超卖 20</span>
+          </div>
+          <div class="kdj-chart-box" id="ethBtcKdjChart"></div>
+        </div>
+      </div>
+
+      <div class="stats-strip mono">
+        <div class="stat-pill"><div class="stat-k" data-i18n="ebStCur">当前实盘 ETH/BTC</div><div class="stat-v" id="ebStCur">--</div><div class="stat-s" id="ebStCurSub">--</div></div>
+        <div class="stat-pill"><div class="stat-k" data-i18n="ebStHigh">区间最高</div><div class="stat-v c-g" id="ebStHigh">--</div><div class="stat-s" id="ebStHighDt">--</div></div>
+        <div class="stat-pill"><div class="stat-k" data-i18n="ebStLow">区间最低</div><div class="stat-v c-r" id="ebStLow">--</div><div class="stat-s" id="ebStLowDt">--</div></div>
+        <div class="stat-pill"><div class="stat-k" data-i18n="ebStAvg">区间均值</div><div class="stat-v" id="ebStAvg">--</div><div class="stat-s" id="ebStCount">--</div></div>
+        <div class="stat-pill"><div class="stat-k" data-i18n="ebStPct">历史区间分位</div><div class="stat-v c-b" id="ebStPct">--%</div><div class="stat-s" data-i18n="stPctSub">越低越接近区间底</div></div>
+        <div class="stat-pill"><div class="stat-k" data-i18n="ebStMeanEth">回归均值隐含 ETH</div><div class="stat-v c-p" id="ebStMeanEth">$--</div><div class="stat-s" id="ebStMeanSub">--</div></div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-hdr">
         <div>
@@ -1499,6 +1570,9 @@ const I18N = {
     btnPrev: '◀ 上一页', btnNext: '下一页 ▶', btnPrevMnav: '◀ 更低 mNAV', btnNextMnav: '更高 mNAV ▶', mxPerPage: '每页行数:', btnLivePage: '📍 定位实盘 ETH & mNAV', livePillLbl: '实时',
     lgLive: '翠绿：实盘 ETH × 实盘 mNAV', lgCustEth: '紫色：自定义 ETH 价格行', lgCust: '蓝色：自定义 / 1.00x 列', lgNear: '暖黄：最接近实盘 ETH', lgBand: '浅红：当前 mNAV 区间带', lgFloor: '浅绿：1.00x 价值地板',
     btcTitle: '📐 ETH/BTC 完整比值矩阵', btcSub: '结合 BTC 不同周期价格与历史 ETH/BTC 汇率中枢推演 ETH 价格', btnLocate: '🎯 再次定位', btnSyncLocate: '⚡ 同步现价定位',
+    ebChartTitle: '📊 ETH/BTC 全历史汇率 K 线走势图', ebAnchors: '锚点线', ebHigh: '最高', ebLow: '最低', ebClose: '收盘', ebChg: '涨跌', ebImpEth: '折算ETH', ebApplyMx: '📌 套入下方矩阵',
+    ebStCur: '当前实盘 ETH/BTC', ebStHigh: '区间最高', ebStLow: '区间最低', ebStAvg: '区间均值', ebStPct: '历史区间分位', ebStMeanEth: '回归均值隐含 ETH',
+    ebAllLbl: 'ALL周K',
     btcStart: 'BTC 起始 ($)', btcEnd: 'BTC 终止 ($)', btcStep: 'BTC 步长', btcPhase: '市场阶段', btcCustom: '自定义比值', btcCur: '显示货币',
     wpTitle1: '⚡ BMNU 2X 杠杆 ETF 核心量化模型与风控铁律', wpTag: '2X 杠杆引擎', wpTitle2: '📖 底层估值系数实盘测算与执行框架',
     footerTop: 'BMNR · BMNU 2X 机构量化终端 · Binance WebSocket 毫秒级币价流 + CNBC/Yahoo 全时段美股流 + CBOE 实盘期权链 + CoinMarketCap 恐慌贪婪指数',
@@ -1595,6 +1669,9 @@ const I18N = {
     btnPrev: '◀ Prev', btnNext: 'Next ▶', btnPrevMnav: '◀ Lower mNAV', btnNextMnav: 'Higher mNAV ▶', mxPerPage: 'Rows / Page:', btnLivePage: '📍 Center Live ETH & mNAV', livePillLbl: 'Live',
     lgLive: 'Emerald: Live ETH × Live mNAV', lgCustEth: 'Violet: Custom ETH Row', lgCust: 'Blue: Custom / 1.00x Col', lgNear: 'Amber: Nearest ETH', lgBand: 'Rose: Active mNAV Band', lgFloor: 'Green: 1.00x Floor',
     btcTitle: '📐 ETH/BTC Historical Ratio Matrix', btcSub: 'Project ETH prices across BTC cycle targets and historical ETH/BTC ratios', btnLocate: '🎯 Re-center', btnSyncLocate: '⚡ Sync Live Ratio',
+    ebChartTitle: '📊 ETH/BTC All-Time Ratio K-Line Chart', ebAnchors: 'Anchors', ebHigh: 'High', ebLow: 'Low', ebClose: 'Close', ebChg: 'Chg', ebImpEth: 'Implied ETH', ebApplyMx: '📌 Apply to Matrix',
+    ebStCur: 'Live ETH/BTC', ebStHigh: 'Period High', ebStLow: 'Period Low', ebStAvg: 'Period Mean', ebStPct: 'History Percentile', ebStMeanEth: 'Mean Reversion ETH',
+    ebAllLbl: 'ALL (1W)',
     btcStart: 'BTC Start ($)', btcEnd: 'BTC End ($)', btcStep: 'BTC Step', btcPhase: 'Regime', btcCustom: 'Custom Ratio', btcCur: 'Currency',
     wpTitle1: '⚡ BMNU 2X Leveraged ETF Quant Mechanics & Risk Rules', wpTag: '2X Engine', wpTitle2: '📖 Live mNAV Calibration & Behavioral Execution Bands',
     footerTop: 'BMNR · BMNU 2X Quant Terminal · Millisecond Binance WS + CNBC/Yahoo Full-Session Equities + Live CBOE Options + CoinMarketCap Fear & Greed',
@@ -1690,6 +1767,9 @@ const I18N = {
     btnPrev: '◀ Назад', btnNext: 'Вперёд ▶', btnPrevMnav: '◀ Ниже mNAV', btnNextMnav: 'Выше mNAV ▶', mxPerPage: 'Строк/стр:', btnLivePage: '📍 К рынку ETH и mNAV', livePillLbl: 'Рынок',
     lgLive: 'Изумруд: Рынок ETH × mNAV', lgCustEth: 'Фиолет.: Свой уровень ETH', lgCust: 'Синий: Свой / 1.00x', lgNear: 'Янтарь: Ближайший ETH', lgBand: 'Розовый: Текущая зона mNAV', lgFloor: 'Зелёный: Дно 1.00x',
     btcTitle: '📐 Матрица соотношения ETH/BTC', btcSub: 'Прогноз цены ETH при разных уровнях BTC и исторических курсах ETH/BTC', btnLocate: '🎯 К рынку', btnSyncLocate: '⚡ Привязка к рынку',
+    ebChartTitle: '📊 График курса ETH/BTC (вся история)', ebAnchors: 'Уровни', ebHigh: 'Макс', ebLow: 'Мин', ebClose: 'Закр', ebChg: 'Изм', ebImpEth: 'Расч. ETH', ebApplyMx: '📌 В матрицу',
+    ebStCur: 'Рынок ETH/BTC', ebStHigh: 'Максимум', ebStLow: 'Минимум', ebStAvg: 'Среднее', ebStPct: 'Перцентиль', ebStMeanEth: 'ETH к среднему',
+    ebAllLbl: 'ВСЕ (1Н)',
     btcStart: 'BTC от ($)', btcEnd: 'BTC до ($)', btcStep: 'Шаг BTC', btcPhase: 'Фаза', btcCustom: 'Свой курс', btcCur: 'Валюта',
     wpTitle1: '⚡ Квант-механика и риск-менеджмент BMNU 2X ETF', wpTag: 'Движок 2X', wpTitle2: '📖 Калибровка mNAV и поведенческие зоны действий',
     footerTop: 'BMNR · BMNU 2X Квант-Терминал · Binance WebSocket (мс) + CNBC/Yahoo Полные сессии акций + Опционы CBOE + Индекс страха CoinMarketCap',
@@ -1800,6 +1880,25 @@ let ratioByTime = new Map();
 let liveSecTicks = []; // { tSec, mnav, b, e, n }
 let ivHvChart = null, ivLineSeries = null, hvLineSeries = null;
 
+// Tab 4 ETH/BTC ALL-Time Chart State (same Futu EMA + KDJ engine!)
+let ebCurrentTf = '1W';
+let ebMainChart = null, ebCandleSeries = null, ebKdjChart = null, ebKdjK = null, ebKdjD = null, ebKdjJ = null;
+let ebEmaSeriesMap = {}, ebEmaByTime = new Map(), ebKdjByTime = new Map(), ebBarByTime = new Map();
+let ebAnchorLines = [];
+let ebShowAnchors = true;
+let ebActiveBars = [];
+let ebIsHovering = false;
+let ebSyncTime = false, ebSyncCross = false;
+let ebLiveSecTicks = []; // { tSec, r }
+let ebLastHoveredRatio = null;
+let ebPinnedTfs = ['5m', '15m', '1H', '4H', '1D', '1W', '1M'];
+const EB_TF_GROUPS = [
+  { key: 'tfGrpSec', items: ['5s', '15s', '30s'] },
+  { key: 'tfGrpMin', items: ['5m', '10m', '15m', '30m'] },
+  { key: 'tfGrpHr',  items: ['1H', '2H', '4H'] },
+  { key: 'tfGrpDay', items: ['1D', '1W', '1M', '1Q'] }
+];
+
 // Futu-style Timeframe Groups & Pinned Favorites
 const TF_GROUPS = [
   { key: 'tfGrpSec', items: ['5s', '15s', '30s'] },
@@ -1873,6 +1972,8 @@ function setLang(lang) {
   renderQuickMnavPills();
   renderTfToolbar();
   renderEmaCfgMenu();
+  renderEbTfToolbar();
+  if (ebMainChart) renderEthBtcTf(true);
   updateESTClock();
   renderStockBadges();
 
@@ -1924,7 +2025,7 @@ function applyChartTheme() {
     leftPriceScale: { borderColor: p.border },
     timeScale: { borderColor: p.border }
   };
-  [mainChart, kdjChart, ivHvChart].forEach(c => { if (c) try { c.applyOptions(opts); } catch (e) {} });
+  [mainChart, kdjChart, ivHvChart, ebMainChart, ebKdjChart].forEach(c => { if (c) try { c.applyOptions(opts); } catch (e) {} });
 }
 function applyTheme(t) {
   THEME = t === 'dark' ? 'dark' : 'light';
@@ -1972,6 +2073,8 @@ function loadSavedData() {
     PERSIST_IDS.forEach(id => { const v = localStorage.getItem(STORAGE_PREFIX + id); if (v !== null && G(id)) G(id).value = v; });
     const sp = localStorage.getItem(STORAGE_PREFIX + 'pinnedTfs');
     if (sp) { const arr = JSON.parse(sp); if (Array.isArray(arr) && arr.length) pinnedTfs = arr; }
+    const sep = localStorage.getItem(STORAGE_PREFIX + 'ebPinnedTfs');
+    if (sep) { const arr = JSON.parse(sep); if (Array.isArray(arr) && arr.length) ebPinnedTfs = arr; }
     const se = localStorage.getItem(STORAGE_PREFIX + 'emaCfg');
     if (se) { const arr = JSON.parse(se); if (Array.isArray(arr) && arr.length === DEFAULT_EMA_CFG.length) emaCfg = arr; }
     const smE = localStorage.getItem(STORAGE_PREFIX + 'showEma'); if (smE !== null) showEmaMaster = (smE === 'true');
@@ -2330,7 +2433,17 @@ function switchTab(id, btn) {
   }, 30);
   if (id === 't-console') runAll(false);
   if (id === 't-matrix') { buildMatrix(matrixAutoLocatePending); matrixAutoLocatePending = false; }
-  if (id === 't-btc') buildBtcMatrix(isBtcLiveSync);
+  if (id === 't-btc') {
+    buildBtcMatrix(isBtcLiveSync);
+    setTimeout(() => {
+      if (!ebMainChart) initEthBtcCharts();
+      else {
+        if (G('ethBtcMainChart') && G('ethBtcMainChart').clientWidth > 0) ebMainChart.applyOptions({ width: G('ethBtcMainChart').clientWidth });
+        if (ebKdjChart && showKdjMaster && G('ethBtcKdjChart') && G('ethBtcKdjChart').clientWidth > 0) ebKdjChart.applyOptions({ width: G('ethBtcKdjChart').clientWidth });
+        renderEthBtcTf(false);
+      }
+    }, 35);
+  }
 }
 
 // =========================================================
@@ -2501,6 +2614,10 @@ function runAll(fromAutoTick = false) {
   if (activeTab === 't-hist' && (!fromAutoTick || nowMs - lastChartTickMs > 500)) {
     syncLiveChartCandle(curMnav, curStk, eth, curNav);
     lastChartTickMs = nowMs;
+  }
+  if (eth > 0 && btc > 0 && (!fromAutoTick || nowMs - lastChartTickMs > 500)) {
+    syncLiveEthBtcCandle(eth / btc);
+    if (activeTab === 't-btc') lastChartTickMs = nowMs;
   }
 
   if (activeTab === 't-console' && canHeavy) {
@@ -2886,13 +3003,14 @@ function toggleEmaCfgMenu(ev) {
 function closeChartPopovers() {
   if (G('tfMoreMenu')) G('tfMoreMenu').classList.remove('open');
   if (G('emaCfgMenu')) G('emaCfgMenu').classList.remove('open');
+  if (G('ebTfMoreMenu')) G('ebTfMoreMenu').classList.remove('open');
+  if (G('ebEmaCfgMenu')) G('ebEmaCfgMenu').classList.remove('open');
 }
 document.addEventListener('click', closeChartPopovers);
 
 // --- Futu EMA Config Popover & Toggle ---
 function renderEmaCfgMenu() {
-  const el = G('emaCfgMenu'); if (!el) return;
-  el.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--border);">
+  const html = `<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--border);">
       <strong style="font-size:12px;">${T('emaCfgTitle')}</strong>
       <button class="act-btn" style="padding:2px 7px;font-size:11px;" onclick="resetEmaCfg()">${T('emaReset')}</button>
     </div>` +
@@ -2905,8 +3023,12 @@ function renderEmaCfgMenu() {
         </label>
         <input type="number" class="ema-p-inp mono" min="2" max="500" value="${c.period}" onchange="onEmaCfgChange(${idx}, 'period', this.value)"/>
       </div>`).join('');
+  if (G('emaCfgMenu')) G('emaCfgMenu').innerHTML = html;
+  if (G('ebEmaCfgMenu')) G('ebEmaCfgMenu').innerHTML = html;
   if (G('btnToggleEma')) G('btnToggleEma').classList.toggle('on', showEmaMaster);
   if (G('btnToggleKdj')) G('btnToggleKdj').classList.toggle('on-kdj', showKdjMaster);
+  if (G('ebBtnToggleEma')) G('ebBtnToggleEma').classList.toggle('on', showEmaMaster);
+  if (G('ebBtnToggleKdj')) G('ebBtnToggleKdj').classList.toggle('on-kdj', showKdjMaster);
 }
 function onEmaCfgChange(idx, key, val) {
   if (!emaCfg[idx]) return;
@@ -2915,25 +3037,31 @@ function onEmaCfgChange(idx, key, val) {
   try { localStorage.setItem(STORAGE_PREFIX + 'emaCfg', JSON.stringify(emaCfg)); } catch (e) {}
   renderEmaCfgMenu();
   renderActiveTf();
+  if (ebMainChart) renderEthBtcTf(true);
 }
 function resetEmaCfg() {
   emaCfg = DEFAULT_EMA_CFG.map(x => Object.assign({}, x));
   try { localStorage.setItem(STORAGE_PREFIX + 'emaCfg', JSON.stringify(emaCfg)); } catch (e) {}
   renderEmaCfgMenu();
   renderActiveTf();
+  if (ebMainChart) renderEthBtcTf(true);
 }
 function toggleEmaMaster() {
   showEmaMaster = !showEmaMaster;
   try { localStorage.setItem(STORAGE_PREFIX + 'showEma', String(showEmaMaster)); } catch (e) {}
   if (G('btnToggleEma')) G('btnToggleEma').classList.toggle('on', showEmaMaster);
+  if (G('ebBtnToggleEma')) G('ebBtnToggleEma').classList.toggle('on', showEmaMaster);
   renderActiveTf();
+  if (ebMainChart) renderEthBtcTf(true);
 }
 function toggleKdjMaster() {
   showKdjMaster = !showKdjMaster;
   try { localStorage.setItem(STORAGE_PREFIX + 'showKdj', String(showKdjMaster)); } catch (e) {}
   if (G('btnToggleKdj')) G('btnToggleKdj').classList.toggle('on-kdj', showKdjMaster);
+  if (G('ebBtnToggleKdj')) G('ebBtnToggleKdj').classList.toggle('on-kdj', showKdjMaster);
   applyKdjVisibility();
   renderActiveTf();
+  if (ebMainChart) renderEthBtcTf(true);
 }
 function applyKdjVisibility() {
   const wrap = G('kdjPaneWrap');
@@ -2941,6 +3069,12 @@ function applyKdjVisibility() {
   if (mainChart) mainChart.applyOptions({ timeScale: { visible: !showKdjMaster } });
   if (kdjChart && showKdjMaster && G('kdjChart')) {
     kdjChart.applyOptions({ width: G('kdjChart').clientWidth });
+  }
+  const ebWrap = G('ebKdjPaneWrap');
+  if (ebWrap) ebWrap.style.display = showKdjMaster ? 'flex' : 'none';
+  if (ebMainChart) ebMainChart.applyOptions({ timeScale: { visible: !showKdjMaster } });
+  if (ebKdjChart && showKdjMaster && G('ethBtcKdjChart') && G('ethBtcKdjChart').clientWidth > 0) {
+    ebKdjChart.applyOptions({ width: G('ethBtcKdjChart').clientWidth });
   }
 }
 
@@ -3774,9 +3908,426 @@ async function pollCloudSnapshot(isBoot = false) {
     G('footerSync').textContent = `Cloud Sync: ${DATA.updated_at_bjt}`;
 
     if (isBoot) { initCharts(); setVolWin('1Y'); }
-    else { renderActiveTf(); setVolWin(G('volWin1Y').classList.contains('active') ? '1Y' : '3M'); }
+    else { renderActiveTf(); setVolWin(G('volWin1Y').classList.contains('active') ? '1Y' : '3M'); if (ebMainChart) renderEthBtcTf(true); }
     runAll(!isBoot);
   } catch (e) {}
+}
+
+// =========================================================
+// TAB 4: ETH/BTC ALL-TIME FUTU-STYLE CHART (EMA + SYNCED KDJ)
+// =========================================================
+function ebTfLabel(tf) { return tf === '1W' ? T('ebAllLbl') : tfLabel(tf); }
+function renderEbTfToolbar() {
+  const bar = G('ebTfPrimaryBar'), moreBtn = G('ebTfMoreBtn'), menu = G('ebTfMoreMenu');
+  if (!bar || !moreBtn || !menu) return;
+  bar.innerHTML = ebPinnedTfs.map(tf =>
+    `<button class="seg-btn${tf === ebCurrentTf ? ' active' : ''}" data-ebtf="${tf}" onclick="setEbTf('${tf}')">${ebTfLabel(tf)}</button>`
+  ).join('');
+  const isCustom = !ebPinnedTfs.includes(ebCurrentTf);
+  moreBtn.textContent = isCustom ? `${ebTfLabel(ebCurrentTf)} ▾` : `${T('tfMore')} ▾`;
+  moreBtn.className = isCustom ? 'act-btn sel-dark' : 'act-btn';
+  menu.innerHTML = EB_TF_GROUPS.map(grp =>
+    `<div class="tf-grp-lbl">${T(grp.key)}</div>` +
+    grp.items.map(tf => {
+      const pin = ebPinnedTfs.includes(tf);
+      return `<div class="tf-opt-row${tf === ebCurrentTf ? ' active' : ''}" onclick="setEbTf('${tf}');closeChartPopovers();">
+        <span>${ebTfLabel(tf)}</span>
+        <button class="tf-star${pin ? ' pinned' : ''}" onclick="toggleEbPinTf('${tf}', event)" title="Pin / Unpin">★</button>
+      </div>`;
+    }).join('')
+  ).join('');
+}
+function toggleEbPinTf(tf, ev) {
+  if (ev) ev.stopPropagation();
+  const idx = ebPinnedTfs.indexOf(tf);
+  if (idx >= 0) { if (ebPinnedTfs.length > 2) ebPinnedTfs.splice(idx, 1); }
+  else {
+    const order = EB_TF_GROUPS.flatMap(g => g.items);
+    ebPinnedTfs.push(tf);
+    ebPinnedTfs.sort((a, b) => order.indexOf(a) - order.indexOf(b));
+  }
+  try { localStorage.setItem(STORAGE_PREFIX + 'ebPinnedTfs', JSON.stringify(ebPinnedTfs)); } catch (e) {}
+  renderEbTfToolbar();
+}
+function toggleEbTfMoreMenu(ev) {
+  if (ev) ev.stopPropagation();
+  if (G('ebEmaCfgMenu')) G('ebEmaCfgMenu').classList.remove('open');
+  if (G('ebTfMoreMenu')) G('ebTfMoreMenu').classList.toggle('open');
+}
+function toggleEbEmaCfgMenu(ev) {
+  if (ev) ev.stopPropagation();
+  if (G('ebTfMoreMenu')) G('ebTfMoreMenu').classList.remove('open');
+  if (G('ebEmaCfgMenu')) { renderEmaCfgMenu(); G('ebEmaCfgMenu').classList.toggle('open'); }
+}
+function setEbTf(tf) { ebCurrentTf = tf; renderEbTfToolbar(); renderEthBtcTf(false); }
+function toggleEbAnchors() {
+  ebShowAnchors = !ebShowAnchors;
+  if (G('ebBtnAnchors')) G('ebBtnAnchors').classList.toggle('on', ebShowAnchors);
+  applyEbAnchorLines();
+}
+function applyEbAnchorLines() {
+  if (!ebCandleSeries) return;
+  ebAnchorLines.forEach(ln => { try { ebCandleSeries.removePriceLine(ln); } catch (e) {} });
+  ebAnchorLines = [];
+  if (!ebShowAnchors) return;
+  const defs = [
+    { price: 0.080, color: '#a78bfa', title: '0.080 牛市' },
+    { price: 0.050, color: '#64748b', title: '0.050 中枢' },
+    { price: 0.020, color: '#10b981', title: '0.020 熊底' }
+  ];
+  defs.forEach(d => {
+    ebAnchorLines.push(ebCandleSeries.createPriceLine({
+      price: d.price, color: d.color, lineWidth: 1,
+      lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: d.title
+    }));
+  });
+}
+function unpackEbRows(raw) {
+  return (raw || []).map(r => ({ time: r[0], open: r[1], high: r[2], low: r[3], close: r[4] }));
+}
+function aggEbNumeric(bars, bucketSec) {
+  const map = new Map();
+  bars.forEach(b => {
+    const t = Number(b.time); if (!isFinite(t)) return;
+    const bk = Math.floor(t / bucketSec) * bucketSec;
+    if (!map.has(bk)) map.set(bk, { time: bk, open: b.open, high: b.high, low: b.low, close: b.close });
+    else { const c = map.get(bk); c.high = Math.max(c.high, b.high); c.low = Math.min(c.low, b.low); c.close = b.close; }
+  });
+  return Array.from(map.keys()).sort((a, b) => a - b).map(k => map.get(k));
+}
+function aggEbQuarter(bars) {
+  const map = new Map();
+  bars.forEach(b => {
+    const [yr, mo] = String(b.time).split('-'); if (!yr || !mo) return;
+    const qm = String(Math.floor((parseInt(mo, 10) - 1) / 3) * 3 + 1).padStart(2, '0');
+    const key = `${yr}-${qm}-01`;
+    if (!map.has(key)) map.set(key, { time: key, open: b.open, high: b.high, low: b.low, close: b.close });
+    else { const c = map.get(key); c.high = Math.max(c.high, b.high); c.low = Math.min(c.low, b.low); c.close = b.close; }
+  });
+  return Array.from(map.keys()).sort().map(k => map.get(k));
+}
+function buildEbLiveSecBars(secSize) {
+  const map = new Map();
+  ebLiveSecTicks.forEach(tk => {
+    const bk = Math.floor(tk.tSec / secSize) * secSize;
+    if (!map.has(bk)) map.set(bk, { time: bk, open: tk.r, high: tk.r, low: tk.r, close: tk.r });
+    else { const c = map.get(bk); c.high = Math.max(c.high, tk.r); c.low = Math.min(c.low, tk.r); c.close = tk.r; }
+  });
+  return Array.from(map.keys()).sort((a, b) => a - b).map(k => map.get(k));
+}
+function getEbBars(tf) {
+  const src = DATA && DATA.ethbtc_charts ? DATA.ethbtc_charts : null;
+  if (!src) return [];
+  if (tf === '5s' || tf === '15s' || tf === '30s') {
+    const lb = buildEbLiveSecBars(parseInt(tf, 10));
+    return lb.length ? lb : unpackEbRows(src['5m']);
+  }
+  if (src[tf] && src[tf].length) return unpackEbRows(src[tf]);
+  if (tf === '10m') return aggEbNumeric(unpackEbRows(src['5m']), 600);
+  if (tf === '30m') return aggEbNumeric(unpackEbRows(src['15m']), 1800);
+  if (tf === '2H') return aggEbNumeric(unpackEbRows(src['1H']), 7200);
+  if (tf === '4H') return aggEbNumeric(unpackEbRows(src['1H']), 14400);
+  if (tf === '1Q') return aggEbQuarter(unpackEbRows(src['1M'].length ? src['1M'] : src['1D']));
+  return unpackEbRows(src['1W']);
+}
+function formatEbAxis(time) {
+  if (typeof time === 'number') {
+    const showSec = ebCurrentTf === '5s' || ebCurrentTf === '15s' || ebCurrentTf === '30s';
+    const opts = { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false };
+    if (showSec) opts.second = '2-digit';
+    const parts = new Intl.DateTimeFormat('zh-CN', opts).formatToParts(new Date(time * 1000));
+    const g = t => (parts.find(p => p.type === t) || {}).value || '';
+    return showSec ? `${g('hour')}:${g('minute')}:${g('second')}` : `${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
+  }
+  return typeof time === 'string' ? time : (time && time.year ? `${time.year}-${String(time.month).padStart(2,'0')}-${String(time.day).padStart(2,'0')}` : '');
+}
+function updateEbReadout(bar, showFloat = false) {
+  if (!bar) return;
+  const key = normTimeKey(bar.time);
+  const lbl = formatEbAxis(bar.time);
+  const chg = bar.open > 0 ? ((bar.close - bar.open) / bar.open) * 100 : 0;
+  const curBtc = gN('pBtc') || 50000;
+  const impEth = Math.round(bar.close * curBtc);
+  ebLastHoveredRatio = bar.close;
+
+  G('ebRoTime').textContent = lbl;
+  G('ebRoHigh').textContent = bar.high.toFixed(5);
+  G('ebRoLow').textContent = bar.low.toFixed(5);
+  G('ebRoClose').textContent = bar.close.toFixed(5);
+  G('ebRoOpen').textContent = bar.open.toFixed(5);
+  G('ebRoChg').textContent = fmtPct2(chg); G('ebRoChg').className = `ro-v ${chg>=0?'c-g':'c-r'}`;
+  G('ebRoImpEth').textContent = `$${impEth.toLocaleString()}`;
+
+  const emaBar = G('ebEmaLegendBar'), emaEl = G('ebEmaLegendVals');
+  if (emaBar) emaBar.style.display = showEmaMaster ? 'flex' : 'none';
+  if (emaEl && showEmaMaster) {
+    const snap = ebEmaByTime.get(key) || {};
+    const items = emaCfg.filter(c => c.enabled).map(c => {
+      const v = snap[c.id];
+      return `<span style="color:${c.color};">EMA${c.period}: ${v != null ? v.toFixed(5) : '--'}</span>`;
+    });
+    emaEl.innerHTML = `<span class="c-m">EMA</span>${items.join('')}`;
+  }
+  const kdjEl = G('ebKdjLegendVals');
+  if (kdjEl && showKdjMaster) {
+    const kv = ebKdjByTime.get(key);
+    kdjEl.innerHTML = `<span style="color:var(--slate);font-weight:800;">KDJ(9,3,3)</span>` +
+      `<span style="color:#2563eb;">K: ${kv ? kv.k.toFixed(3) : '--'}</span>` +
+      `<span style="color:#f59e0b;">D: ${kv ? kv.d.toFixed(3) : '--'}</span>` +
+      `<span style="color:#e11d48;">J: ${kv ? kv.j.toFixed(3) : '--'}</span>`;
+  }
+  const fc = G('ebChartFloatCard');
+  if (fc) {
+    if (!showFloat) fc.classList.remove('show');
+    else {
+      fc.innerHTML = `<div style="font-weight:900;color:var(--text);margin-bottom:3px;border-bottom:1px solid var(--border-soft);padding-bottom:3px;">${lbl}</div>` +
+        `<div class="cfc-row"><span class="cfc-k">${T('ebHigh')}</span><span class="cfc-v c-g">${bar.high.toFixed(5)}</span></div>` +
+        `<div class="cfc-row"><span class="cfc-k">${T('ebLow')}</span><span class="cfc-v c-r">${bar.low.toFixed(5)}</span></div>` +
+        `<div class="cfc-row"><span class="cfc-k">${T('ebClose')}</span><span class="cfc-v">${bar.close.toFixed(5)}</span></div>` +
+        `<div class="cfc-row"><span class="cfc-k">${T('ebChg')}</span><span class="cfc-v ${chg>=0?'c-g':'c-r'}">${fmtPct2(chg)}</span></div>` +
+        `<div class="cfc-row"><span class="cfc-k">${T('ebImpEth')}</span><span class="cfc-v c-b">$${impEth.toLocaleString()}</span></div>`;
+      fc.classList.add('show');
+    }
+  }
+}
+function applyEbRatioToMatrix() {
+  if (!ebLastHoveredRatio || !isFinite(ebLastHoveredRatio)) return;
+  if (G('mCustomRatio')) {
+    G('mCustomRatio').value = ebLastHoveredRatio.toFixed(4);
+    saveData();
+    buildBtcMatrix(false);
+    const tbl = G('matrixBtcTable');
+    if (tbl) tbl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  }
+}
+function initEthBtcCharts() {
+  if (typeof LightweightCharts === 'undefined' || !G('ethBtcMainChart')) return;
+  const pal = getChartPalette();
+  const el = G('ethBtcMainChart'); el.innerHTML = '';
+  ebMainChart = LightweightCharts.createChart(el, {
+    layout: { background: { color: pal.bg }, textColor: pal.text, fontSize: 11, attributionLogo: false },
+    grid: { vertLines: { color: pal.grid }, horzLines: { color: pal.grid } },
+    leftPriceScale: { visible: false },
+    rightPriceScale: { visible: true, borderColor: pal.border, minimumWidth: 68, scaleMargins: { top: 0.08, bottom: 0.06 } },
+    timeScale: { visible: !showKdjMaster, borderColor: pal.border, timeVisible: true, secondsVisible: false, tickMarkFormatter: formatEbAxis },
+    localization: { timeFormatter: formatEbAxis },
+    crosshair: {
+      mode: LightweightCharts.CrosshairMode.Normal,
+      vertLine: { color: '#64748b', width: 1, style: LightweightCharts.LineStyle.Dashed, visible: true, labelVisible: true },
+      horzLine: { color: '#94a3b8', width: 1, style: LightweightCharts.LineStyle.Dashed, visible: true, labelVisible: true }
+    },
+    handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+    handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true }
+  });
+  ebCandleSeries = ebMainChart.addCandlestickSeries({
+    priceScaleId: 'right', upColor: '#10b981', downColor: '#e11d48',
+    borderUpColor: '#10b981', borderDownColor: '#e11d48',
+    wickUpColor: '#10b981', wickDownColor: '#e11d48',
+    priceFormat: { type: 'price', precision: 5, minMove: 0.00001 }
+  });
+  applyEbAnchorLines();
+  ebEmaSeriesMap = {};
+  emaCfg.forEach(c => {
+    ebEmaSeriesMap[c.id] = ebMainChart.addLineSeries({
+      priceScaleId: 'right', color: c.color, lineWidth: 1.5, visible: false,
+      lastValueVisible: false, priceLineVisible: false, crosshairMarkerVisible: false
+    });
+  });
+
+  const kEl = G('ethBtcKdjChart'); kEl.innerHTML = '';
+  ebKdjChart = LightweightCharts.createChart(kEl, {
+    layout: { background: { color: pal.bg }, textColor: pal.text, fontSize: 11, attributionLogo: false },
+    grid: { vertLines: { color: pal.grid }, horzLines: { color: pal.grid } },
+    leftPriceScale: { visible: false },
+    rightPriceScale: { visible: true, borderColor: pal.border, minimumWidth: 68, scaleMargins: { top: 0.1, bottom: 0.1 } },
+    timeScale: { visible: true, borderColor: pal.border, timeVisible: true, secondsVisible: false, tickMarkFormatter: formatEbAxis },
+    localization: { timeFormatter: formatEbAxis },
+    crosshair: {
+      mode: LightweightCharts.CrosshairMode.Normal,
+      vertLine: { color: '#64748b', width: 1, style: LightweightCharts.LineStyle.Dashed, visible: true, labelVisible: true },
+      horzLine: { color: '#94a3b8', width: 1, style: LightweightCharts.LineStyle.Dashed, visible: true, labelVisible: true }
+    },
+    handleScroll: { mouseWheel: true, pressedMouseMove: true, horzTouchDrag: true, vertTouchDrag: false },
+    handleScale: { pinch: true, mouseWheel: true, axisPressedMouseMove: true }
+  });
+  ebKdjK = ebKdjChart.addLineSeries({ color: '#2563eb', lineWidth: 1.6, lastValueVisible: false, priceLineVisible: false });
+  ebKdjD = ebKdjChart.addLineSeries({ color: '#f59e0b', lineWidth: 1.6, lastValueVisible: false, priceLineVisible: false });
+  ebKdjJ = ebKdjChart.addLineSeries({ color: '#e11d48', lineWidth: 1.6, lastValueVisible: false, priceLineVisible: false });
+  ebKdjK.createPriceLine({ price: 80, color: '#cbd5e1', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '' });
+  ebKdjK.createPriceLine({ price: 50, color: '#e2e8f0', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dotted, axisLabelVisible: false, title: '' });
+  ebKdjK.createPriceLine({ price: 20, color: '#cbd5e1', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '' });
+
+  ebMainChart.timeScale().subscribeVisibleLogicalRangeChange(range => {
+    if (ebSyncTime || !range || !ebKdjChart || !showKdjMaster) return;
+    ebSyncTime = true;
+    try { ebKdjChart.timeScale().setVisibleLogicalRange(range); } catch (e) {}
+    ebSyncTime = false;
+  });
+  ebKdjChart.timeScale().subscribeVisibleLogicalRangeChange(range => {
+    if (ebSyncTime || !range || !ebMainChart) return;
+    ebSyncTime = true;
+    try { ebMainChart.timeScale().setVisibleLogicalRange(range); } catch (e) {}
+    ebSyncTime = false;
+  });
+
+  const ebFromMain = p => {
+    if (ebSyncCross) return;
+    if (!p || !p.time) {
+      ebIsHovering = false;
+      if (ebActiveBars.length) updateEbReadout(ebActiveBars[ebActiveBars.length - 1], false);
+      if (ebKdjChart && showKdjMaster) { ebSyncCross = true; try { ebKdjChart.clearCrosshairPosition(); } catch (e) {} ebSyncCross = false; }
+      return;
+    }
+    const key = normTimeKey(p.time);
+    ebIsHovering = true;
+    const bar = ebBarByTime.get(key);
+    if (bar) updateEbReadout(bar, true);
+    const kv = ebKdjByTime.get(key);
+    if (ebKdjChart && showKdjMaster && ebKdjK && kv) {
+      ebSyncCross = true; try { ebKdjChart.setCrosshairPosition(kv.k, p.time, ebKdjK); } catch (e) {} ebSyncCross = false;
+    }
+  };
+  const ebFromKdj = p => {
+    if (ebSyncCross) return;
+    if (!p || !p.time) {
+      ebIsHovering = false;
+      if (ebActiveBars.length) updateEbReadout(ebActiveBars[ebActiveBars.length - 1], false);
+      if (ebMainChart) { ebSyncCross = true; try { ebMainChart.clearCrosshairPosition(); } catch (e) {} ebSyncCross = false; }
+      return;
+    }
+    const key = normTimeKey(p.time);
+    ebIsHovering = true;
+    const bar = ebBarByTime.get(key);
+    if (bar) {
+      updateEbReadout(bar, true);
+      if (ebMainChart && ebCandleSeries) {
+        ebSyncCross = true; try { ebMainChart.setCrosshairPosition(bar.close, p.time, ebCandleSeries); } catch (e) {} ebSyncCross = false;
+      }
+    }
+  };
+  ebMainChart.subscribeCrosshairMove(ebFromMain);
+  ebMainChart.subscribeClick(ebFromMain);
+  ebKdjChart.subscribeCrosshairMove(ebFromKdj);
+  ebKdjChart.subscribeClick(ebFromKdj);
+
+  new ResizeObserver(() => {
+    if (el.clientWidth > 0 && ebMainChart) ebMainChart.applyOptions({ width: el.clientWidth });
+    if (kEl.clientWidth > 0 && ebKdjChart && showKdjMaster) ebKdjChart.applyOptions({ width: kEl.clientWidth });
+  }).observe(el);
+
+  applyKdjVisibility();
+  renderEbTfToolbar();
+  renderEmaCfgMenu();
+  renderEthBtcTf(false);
+}
+function renderEthBtcTf(preserveRange = false) {
+  if (!DATA || !ebMainChart || !ebCandleSeries) return;
+  const bars = getEbBars(ebCurrentTf);
+  ebActiveBars = bars;
+  ebBarByTime = new Map();
+  bars.forEach(b => ebBarByTime.set(normTimeKey(b.time), b));
+
+  const showSec = ebCurrentTf === '5s' || ebCurrentTf === '15s' || ebCurrentTf === '30s';
+  ebMainChart.applyOptions({ timeScale: { secondsVisible: showSec, visible: !showKdjMaster } });
+  if (ebKdjChart) ebKdjChart.applyOptions({ timeScale: { secondsVisible: showSec } });
+  ebCandleSeries.setData(bars);
+
+  ebEmaByTime = new Map();
+  emaCfg.forEach(c => {
+    const ser = ebEmaSeriesMap[c.id]; if (!ser) return;
+    if (showEmaMaster && c.enabled && bars.length) {
+      const k = 2 / (c.period + 1); let prev = bars[0].close;
+      const pts = bars.map((b, i) => {
+        const v = i === 0 ? b.close : (b.close * k + prev * (1 - k)); prev = v;
+        return { time: b.time, value: Number(v.toFixed(6)) };
+      });
+      ser.applyOptions({ color: c.color, visible: true });
+      ser.setData(pts);
+      pts.forEach(pt => {
+        const key = normTimeKey(pt.time);
+        if (!ebEmaByTime.has(key)) ebEmaByTime.set(key, {});
+        ebEmaByTime.get(key)[c.id] = pt.value;
+      });
+    } else { ser.applyOptions({ visible: false }); ser.setData([]); }
+  });
+
+  ebKdjByTime = new Map();
+  if (ebKdjChart && ebKdjK && bars.length) {
+    const { kArr, dArr, jArr } = computeKdjSeries(bars, 9);
+    ebKdjK.setData(kArr); ebKdjD.setData(dArr); ebKdjJ.setData(jArr);
+    for (let i = 0; i < kArr.length; i++) {
+      ebKdjByTime.set(normTimeKey(kArr[i].time), { k: kArr[i].value, d: dArr[i].value, j: jArr[i].value });
+    }
+  }
+
+  ebMainChart.priceScale('right').applyOptions({ autoScale: true });
+  if (!preserveRange) {
+    ebSyncTime = true;
+    const total = bars.length;
+    if (total > 150 && (ebCurrentTf === '1D' || ebCurrentTf === '1H' || ebCurrentTf === '15m' || ebCurrentTf === '5m')) {
+      const r = { from: total - 130, to: total + 3 };
+      ebMainChart.timeScale().setVisibleLogicalRange(r);
+      if (ebKdjChart && showKdjMaster) ebKdjChart.timeScale().setVisibleLogicalRange(r);
+    } else {
+      // ALL-TIME fitContent for 1W / 1M / 1Q (2017 -> now!)
+      ebMainChart.timeScale().fitContent();
+      if (ebKdjChart && showKdjMaster) ebKdjChart.timeScale().fitContent();
+    }
+    ebSyncTime = false;
+  }
+
+  const tfLbl = ebCurrentTf === '1W' ? `${ebTfLabel('1W')} (2017–Now)` : ((T('tfNames') || {})[ebCurrentTf] || ebCurrentTf);
+  G('ebChartSubNote').textContent = `${tfLbl} ｜ Binance ETHBTC ｜ 0.020 / 0.050 / 0.080`;
+
+  if (bars.length) {
+    const last = bars[bars.length - 1];
+    updateEbReadout(last, false);
+    let hi = -Infinity, lo = Infinity, sum = 0, hiDt = '--', loDt = '--';
+    bars.forEach(b => {
+      if (b.high > hi) { hi = b.high; hiDt = formatEbAxis(b.time); }
+      if (b.low < lo) { lo = b.low; loDt = formatEbAxis(b.time); }
+      sum += b.close;
+    });
+    const avg = sum / bars.length;
+    const liveR = (gN('pEth') > 0 && gN('pBtc') > 0) ? (gN('pEth') / gN('pBtc')) : last.close;
+    const pct = hi > lo ? ((liveR - lo) / (hi - lo)) * 100 : 50;
+    const vsMean = avg > 0 ? ((liveR / avg) - 1) * 100 : 0;
+    const meanEth = Math.round(avg * (gN('pBtc') || 50000));
+    const upToMean = liveR > 0 ? ((avg / liveR) - 1) * 100 : 0;
+
+    G('ebStCur').textContent = liveR.toFixed(5);
+    G('ebStCurSub').textContent = `${vsMean>=0?'+':''}${vsMean.toFixed(1)}% vs Mean`;
+    G('ebStHigh').textContent = hi.toFixed(5); G('ebStHighDt').textContent = hiDt;
+    G('ebStLow').textContent = lo.toFixed(5); G('ebStLowDt').textContent = loDt;
+    G('ebStAvg').textContent = avg.toFixed(5); G('ebStCount').textContent = `${bars.length} bars`;
+    G('ebStPct').textContent = `${pct.toFixed(1)}%`;
+    G('ebStMeanEth').textContent = `$${meanEth.toLocaleString()}`;
+    G('ebStMeanSub').textContent = `${upToMean>=0?'+':''}${upToMean.toFixed(1)}% → ${avg.toFixed(4)}`;
+  }
+}
+function syncLiveEthBtcCandle(liveR) {
+  if (!liveR || !isFinite(liveR) || liveR <= 0) return;
+  const nowSec = Math.floor(Date.now() / 1000);
+  ebLiveSecTicks.push({ tSec: nowSec, r: Number(liveR.toFixed(6)) });
+  if (ebLiveSecTicks.length > 900) ebLiveSecTicks.shift();
+  if (activeTab !== 't-btc' || !ebMainChart || !ebCandleSeries || !ebActiveBars.length) return;
+  if (ebCurrentTf === '5s' || ebCurrentTf === '15s' || ebCurrentTf === '30s') {
+    if (ebLiveSecTicks.length >= 2) renderEthBtcTf(true);
+    return;
+  }
+  const base = ebActiveBars[ebActiveBars.length - 1];
+  const liveBar = {
+    time: base.time, open: base.open,
+    high: Number(Math.max(base.high, liveR).toFixed(6)),
+    low: Number(Math.min(base.low, liveR).toFixed(6)),
+    close: Number(liveR.toFixed(6))
+  };
+  try { ebCandleSeries.update(liveBar); } catch (e) {}
+  ebBarByTime.set(normTimeKey(liveBar.time), liveBar);
+  if (!ebIsHovering) {
+    updateEbReadout(liveBar, false);
+    if (G('ebStCur')) G('ebStCur').textContent = liveR.toFixed(5);
+  }
 }
 
 // =========================================================
