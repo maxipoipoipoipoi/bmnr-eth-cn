@@ -486,6 +486,28 @@ def get_other_assets_usd(treasury: dict) -> float:
     return float(aff) + float(treasury.get("cash_and_securities_usd", 0))
 
 
+def get_treasury_for_date(treasury: dict, date_str: str) -> dict:
+    """Point-in-time lookup: return the treasury snapshot active on date_str (YYYY-MM-DD) so updates never rewrite past bars."""
+    hist = treasury.get("history")
+    if not isinstance(hist, list) or not hist:
+        return treasury
+    ordered = sorted(
+        [h for h in hist if isinstance(h, dict) and h.get("effective_date")],
+        key=lambda x: str(x["effective_date"]),
+    )
+    if not ordered:
+        return treasury
+    chosen = ordered[0]
+    for entry in ordered:
+        if str(entry["effective_date"]) <= date_str:
+            chosen = entry
+        else:
+            break
+    merged = dict(treasury)
+    merged.update(chosen)
+    return merged
+
+
 def calc_rank_pctile(series_vals: list[float], current: float):
     if not series_vals:
         return 50.0, 50.0
@@ -547,15 +569,15 @@ def build_tf_bundle(bmnr_bars, eth_bars, treasury, btc_price, is_date_key=False,
         for eb in eth_bars:
             eth_map_day[datetime.fromtimestamp(eb["t"], tz=timezone.utc).strftime("%Y-%m-%d")] = eb
     eth_ts = np.array([eb["t"] for eb in eth_bars], dtype=np.int64)
+    et_tz = timezone(timedelta(hours=-5))
 
-    eth_held = treasury["eth_held"]
-    btc_held = treasury["btc_held"]
-    other_usd = get_other_assets_usd(treasury)
-    shares = treasury["shares_outstanding"]
-
-    def mnav_calc(b_px, e_px):
-        nav = eth_held * e_px + btc_held * btc_price + other_usd
-        return (shares * b_px) / nav if nav > 0 else 0.0, (nav / shares) if shares > 0 else 0.0
+    def mnav_calc(b_px, e_px, tr_snap):
+        eh = float(tr_snap["eth_held"])
+        bh = float(tr_snap["btc_held"])
+        oth = get_other_assets_usd(tr_snap)
+        sh = float(tr_snap["shares_outstanding"])
+        nav = eh * e_px + bh * btc_price + oth
+        return (sh * b_px) / nav if nav > 0 else 0.0, (nav / sh) if sh > 0 else 0.0
 
     mnav_ohlc, mnav_line, ratio_ohlc, details = [], [], [], []
     seen = set()
@@ -569,14 +591,15 @@ def build_tf_bundle(bmnr_bars, eth_bars, treasury, btc_price, is_date_key=False,
                 eb = eth_bars[idx]
             t_key = dk
             bjt_lbl = dk
+            bar_date_str = dk
         else:
             idx = int(np.argmin(np.abs(eth_ts - b["t"])))
             if abs(int(eth_ts[idx]) - b["t"]) > max_gap_sec:
                 continue
             eb = eth_bars[idx]
-            # Offset timestamp by +8h for Lightweight Charts axis display OR keep standard UTC unix & format BJT in tooltip!
             t_key = int(b["t"])
             bjt_lbl = datetime.fromtimestamp(b["t"], tz=BJT).strftime("%m-%d %H:%M")
+            bar_date_str = datetime.fromtimestamp(b["t"], tz=et_tz).strftime("%Y-%m-%d")
 
         if t_key in seen:
             continue
@@ -586,17 +609,19 @@ def build_tf_bundle(bmnr_bars, eth_bars, treasury, btc_price, is_date_key=False,
         if ec <= 0 or eo <= 0:
             continue
 
+        tr_bar = get_treasury_for_date(treasury, bar_date_str)
+
         # Ratio OHLC
         ro = b["o"] / eo
         rc = b["c"] / ec
         rh = max(ro, rc, b["h"] / ec)
         rl = min(ro, rc, b["l"] / ec)
 
-        # mNAV OHLC (open = b.o vs e.o, close = b.c vs e.c, high/low bounded cleanly using bar extrema)
-        mo, _ = mnav_calc(b["o"], eo)
-        mc, nav_sh = mnav_calc(b["c"], ec)
-        m_hi_cand, _ = mnav_calc(b["h"], ec)
-        m_lo_cand, _ = mnav_calc(b["l"], ec)
+        # mNAV OHLC using exact point-in-time treasury active on bar_date_str
+        mo, _ = mnav_calc(b["o"], eo, tr_bar)
+        mc, nav_sh = mnav_calc(b["c"], ec, tr_bar)
+        m_hi_cand, _ = mnav_calc(b["h"], ec, tr_bar)
+        m_lo_cand, _ = mnav_calc(b["l"], ec, tr_bar)
         mh = max(mo, mc, m_hi_cand)
         ml = min(mo, mc, m_lo_cand)
 
