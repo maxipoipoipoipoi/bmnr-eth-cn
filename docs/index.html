@@ -1008,7 +1008,6 @@
               <div class="futu-popover" id="emaCfgMenu" style="min-width:255px;" onclick="event.stopPropagation()"></div>
             </div>
             <button class="ind-chip on-kdj" id="btnToggleKdj" onclick="toggleKdjMaster()"><span class="ind-dot"></span>KDJ</button>
-            <button class="ind-chip on-sig" id="btnToggleSignals" onclick="toggleSignalMarkers()"><span class="ind-dot"></span><span data-i18n="btnSigMark">买点信号</span></button>
             <button class="ind-chip on" id="btnToggleMainAnchors" onclick="toggleMainAnchors()"><span class="ind-dot" style="background:#10b981;"></span><span data-i18n="ebAnchors">锚点线</span></button>
           </div>
         </div>
@@ -1446,7 +1445,6 @@
               <div class="futu-popover" id="ebEmaCfgMenu" style="min-width:255px;" onclick="event.stopPropagation()"></div>
             </div>
             <button class="ind-chip on-kdj" id="ebBtnToggleKdj" onclick="toggleKdjMaster()"><span class="ind-dot"></span>KDJ</button>
-            <button class="ind-chip on-sig" id="ebBtnSignals" onclick="toggleSignalMarkers()"><span class="ind-dot"></span><span data-i18n="btnSigMark">买点信号</span></button>
             <button class="ind-chip on" id="ebBtnAnchors" onclick="toggleEbAnchors()" title="历史锚点线"><span class="ind-dot" style="background:#10b981;"></span><span data-i18n="ebAnchors">锚点线</span></button>
           </div>
         </div>
@@ -1595,14 +1593,14 @@ const I18N = {
     tf15m: '15分', tf1H: '1小时', tf4H: '4小时', tf1D: '1天', tf1W: '1周',
     tfMore: '更多', tfGrpSec: '秒（实时采样）', tfGrpMin: '分', tfGrpHr: '小时', tfGrpDay: '日 / 周 / 月',
     kdjZoneHint: '超买 80 · 超卖 20', emaReset: '↺ 恢复默认', emaCfgTitle: 'EMA 均线样式与周期',
-    btnSigMark: '买点信号', btnSoundOn: '🔔 声音开', btnSoundOff: '🔕 声音关', btnNotifyOn: '📣 通知开', btnNotifyOff: '📣 通知关', btnSigGuide: '💡 指标说明',
-    sigStrongBuy: '强烈买点共振', sigBuyDip: '低估分批区', sigNeutral: '中性震荡', sigOverheat: '高位减仓预警',
-    sigGuideHtml: `<div style="font-weight:900;color:var(--text);margin-bottom:6px;">🎯 量化买卖点共振体系（0–100分）</div>
-      <div class="guide-item"><strong class="c-g">① 估值锚点 (+35分)</strong>：mNAV ≤ 0.78x（或 BMNR/ETH ≤ 0.0078 抄底底线）进入深度折价安全区；≤ 0.85x (+20分)。</div>
-      <div class="guide-item"><strong class="c-b">② 均线/紫线破位偏离 (+25分)</strong>：K线急跌并击穿 EMA30 下方 ≥ 4% 或触及 BOLL(20,2) 下轨（即你发现的“柱子跌落紫线见底”的严格数学版，缩放不漂移）。</div>
+    btnSigMark: '信号标记', btnSoundOn: '🔔 声音开', btnSoundOff: '🔕 声音关', btnNotifyOn: '📣 通知开', btnNotifyOff: '📣 通知关', btnSigGuide: '💡 指标说明',
+    sigStrongBuy: '深度低估共振', sigBuyDip: '折价观察区', sigNeutral: '中性震荡', sigOverheat: '高位溢价预警',
+    sigGuideHtml: `<div style="font-weight:900;color:var(--text);margin-bottom:6px;">🎯 量化低估共振体系（0–100分）</div>
+      <div class="guide-item"><strong class="c-g">① 估值锚点 (+35分)</strong>：mNAV ≤ 0.78x（或 BMNR/ETH ≤ 0.0078 底线）进入深度折价区；≤ 0.85x (+20分)。</div>
+      <div class="guide-item"><strong class="c-b">② 均线/下轨偏离 (+25分)</strong>：K线急跌至 EMA30 下方 ≥ 4% 或触及 BOLL(20,2) 下轨（不受双轴缩放漂移影响）。</div>
       <div class="guide-item"><strong class="c-p">③ KDJ(9,3,3) 动量反转 (+25分)</strong>：J ≤ 12 极度超卖，或 K 在 38 下方上穿 D 形成低位金叉。</div>
-      <div class="guide-item"><strong class="c-o">④ 逆向恐慌情绪 (+15分)</strong>：CMC 恐慌指数 ≤ 25（极度恐慌）叠加底背离共振。</div>
-      <div class="guide-item"><strong>图上箭头</strong>：<span class="c-g">▲ 抄底 / ▲ 买</span> = 底部共振买点；<span class="c-r">▼ 减仓</span> = mNAV 溢价 + KDJ 高位超买死叉。打开「声音」与「通知」即可在触发 ≥70 分或跌破预警 mNAV 时实时提醒。</div>`,
+      <div class="guide-item"><strong class="c-o">④ 逆向恐慌情绪 (+15分)</strong>：CMC 恐慌指数 ≤ 25（极度恐慌）叠加底部共振。</div>
+      <div class="guide-item"><strong>提醒方式</strong>：打开「声音」与「通知」即可在评分 ≥70 分或跌破预警 mNAV 时实时响铃与弹窗提醒。</div>`,
     tfLabels: { '5s':'5秒', '15s':'15秒', '30s':'30秒', '1m':'1分', '3m':'3分', '5m':'5分', '10m':'10分', '15m':'15分', '30m':'30分', '1H':'1小时', '2H':'2小时', '4H':'4小时', '1D':'日K', '1W':'周K', '1M':'月K', '1Q':'季K' },
     roTime: '时间(BJT)', roHigh: '最高 mNAV', roLow: '最低 mNAV', roClose: '收盘 mNAV', roOpen: '开盘', roDisc: '折溢价', roNav: '每股NAV',
     thHighMnav: '最高 mNAV', thLowMnav: '最低 mNAV', thCloseMnav: '收盘 mNAV',
@@ -3923,7 +3921,7 @@ function renderActiveTf(preserveRange = false) {
     }
     const sig = buildMainSignals(kdjSrc, ohlc, kdjObj);
     const activeSer = currentMode === 'mnav' ? mnavCandleSeries : ratioCandleSeries;
-    activeSer.setMarkers(showSignalMarkers ? sig.markers : []);
+    activeSer.setMarkers([]);
     renderMainSignalRadar(sig);
   }
   renderSignalUiState();
@@ -4639,7 +4637,7 @@ function renderEthBtcTf(preserveRange = false) {
       ebKdjByTime.set(normTimeKey(kdjObj.kArr[i].time), { k: kdjObj.kArr[i].value, d: kdjObj.dArr[i].value, j: kdjObj.jArr[i].value });
     }
     const ebSig = buildEbSignals(bars, kdjObj);
-    ebCandleSeries.setMarkers(showSignalMarkers ? ebSig.markers : []);
+    ebCandleSeries.setMarkers([]);
     const ebBar = G('ebSignalRadarBar'), ebBadge = G('ebSigBadge'), ebFac = G('ebSigFactors');
     if (ebBar && ebBadge && ebFac) {
       ebBar.className = `signal-radar${ebSig.status==='buy'?' sig-buy':ebSig.status==='watch'?' sig-watch':ebSig.status==='sell'?' sig-sell':''}`;
