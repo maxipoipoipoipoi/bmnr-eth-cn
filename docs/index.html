@@ -406,6 +406,49 @@
   .guide-pop { min-width: 300px; max-width: 360px; font-size: 12px; line-height: 1.65; color: var(--slate); }
   .guide-item { padding: 6px 0; border-bottom: 1px solid var(--border-soft); }
   .guide-item:last-child { border-bottom: none; }
+  .pa-pop { min-width: 325px; max-width: 370px; }
+  .pa-row {
+    display: grid; grid-template-columns: 74px 1fr 1fr; gap: 6px; align-items: center;
+    padding: 5px 0; border-bottom: 1px solid var(--border-soft); font-size: 11.5px; font-weight: 700;
+  }
+  .pa-row:last-child { border-bottom: none; }
+  .pa-inp {
+    width: 100%; background: var(--subtle); border: 1px solid var(--border); border-radius: 7px;
+    padding: 4px 6px; font-size: 11.5px; font-weight: 800; color: var(--text); outline: none;
+  }
+  .pa-inp:focus { border-color: var(--blue); }
+  .toast-stack {
+    position: fixed; top: 62px; right: 16px; z-index: 120;
+    display: flex; flex-direction: column; gap: 8px; max-width: 340px; pointer-events: none;
+  }
+  .toast-card {
+    pointer-events: auto; background: var(--surface); border: 1.5px solid var(--emerald-bd);
+    border-left: 4px solid #10b981; border-radius: 12px; padding: 10px 12px;
+    box-shadow: 0 10px 28px rgba(15, 23, 42, 0.22);
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 8px;
+    font-size: 12px; font-weight: 700; color: var(--text); animation: toastIn 0.2s ease-out;
+  }
+  .toast-card.is-hi { border-color: var(--rose-bd); border-left-color: #e11d48; }
+  @keyframes toastIn { from { opacity: 0; transform: translateX(18px); } to { opacity: 1; transform: translateX(0); } }
+  .drill-backdrop {
+    display: none; position: fixed; inset: 0; z-index: 110;
+    background: rgba(11, 15, 23, 0.62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+    align-items: center; justify-content: center; padding: 16px;
+  }
+  .drill-backdrop.open { display: flex; }
+  .drill-modal {
+    width: 100%; max-width: 1040px; max-height: 90vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border); border-radius: 18px;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.35);
+    padding: 16px 18px; display: flex; flex-direction: column; gap: 11px;
+  }
+  .drill-chart-box { width: 100%; height: 340px; position: relative; border: 1px solid var(--border); border-radius: 12px; overflow: hidden; background: var(--surface); }
+  .drill-empty {
+    position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center;
+    gap: 6px; padding: 20px; text-align: center; color: var(--muted); font-size: 12.5px; font-weight: 700;
+    background: var(--surface); z-index: 5;
+  }
+  .drill-empty.show { display: flex; }
 
   .stats-strip { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; }
   .stat-pill { background: var(--subtle); border: 1px solid var(--border-soft); border-radius: 11px; padding: 9px 12px; display: flex; flex-direction: column; gap: 2px; }
@@ -1012,7 +1055,7 @@
               <div class="futu-popover" id="emaCfgMenu" style="min-width:255px;" onclick="event.stopPropagation()"></div>
             </div>
             <button class="ind-chip on-kdj" id="btnToggleKdj" onclick="toggleKdjMaster()"><span class="ind-dot"></span>KDJ</button>
-            <button class="ind-chip on-sig" id="btnToggleSignals" onclick="toggleSignalMarkers()"><span class="ind-dot"></span><span data-i18n="btnSigMark">拐点提示</span></button>
+            <button class="ind-chip on-sig" id="btnToggleSignals" onclick="toggleSignalMarkers()"><span class="ind-dot"></span><span data-i18n="btnSigMark">买卖提示</span></button>
             <button class="ind-chip on" id="btnToggleMainAnchors" onclick="toggleMainAnchors()"><span class="ind-dot" style="background:#10b981;"></span><span data-i18n="ebAnchors">锚点线</span></button>
           </div>
         </div>
@@ -1025,6 +1068,10 @@
           <div class="sig-factors mono" id="sigRadarFactors">--</div>
         </div>
         <div class="sig-actions">
+          <div class="pop-anchor">
+            <button class="act-btn is-violet" id="btnPriceAlerts" onclick="togglePriceAlertPop(event)">⏰ 价格提醒</button>
+            <div class="futu-popover pa-pop" id="priceAlertPop" onclick="event.stopPropagation()"></div>
+          </div>
           <button class="act-btn" id="btnSoundAlert" onclick="toggleSoundAlert()" data-i18n="btnSoundOff">🔕 声音关</button>
           <button class="act-btn" id="btnBrowserNotify" onclick="toggleBrowserNotify()" data-i18n="btnNotifyOff">📣 通知关</button>
           <div class="pop-anchor">
@@ -1044,6 +1091,7 @@
         <div class="ro-item"><span class="ro-k">BMNR</span><span class="ro-v c-c" id="roBmnr">$--</span></div>
         <div class="ro-item"><span class="ro-k">ETH</span><span class="ro-v c-b" id="roEth">$--</span></div>
         <div class="ro-item"><span class="ro-k" data-i18n="roNav">每股NAV</span><span class="ro-v" id="roNav">$--</span></div>
+        <button class="act-btn is-blue" id="btnMainDayDrill" style="padding:2px 8px;font-size:11px;" onclick="openDayDrill('bmnr', lastSelectedMainDate)" data-i18n="btnDayDrill">🔍 当日全天走势</button>
       </div>
 
       <div class="futu-chart-stack">
@@ -1450,7 +1498,7 @@
               <div class="futu-popover" id="ebEmaCfgMenu" style="min-width:255px;" onclick="event.stopPropagation()"></div>
             </div>
             <button class="ind-chip on-kdj" id="ebBtnToggleKdj" onclick="toggleKdjMaster()"><span class="ind-dot"></span>KDJ</button>
-            <button class="ind-chip on-sig" id="ebBtnSignals" onclick="toggleSignalMarkers()"><span class="ind-dot"></span><span data-i18n="btnSigMark">拐点提示</span></button>
+            <button class="ind-chip on-sig" id="ebBtnSignals" onclick="toggleSignalMarkers()"><span class="ind-dot"></span><span data-i18n="btnSigMark">买卖提示</span></button>
             <button class="ind-chip on" id="ebBtnAnchors" onclick="toggleEbAnchors()" title="历史锚点线"><span class="ind-dot" style="background:#10b981;"></span><span data-i18n="ebAnchors">锚点线</span></button>
           </div>
         </div>
@@ -1462,6 +1510,7 @@
           <div class="sig-factors mono" id="ebSigFactors">--</div>
         </div>
         <div class="sig-actions">
+          <button class="act-btn is-violet" id="ebBtnPriceAlerts" onclick="openPriceAlertFromEb()" data-i18n="btnPriceAl">⏰ 价格提醒</button>
           <button class="act-btn is-blue" style="padding:3px 8px;font-size:11px;" onclick="applyEbRatioToMatrix()" data-i18n="ebApplyMx">📌 套入下方矩阵</button>
         </div>
       </div>
@@ -1474,7 +1523,7 @@
         <div class="ro-item"><span class="ro-k" data-i18n="roOpen">开盘</span><span class="ro-v c-m" id="ebRoOpen">--</span></div>
         <div class="ro-item"><span class="ro-k" data-i18n="ebChg">涨跌</span><span class="ro-v" id="ebRoChg">--%</span></div>
         <div class="ro-item"><span class="ro-k" data-i18n="ebImpEth">折算ETH</span><span class="ro-v c-b" id="ebRoImpEth">$--</span></div>
-        <button class="act-btn is-blue" style="padding:3px 8px;font-size:11px;" onclick="applyEbRatioToMatrix()" data-i18n="ebApplyMx">📌 套入下方矩阵</button>
+        <button class="act-btn is-blue" id="btnEbDayDrill" style="padding:2px 8px;font-size:11px;" onclick="openDayDrill('ethbtc', lastSelectedEbDate)" data-i18n="btnDayDrill">🔍 当日全天走势</button>
       </div>
 
       <div class="futu-chart-stack">
@@ -1566,6 +1615,39 @@
 
 <button class="back-top-btn" id="backTopBtn" onclick="window.scrollTo({top:0,behavior:'smooth'})" title="Top">↑</button>
 
+<!-- LIVE PRICE ALERT TOAST STACK -->
+<div class="toast-stack" id="alertToastStack"></div>
+
+<!-- FUTU-STYLE SINGLE-DAY FULL INTRADAY DRILL-DOWN MODAL -->
+<div class="drill-backdrop" id="dayDrillModal" onclick="if(event.target===this)closeDayDrill()">
+  <div class="drill-modal" onclick="event.stopPropagation()">
+    <div class="card-hdr">
+      <div>
+        <div class="card-title" id="drillTitle">--</div>
+        <div class="card-sub mono" id="drillSub">--</div>
+      </div>
+      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+        <button class="act-btn" onclick="stepDayDrill(-1)" data-i18n="btnPrevDay">◀ 前一日</button>
+        <button class="act-btn" onclick="stepDayDrill(1)" data-i18n="btnNextDay">后一日 ▶</button>
+        <div class="seg-ctrl">
+          <button class="seg-btn mode-active" id="drillModeArea" onclick="setDayDrillStyle('area')" data-i18n="drillArea">分时线</button>
+          <button class="seg-btn" id="drillModeCandle" onclick="setDayDrillStyle('candle')" data-i18n="drillCandle">K线</button>
+        </div>
+        <div class="seg-ctrl" id="drillEbIntWrap" style="display:none;">
+          <button class="seg-btn" id="drillInt5m" onclick="setDayDrillEbInt('5m')">5分</button>
+          <button class="seg-btn active" id="drillInt15m" onclick="setDayDrillEbInt('15m')">15分</button>
+        </div>
+        <button class="act-btn" onclick="closeDayDrill()">✕</button>
+      </div>
+    </div>
+    <div class="readout-bar mono" id="drillReadoutBar">--</div>
+    <div class="drill-chart-box">
+      <div class="drill-empty" id="drillEmptyState"></div>
+      <div id="dayDrillChart" style="width:100%;height:100%;"></div>
+    </div>
+  </div>
+</div>
+
 <script>
 // =========================================================
 // TRILINGUAL I18N DICTIONARY (ZH / EN / RU)
@@ -1601,14 +1683,15 @@ const I18N = {
     tf15m: '15分', tf1H: '1小时', tf4H: '4小时', tf1D: '1天', tf1W: '1周',
     tfMore: '更多', tfGrpSec: '秒（实时采样）', tfGrpMin: '分', tfGrpHr: '小时', tfGrpDay: '日 / 周 / 月',
     kdjZoneHint: '超买 80 · 超卖 20', emaReset: '↺ 恢复默认', emaCfgTitle: 'EMA 均线样式与周期',
-    btnSigMark: '拐点提示', btnSoundOn: '🔔 声音开', btnSoundOff: '🔕 声音关', btnNotifyOn: '📣 通知开', btnNotifyOff: '📣 通知关', btnSigGuide: '💡 指标说明',
+    btnSigMark: '买卖提示', btnPriceAl: '⏰ 价格提醒', btnDayDrill: '🔍 当日全天走势', btnPrevDay: '◀ 前一日', btnNextDay: '后一日 ▶', drillArea: '分时线', drillCandle: 'K线',
+    btnSoundOn: '🔔 声音开', btnSoundOff: '🔕 声音关', btnNotifyOn: '📣 通知开', btnNotifyOff: '📣 通知关', btnSigGuide: '💡 指标说明',
     sigStrongBuy: '低估买点共振', sigBuyDip: '折价观察区', sigNeutral: '中性震荡', sigOverheat: '高位卖出预警',
     sigBuyLbl: '买点分', sigSellLbl: '卖出分', sigDotBuy: '🟢 底部共振（低估买点）', sigDotSell: '🔴 顶部预警（高位卖出）',
-    sigGuideHtml: `<div style="font-weight:900;color:var(--text);margin-bottom:6px;">🎯 双向买卖点共振指标（无文字纯圆点）</div>
-      <div class="guide-item"><strong class="c-g">● 绿圆点（底部买点提示）</strong>：mNAV 深度折价（≤ 0.78×）+ 跌破 EMA30/布林下轨 + KDJ J ≤ 12 或低位金叉共振。</div>
-      <div class="guide-item"><strong class="c-r">● 红圆点（高位卖出提示）</strong>：mNAV 溢价偏高（≥ 1.02×/1.20×）+ 远离 EMA30/触及布林上轨 + KDJ J ≥ 88 或高位死叉共振。</div>
-      <div class="guide-item"><strong class="c-b">悬停查看明细</strong>：柱子上不堆文字，鼠标/手指点到带圆点的 K 线，悬浮卡自动给出当日买卖点诊断。</div>
-      <div class="guide-item"><strong>双向实时提醒</strong>：打开「声音」或「通知」，无论是买点共振还是卖出预警都会第一时间响铃弹窗。</div>`,
+    sigGuideHtml: `<div style="font-weight:900;color:var(--text);margin-bottom:6px;">🎯 双向买卖点共振指标 + 价格提醒</div>
+      <div class="guide-item"><strong class="c-g">▲ 抄底 / 买入（可一键开关）</strong>：mNAV 深度折价（≤ 0.78×）+ 跌破 EMA30/布林下轨 + KDJ J ≤ 12 或低位金叉共振。</div>
+      <div class="guide-item"><strong class="c-r">▼ 卖出（可一键开关）</strong>：mNAV 溢价偏高（≥ 1.02×/1.20×）+ 高于 EMA30/布林上轨 + KDJ J ≥ 88 或高位死叉共振。</div>
+      <div class="guide-item"><strong class="c-p">⏰ 价格提醒（独立于指标）</strong>：可自定义 BMNR / BMNU / ETH / BTC / mNAV / ETH/BTC 任意低价或高价，毫秒实盘触达立刻弹窗+响铃。</div>
+      <div class="guide-item"><strong class="c-b">🔍 单日全天走势</strong>：在「日K」模式下直接点击任意一根日K柱（或点「当日全天走势」），像富途牛牛一样查看那一整天的分时与分钟K线。</div>`,
     tfLabels: { '5s':'5秒', '15s':'15秒', '30s':'30秒', '1m':'1分', '3m':'3分', '5m':'5分', '10m':'10分', '15m':'15分', '30m':'30分', '1H':'1小时', '2H':'2小时', '4H':'4小时', '1D':'日K', '1W':'周K', '1M':'月K', '1Q':'季K' },
     roTime: '时间(BJT)', roHigh: '最高 mNAV', roLow: '最低 mNAV', roClose: '收盘 mNAV', roOpen: '开盘', roDisc: '折溢价', roNav: '每股NAV',
     thHighMnav: '最高 mNAV', thLowMnav: '最低 mNAV', thCloseMnav: '收盘 mNAV',
@@ -1710,7 +1793,8 @@ const I18N = {
     tf15m: '15m', tf1H: '1H', tf4H: '4H', tf1D: '1D', tf1W: '1W',
     tfMore: 'More', tfGrpSec: 'Sec (Live Tick)', tfGrpMin: 'Minute', tfGrpHr: 'Hour', tfGrpDay: 'Day / Week / Month',
     kdjZoneHint: 'OB 80 · OS 20', emaReset: '↺ Reset', emaCfgTitle: 'EMA Lines & Periods',
-    btnSigMark: 'Dots', btnSoundOn: '🔔 Sound ON', btnSoundOff: '🔕 Sound OFF', btnNotifyOn: '📣 Push ON', btnNotifyOff: '📣 Push OFF', btnSigGuide: '💡 Guide',
+    btnSigMark: 'Buy/Sell', btnPriceAl: '⏰ Price Alerts', btnDayDrill: '🔍 Intraday View', btnPrevDay: '◀ Prev Day', btnNextDay: 'Next Day ▶', drillArea: 'Intraday', drillCandle: 'Candles',
+    btnSoundOn: '🔔 Sound ON', btnSoundOff: '🔕 Sound OFF', btnNotifyOn: '📣 Push ON', btnNotifyOff: '📣 Push OFF', btnSigGuide: '💡 Guide',
     sigStrongBuy: 'Buy Confluence', sigBuyDip: 'Accumulate Zone', sigNeutral: 'Neutral Range', sigOverheat: 'Sell / Trim Alert',
     sigBuyLbl: 'Buy', sigSellLbl: 'Sell', sigDotBuy: '🟢 Bottom Confluence (Buy Zone)', sigDotSell: '🔴 Top Overheat (Sell Zone)',
     sigGuideHtml: `<div style="font-weight:900;color:var(--text);margin-bottom:6px;">🎯 Multi-Factor Buy/Sell Confluence (0–100)</div>
@@ -1819,7 +1903,8 @@ const I18N = {
     tf15m: '15м', tf1H: '1Ч', tf4H: '4Ч', tf1D: '1Д', tf1W: '1Н',
     tfMore: 'Ещё', tfGrpSec: 'Сек (Онлайн)', tfGrpMin: 'Минуты', tfGrpHr: 'Часы', tfGrpDay: 'Дни / Недели / Мес.',
     kdjZoneHint: 'Перекупл. 80 · Перепрод. 20', emaReset: '↺ Сброс', emaCfgTitle: 'Настройки линий EMA',
-    btnSigMark: 'Точки', btnSoundOn: '🔔 Звук ВКЛ', btnSoundOff: '🔕 Звук ВЫКЛ', btnNotifyOn: '📣 Уведомл. ВКЛ', btnNotifyOff: '📣 Уведомл. ВЫКЛ', btnSigGuide: '💡 Индикаторы',
+    btnSigMark: 'Сигналы', btnPriceAl: '⏰ Цены-алерты', btnDayDrill: '🔍 График дня', btnPrevDay: '◀ Пред.', btnNextDay: 'След. ▶', drillArea: 'Линия', drillCandle: 'Свечи',
+    btnSoundOn: '🔔 Звук ВКЛ', btnSoundOff: '🔕 Звук ВЫКЛ', btnNotifyOn: '📣 Уведомл. ВКЛ', btnNotifyOff: '📣 Уведомл. ВЫКЛ', btnSigGuide: '💡 Индикаторы',
     sigStrongBuy: 'Сигнал покупки', sigBuyDip: 'Зона набора', sigNeutral: 'Нейтрально', sigOverheat: 'Сигнал продажи',
     sigBuyLbl: 'Покупка', sigSellLbl: 'Продажа', sigDotBuy: '🟢 Дно (зона покупки)', sigDotSell: '🔴 Перегрев (зона продажи)',
     sigGuideHtml: `<div style="font-weight:900;color:var(--text);margin-bottom:6px;">🎯 Мультифакторный рейтинг входа (0–100)</div>
@@ -2024,6 +2109,19 @@ let soundAlertOn = false;
 let browserNotifyOn = false;
 let lastBuyAlertFiredMs = 0;
 
+// Custom Price Alerts (independent of technical indicators!)
+const DEFAULT_PRICE_ALERTS = {
+  bmnrLo: '', bmnrHi: '', bmnuLo: '', bmnuHi: '',
+  ethLo: '', ethHi: '', btcLo: '', btcHi: '', ebLo: '', ebHi: ''
+};
+let priceAlerts = Object.assign({}, DEFAULT_PRICE_ALERTS);
+let priceAlertCooldowns = {};
+
+// Futu-Style Single-Day Intraday Drill-Down Modal State
+let lastSelectedMainDate = '';
+let lastSelectedEbDate = '';
+let drillState = { kind: 'bmnr', date: '', style: 'area', ebInt: '15m', chart: null, series: null, bars: [] };
+
 // Pagination state for Tab 3 (Defense Matrix) & Tab 4 (BTC Matrix)
 let matrixPage = 0;
 let matrixTotalPages = 1;
@@ -2128,7 +2226,7 @@ function applyChartTheme() {
     leftPriceScale: { borderColor: p.border },
     timeScale: { borderColor: p.border }
   };
-  [mainChart, kdjChart, ivHvChart, ebMainChart, ebKdjChart].forEach(c => { if (c) try { c.applyOptions(opts); } catch (e) {} });
+  [mainChart, kdjChart, ivHvChart, ebMainChart, ebKdjChart, drillState.chart].forEach(c => { if (c) try { c.applyOptions(opts); } catch (e) {} });
 }
 function applyTheme(t) {
   THEME = t === 'dark' ? 'dark' : 'light';
@@ -2185,6 +2283,8 @@ function loadSavedData() {
     const smS = localStorage.getItem(STORAGE_PREFIX + 'showSig'); if (smS !== null) showSignalMarkers = (smS === 'true');
     const smA = localStorage.getItem(STORAGE_PREFIX + 'showMainAnch'); if (smA !== null) showMainAnchors = (smA === 'true');
     const sSnd = localStorage.getItem(STORAGE_PREFIX + 'soundAlert'); if (sSnd === 'true') soundAlertOn = true;
+    const sPa = localStorage.getItem(STORAGE_PREFIX + 'priceAlerts');
+    if (sPa) { const o = JSON.parse(sPa); if (o && typeof o === 'object') priceAlerts = Object.assign({}, DEFAULT_PRICE_ALERTS, o); }
   } catch (e) {}
   syncInv('fx');
   onLevModeChange(true);
@@ -2725,6 +2825,7 @@ function runAll(fromAutoTick = false) {
     syncLiveEthBtcCandle(eth / btc);
     if (activeTab === 't-btc') lastChartTickMs = nowMs;
   }
+  checkCustomPriceAlerts(eth, btc, curStk, curBmnu, curMnav);
 
   if (activeTab === 't-console' && canHeavy) {
     G('leftLadderTitle').textContent = `② ${tgMnav.toFixed(2)}x mNAV → ETH`;
@@ -3112,7 +3213,9 @@ function closeChartPopovers() {
   if (G('ebTfMoreMenu')) G('ebTfMoreMenu').classList.remove('open');
   if (G('ebEmaCfgMenu')) G('ebEmaCfgMenu').classList.remove('open');
   if (G('signalGuidePop')) G('signalGuidePop').classList.remove('open');
+  if (G('priceAlertPop')) G('priceAlertPop').classList.remove('open');
 }
+document.addEventListener('keydown', ev => { if (ev.key === 'Escape') { closeChartPopovers(); closeDayDrill(); } });
 document.addEventListener('click', closeChartPopovers);
 
 // --- Futu EMA Config Popover & Toggle ---
@@ -3379,6 +3482,114 @@ function renderSignalUiState() {
     G('btnBrowserNotify').className = granted ? 'act-btn is-live' : 'act-btn';
   }
   if (G('signalGuidePop')) G('signalGuidePop').innerHTML = T('sigGuideHtml');
+  updatePriceAlertBadge();
+}
+
+// --- Custom Multi-Asset Price Alert Panel & Real-Time Trigger Engine ---
+function countArmedPriceAlerts() {
+  let n = 0;
+  Object.values(priceAlerts).forEach(v => { if (v !== '' && parseFloat(v) > 0) n++; });
+  if (parseFloat(G('pAlertLow') ? G('pAlertLow').value : '') > 0) n++;
+  if (parseFloat(G('pAlertHigh') ? G('pAlertHigh').value : '') > 0) n++;
+  return n;
+}
+function updatePriceAlertBadge() {
+  const n = countArmedPriceAlerts();
+  const txt = `${T('btnPriceAl')}${n > 0 ? ` (${n})` : ''}`;
+  if (G('btnPriceAlerts')) G('btnPriceAlerts').textContent = txt;
+  if (G('ebBtnPriceAlerts')) G('ebBtnPriceAlerts').textContent = txt;
+}
+function renderPriceAlertPop() {
+  const pop = G('priceAlertPop'); if (!pop) return;
+  const rows = [
+    ['BMNR ($)', 'bmnrLo', 'bmnrHi', '0.1', '如 11.5', '如 16.0'],
+    ['BMNU ($)', 'bmnuLo', 'bmnuHi', '0.05', '如 3.20', '如 5.50'],
+    ['ETH ($)',  'ethLo',  'ethHi',  '10',  '如 1450', '如 2200'],
+    ['BTC ($)',  'btcLo',  'btcHi',  '100', '如 45000', '如 65000'],
+    ['ETH/BTC',  'ebLo',   'ebHi',   '0.001','如 0.025', '如 0.050']
+  ];
+  pop.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;padding-bottom:6px;margin-bottom:4px;border-bottom:1px solid var(--border);">
+      <strong style="font-size:12px;">⏰ 自定义价格提醒（毫秒实盘监控）</strong>
+      <div style="display:flex;gap:4px;">
+        <button class="act-btn" style="padding:2px 6px;font-size:10.5px;" onclick="resetPriceAlertCooldowns()">↺ 重置</button>
+        <button class="act-btn" style="padding:2px 6px;font-size:10.5px;" onclick="clearAllPriceAlerts()">清空</button>
+      </div>
+    </div>
+    <div class="pa-row" style="color:var(--muted);font-size:10.5px;"><span>标的</span><span class="c-g">跌破 ≤ (买入参考)</span><span class="c-r">突破 ≥ (卖出参考)</span></div>` +
+    rows.map(([lbl, loK, hiK, stp, phLo, phHi]) => `
+      <div class="pa-row">
+        <span>${lbl}</span>
+        <input type="number" step="${stp}" class="pa-inp mono c-g" value="${priceAlerts[loK] || ''}" placeholder="${phLo}" oninput="onPriceAlertInput('${loK}', this.value)"/>
+        <input type="number" step="${stp}" class="pa-inp mono c-r" value="${priceAlerts[hiK] || ''}" placeholder="${phHi}" oninput="onPriceAlertInput('${hiK}', this.value)"/>
+      </div>`).join('') +
+    `<div class="pa-row">
+      <span>mNAV (×)</span>
+      <input type="number" step="0.01" class="pa-inp mono c-g" value="${G('pAlertLow')?G('pAlertLow').value:''}" placeholder="0.78" oninput="if(G('pAlertLow'))G('pAlertLow').value=this.value;runAll();updatePriceAlertBadge();"/>
+      <input type="number" step="0.01" class="pa-inp mono c-r" value="${G('pAlertHigh')?G('pAlertHigh').value:''}" placeholder="1.20" oninput="if(G('pAlertHigh'))G('pAlertHigh').value=this.value;runAll();updatePriceAlertBadge();"/>
+    </div>
+    <div style="font-size:10.5px;color:var(--muted);margin-top:6px;">触发时弹出右上角提示卡；配合「🔔 声音」和「📣 通知」可响铃与后台弹窗。</div>`;
+}
+function togglePriceAlertPop(ev) {
+  if (ev) ev.stopPropagation();
+  const pop = G('priceAlertPop'); if (!pop) return;
+  const willOpen = !pop.classList.contains('open');
+  closeChartPopovers();
+  if (willOpen) { renderPriceAlertPop(); pop.classList.add('open'); }
+}
+function openPriceAlertFromEb() {
+  switchTab('t-hist');
+  setTimeout(() => { renderPriceAlertPop(); if (G('priceAlertPop')) G('priceAlertPop').classList.add('open'); }, 60);
+}
+function onPriceAlertInput(key, val) {
+  priceAlerts[key] = val;
+  delete priceAlertCooldowns[key];
+  try { localStorage.setItem(STORAGE_PREFIX + 'priceAlerts', JSON.stringify(priceAlerts)); } catch (e) {}
+  updatePriceAlertBadge();
+}
+function resetPriceAlertCooldowns() { priceAlertCooldowns = {}; showAlertToast('已重置全部价格提醒触发状态', false); }
+function clearAllPriceAlerts() {
+  priceAlerts = Object.assign({}, DEFAULT_PRICE_ALERTS);
+  priceAlertCooldowns = {};
+  try { localStorage.setItem(STORAGE_PREFIX + 'priceAlerts', JSON.stringify(priceAlerts)); } catch (e) {}
+  renderPriceAlertPop(); updatePriceAlertBadge();
+}
+function showAlertToast(msg, isHigh = false) {
+  const stack = G('alertToastStack'); if (!stack) return;
+  const card = document.createElement('div');
+  card.className = `toast-card mono${isHigh ? ' is-hi' : ''}`;
+  card.innerHTML = `<span>${msg}</span><button style="border:none;background:none;color:var(--muted);cursor:pointer;font-weight:900;" onclick="this.parentElement.remove()">✕</button>`;
+  stack.appendChild(card);
+  setTimeout(() => { if (card.parentElement) card.remove(); }, 9000);
+}
+function checkCustomPriceAlerts(eth, btc, stk, bmnu, mnav) {
+  const now = Date.now();
+  const eb = (eth > 0 && btc > 0) ? (eth / btc) : 0;
+  const checks = [
+    ['bmnrLo', stk,  'lo', 'BMNR',    v => `$${f3(v)}`],
+    ['bmnrHi', stk,  'hi', 'BMNR',    v => `$${f3(v)}`],
+    ['bmnuLo', bmnu, 'lo', 'BMNU 2X', v => `$${f3(v)}`],
+    ['bmnuHi', bmnu, 'hi', 'BMNU 2X', v => `$${f3(v)}`],
+    ['ethLo',  eth,  'lo', 'ETH',     v => `$${fNum(v)}`],
+    ['ethHi',  eth,  'hi', 'ETH',     v => `$${fNum(v)}`],
+    ['btcLo',  btc,  'lo', 'BTC',     v => `$${fNum(v)}`],
+    ['btcHi',  btc,  'hi', 'BTC',     v => `$${fNum(v)}`],
+    ['ebLo',   eb,   'lo', 'ETH/BTC', v => v.toFixed(5)],
+    ['ebHi',   eb,   'hi', 'ETH/BTC', v => v.toFixed(5)]
+  ];
+  checks.forEach(([key, liveVal, dir, name, fmt]) => {
+    const tgt = parseFloat(priceAlerts[key]);
+    if (!tgt || tgt <= 0 || !liveVal || liveVal <= 0) return;
+    const hit = dir === 'lo' ? (liveVal <= tgt) : (liveVal >= tgt);
+    if (!hit) { if (priceAlertCooldowns[key] && Math.abs(liveVal - tgt) / tgt > 0.005) delete priceAlertCooldowns[key]; return; }
+    if (priceAlertCooldowns[key] && now - priceAlertCooldowns[key] < 300000) return;
+    priceAlertCooldowns[key] = now;
+    const msg = `⏰ 价格触达：${name} ${dir === 'lo' ? '≤' : '≥'} ${fmt(tgt)}（现价 ${fmt(liveVal)}）`;
+    showAlertToast(msg, dir === 'hi');
+    if (soundAlertOn) playBuyChime();
+    if (browserNotifyOn && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
+      try { new Notification(`BMNR 终端价格提醒 · ${name}`, { body: msg }); } catch (e) {}
+    }
+  });
 }
 
 function toggleSignalMarkers() {
@@ -3528,13 +3739,17 @@ function buildMainSignals(ohlc, mnavBars, kdjObj) {
     else if (j >= 76) sellScore += 12;
     if (i === ohlc.length - 1 && fngScore >= 75) sellScore += 15;
 
-    // Clean pure geometric dots (ZERO text clutter on candles!)
+    // Toggleable Buy/Sell Text Arrows (exact Futu style, 1-click switchable!)
     if (buyScore >= 60 && (i - lastBuyIdx >= 4)) {
-      markers.push({ time: ohlc[i].time, position: 'belowBar', color: '#10b981', shape: 'circle', size: 1, text: '' });
+      const txt = buyScore >= 75
+        ? (LANG === 'zh' ? '抄底' : LANG === 'ru' ? 'ДНО' : 'BUY★')
+        : (LANG === 'zh' ? '买入' : LANG === 'ru' ? 'КУП' : 'BUY');
+      markers.push({ time: ohlc[i].time, position: 'belowBar', color: '#10b981', shape: 'arrowUp', text: txt });
       mainSignalByTime.set(normTimeKey(ohlc[i].time), { kind: 'buy', score: Math.min(100, buyScore) });
       lastBuyIdx = i;
     } else if (sellScore >= 60 && (i - lastSellIdx >= 4)) {
-      markers.push({ time: ohlc[i].time, position: 'aboveBar', color: '#e11d48', shape: 'circle', size: 1, text: '' });
+      const txt = LANG === 'zh' ? '卖出' : LANG === 'ru' ? 'ПРОД' : 'SELL';
+      markers.push({ time: ohlc[i].time, position: 'aboveBar', color: '#e11d48', shape: 'arrowDown', text: txt });
       mainSignalByTime.set(normTimeKey(ohlc[i].time), { kind: 'sell', score: Math.min(100, sellScore) });
       lastSellIdx = i;
     }
@@ -3612,11 +3827,15 @@ function buildEbSignals(bars, kdjObj) {
     if (j >= 88 || highDead) sS += 25;
 
     if (bS >= 60 && (i - lastBuy >= 5)) {
-      markers.push({ time: bars[i].time, position: 'belowBar', color: '#10b981', shape: 'circle', size: 1, text: '' });
+      const txt = bS >= 75
+        ? (LANG === 'zh' ? '抄底' : LANG === 'ru' ? 'ДНО' : 'BUY★')
+        : (LANG === 'zh' ? '买入' : LANG === 'ru' ? 'КУП' : 'BUY');
+      markers.push({ time: bars[i].time, position: 'belowBar', color: '#10b981', shape: 'arrowUp', text: txt });
       ebSignalByTime.set(normTimeKey(bars[i].time), { kind: 'buy', score: Math.min(100, bS) });
       lastBuy = i;
     } else if (sS >= 60 && (i - lastSell >= 5)) {
-      markers.push({ time: bars[i].time, position: 'aboveBar', color: '#e11d48', shape: 'circle', size: 1, text: '' });
+      const txt = LANG === 'zh' ? '卖出' : LANG === 'ru' ? 'ПРОД' : 'SELL';
+      markers.push({ time: bars[i].time, position: 'aboveBar', color: '#e11d48', shape: 'arrowDown', text: txt });
       ebSignalByTime.set(normTimeKey(bars[i].time), { kind: 'sell', score: Math.min(100, sS) });
       lastSell = i;
     }
@@ -3663,6 +3882,8 @@ function updateReadout(r) {
   const hVal = r.h != null ? r.h : r.m;
   const lVal = r.l != null ? r.l : r.m;
   G('roTime').textContent = r.lbl;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(String(r.t))) lastSelectedMainDate = String(r.t);
+  if (G('btnMainDayDrill')) G('btnMainDayDrill').style.display = currentTf === '1D' ? 'inline-flex' : 'none';
   G('roHigh').textContent = `${hVal.toFixed(4)}×`;
   G('roLow').textContent = `${lVal.toFixed(4)}×`;
   G('roMnav').textContent = `${r.m.toFixed(4)}×`;
@@ -3818,7 +4039,13 @@ function initCharts() {
     }
   };
   mainChart.subscribeCrosshairMove(syncFromMain);
-  mainChart.subscribeClick(syncFromMain);
+  mainChart.subscribeClick(p => {
+    syncFromMain(p);
+    if (currentTf === '1D' && p && p.time) {
+      const k = normTimeKey(p.time);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k)) openDayDrill('bmnr', k);
+    }
+  });
   kdjChart.subscribeCrosshairMove(syncFromKdj);
   kdjChart.subscribeClick(syncFromKdj);
 
@@ -4476,6 +4703,8 @@ function updateEbReadout(bar, showFloat = false) {
   ebLastHoveredRatio = bar.close;
 
   G('ebRoTime').textContent = lbl;
+  if (/^\d{4}-\d{2}-\d{2}$/.test(key)) lastSelectedEbDate = key;
+  if (G('btnEbDayDrill')) G('btnEbDayDrill').style.display = (ebCurrentTf === '1D' || ebCurrentTf === '1W') ? 'inline-flex' : 'none';
   G('ebRoHigh').textContent = bar.high.toFixed(5);
   G('ebRoLow').textContent = bar.low.toFixed(5);
   G('ebRoClose').textContent = bar.close.toFixed(5);
@@ -4635,7 +4864,13 @@ function initEthBtcCharts() {
     }
   };
   ebMainChart.subscribeCrosshairMove(ebFromMain);
-  ebMainChart.subscribeClick(ebFromMain);
+  ebMainChart.subscribeClick(p => {
+    ebFromMain(p);
+    if ((ebCurrentTf === '1D' || ebCurrentTf === '1W') && p && p.time) {
+      const k = normTimeKey(p.time);
+      if (/^\d{4}-\d{2}-\d{2}$/.test(k)) openDayDrill('ethbtc', k);
+    }
+  });
   ebKdjChart.subscribeCrosshairMove(ebFromKdj);
   ebKdjChart.subscribeClick(ebFromKdj);
 
@@ -4768,6 +5003,229 @@ function syncLiveEthBtcCandle(liveR) {
   if (!ebIsHovering) {
     updateEbReadout(liveBar, false);
     if (G('ebStCur')) G('ebStCur').textContent = liveR.toFixed(5);
+  }
+}
+
+// =========================================================
+// FUTU-STYLE SINGLE-DAY FULL INTRADAY DRILL-DOWN MODAL
+// =========================================================
+function getEtDateFromUnix(ts) {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date(ts * 1000));
+}
+function getUtcDateFromUnix(ts) {
+  return new Date(ts * 1000).toISOString().slice(0, 10);
+}
+function formatDrillTime(ts) {
+  const parts = new Intl.DateTimeFormat('zh-CN', { timeZone: 'Asia/Shanghai', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit', hour12: false }).formatToParts(new Date(ts * 1000));
+  const g = t => (parts.find(p => p.type === t) || {}).value || '';
+  return `${g('month')}-${g('day')} ${g('hour')}:${g('minute')}`;
+}
+function closeDayDrill() {
+  if (G('dayDrillModal')) G('dayDrillModal').classList.remove('open');
+}
+function setDayDrillStyle(st) {
+  drillState.style = st;
+  if (G('drillModeArea')) G('drillModeArea').classList.toggle('mode-active', st === 'area');
+  if (G('drillModeCandle')) G('drillModeCandle').classList.toggle('mode-active', st === 'candle');
+  renderDayDrillChart();
+}
+function setDayDrillEbInt(intv) {
+  drillState.ebInt = intv;
+  if (G('drillInt5m')) G('drillInt5m').classList.toggle('active', intv === '5m');
+  if (G('drillInt15m')) G('drillInt15m').classList.toggle('active', intv === '15m');
+  if (drillState.kind === 'ethbtc' && drillState.date) openDayDrill('ethbtc', drillState.date);
+}
+function stepDayDrill(delta) {
+  if (!drillState.date) return;
+  if (drillState.kind === 'bmnr') {
+    const list = ((DATA && DATA.charts && DATA.charts['1D'] && DATA.charts['1D'].details) || []).map(x => String(x.t));
+    const idx = list.indexOf(drillState.date);
+    if (idx >= 0 && list[idx + delta]) openDayDrill('bmnr', list[idx + delta]);
+  } else {
+    const dt = new Date(drillState.date + 'T00:00:00Z');
+    dt.setUTCDate(dt.getUTCDate() + delta);
+    const nextStr = dt.toISOString().slice(0, 10);
+    if (nextStr <= new Date().toISOString().slice(0, 10)) openDayDrill('ethbtc', nextStr);
+  }
+}
+function renderDayDrillReadout(pt, isBmnr) {
+  const el = G('drillReadoutBar'); if (!el || !pt) return;
+  if (isBmnr) {
+    const chg = pt.o > 0 ? ((pt.c - pt.o) / pt.o) * 100 : 0;
+    el.innerHTML = `<div class="ro-item"><span class="ro-k">${T('roTime')}</span><span class="ro-v">${pt.lbl}</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('roHigh')}</span><span class="ro-v c-g">${pt.h.toFixed(4)}×</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('roLow')}</span><span class="ro-v c-r">${pt.l.toFixed(4)}×</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('roClose')}</span><span class="ro-v">${pt.c.toFixed(4)}×</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('roOpen')}</span><span class="ro-v c-m">${pt.o.toFixed(4)}×</span></div>` +
+      `<div class="ro-item"><span class="ro-k">BMNR</span><span class="ro-v c-c">$${pt.b != null ? pt.b.toFixed(2) : '--'}</span></div>` +
+      `<div class="ro-item"><span class="ro-k">ETH</span><span class="ro-v c-b">$${pt.e != null ? Number(pt.e).toLocaleString(undefined,{maximumFractionDigits:1}) : '--'}</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('ebChg')}</span><span class="ro-v ${chg>=0?'c-g':'c-r'}">${fmtPct2(chg)}</span></div>`;
+  } else {
+    const chg = pt.o > 0 ? ((pt.c - pt.o) / pt.o) * 100 : 0;
+    const impEth = Math.round(pt.c * (gN('pBtc') || 50000));
+    el.innerHTML = `<div class="ro-item"><span class="ro-k">${T('roTime')}</span><span class="ro-v">${pt.lbl}</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('ebHigh')}</span><span class="ro-v c-g">${pt.h.toFixed(5)}</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('ebLow')}</span><span class="ro-v c-r">${pt.l.toFixed(5)}</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('ebClose')}</span><span class="ro-v">${pt.c.toFixed(5)}</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('roOpen')}</span><span class="ro-v c-m">${pt.o.toFixed(5)}</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('ebChg')}</span><span class="ro-v ${chg>=0?'c-g':'c-r'}">${fmtPct2(chg)}</span></div>` +
+      `<div class="ro-item"><span class="ro-k">${T('ebImpEth')}</span><span class="ro-v c-b">$${impEth.toLocaleString()}</span></div>`;
+  }
+}
+function renderDayDrillChart() {
+  const container = G('dayDrillChart'), emptyEl = G('drillEmptyState');
+  if (!container || typeof LightweightCharts === 'undefined') return;
+  const bars = drillState.bars || [];
+  const isBmnr = drillState.kind === 'bmnr';
+  if (!bars.length) {
+    if (emptyEl) emptyEl.classList.add('show');
+    return;
+  }
+  if (emptyEl) emptyEl.classList.remove('show');
+  if (drillState.chart) { try { drillState.chart.remove(); } catch (e) {} drillState.chart = null; }
+  container.innerHTML = '';
+  const pal = getChartPalette();
+  const prec = isBmnr ? 4 : 5, minMv = isBmnr ? 0.0001 : 0.00001;
+  const ch = LightweightCharts.createChart(container, {
+    width: container.clientWidth || 960, height: 340,
+    layout: { background: { color: pal.bg }, textColor: pal.text, fontSize: 11, attributionLogo: false },
+    grid: { vertLines: { color: pal.grid }, horzLines: { color: pal.grid } },
+    rightPriceScale: { borderColor: pal.border, scaleMargins: { top: 0.1, bottom: 0.1 } },
+    timeScale: { borderColor: pal.border, timeVisible: true, secondsVisible: false, tickMarkFormatter: formatDrillTime },
+    localization: { timeFormatter: formatDrillTime },
+    crosshair: { mode: LightweightCharts.CrosshairMode.Normal }
+  });
+  drillState.chart = ch;
+  let ser;
+  if (drillState.style === 'area') {
+    ser = ch.addAreaSeries({
+      lineColor: isBmnr ? '#10b981' : '#3b82f6',
+      topColor: isBmnr ? 'rgba(16,185,129,0.28)' : 'rgba(59,130,246,0.28)',
+      bottomColor: isBmnr ? 'rgba(16,185,129,0.01)' : 'rgba(59,130,246,0.01)',
+      lineWidth: 2.2, priceFormat: { type: 'price', precision: prec, minMove: minMv }
+    });
+    ser.setData(bars.map(b => ({ time: b.time, value: b.c })));
+  } else {
+    ser = ch.addCandlestickSeries({
+      upColor: '#10b981', downColor: '#e11d48', borderUpColor: '#10b981', borderDownColor: '#e11d48',
+      wickUpColor: '#10b981', wickDownColor: '#e11d48',
+      priceFormat: { type: 'price', precision: prec, minMove: minMv }
+    });
+    ser.setData(bars.map(b => ({ time: b.time, open: b.o, high: b.h, low: b.l, close: b.c })));
+  }
+  if (drillState.prevClose) {
+    ser.createPriceLine({ price: drillState.prevClose, color: '#64748b', lineWidth: 1, lineStyle: LightweightCharts.LineStyle.Dashed, axisLabelVisible: true, title: '昨收' });
+  }
+  const byT = new Map(); bars.forEach(b => byT.set(String(b.time), b));
+  const summaryPt = {
+    lbl: `${drillState.date} (全天 ${bars.length} 根)`,
+    o: bars[0].o,
+    h: Math.max(...bars.map(x => x.h)),
+    l: Math.min(...bars.map(x => x.l)),
+    c: bars[bars.length - 1].c,
+    b: bars[bars.length - 1].b,
+    e: bars[bars.length - 1].e
+  };
+  renderDayDrillReadout(summaryPt, isBmnr);
+  ch.subscribeCrosshairMove(p => {
+    if (!p || !p.time) { renderDayDrillReadout(summaryPt, isBmnr); return; }
+    const hit = byT.get(String(p.time));
+    if (hit) renderDayDrillReadout(hit, isBmnr);
+  });
+  ch.timeScale().fitContent();
+}
+async function openDayDrill(kind, dateStr) {
+  if (!DATA) return;
+  if (!dateStr) {
+    if (kind === 'bmnr') {
+      const d = (DATA.charts['1D'] && DATA.charts['1D'].details) || [];
+      dateStr = d.length ? String(d[d.length - 1].t) : '';
+    } else {
+      const d = (DATA.ethbtc_charts && DATA.ethbtc_charts['1D']) || [];
+      dateStr = d.length ? String(d[d.length - 1][0]) : '';
+    }
+  }
+  if (!dateStr) return;
+  drillState.kind = kind;
+  drillState.date = dateStr;
+  drillState.bars = [];
+  drillState.prevClose = null;
+  const modal = G('dayDrillModal'), emptyEl = G('drillEmptyState');
+  if (modal) modal.classList.add('open');
+  if (G('drillEbIntWrap')) G('drillEbIntWrap').style.display = kind === 'ethbtc' ? 'inline-flex' : 'none';
+
+  if (kind === 'bmnr') {
+    G('drillTitle').textContent = `📈 BMNR mNAV 单日全天走势 · ${dateStr}`;
+    const dList = (DATA.charts['1D'] && DATA.charts['1D'].details) || [];
+    const dIdx = dList.findIndex(x => String(x.t) === dateStr);
+    const dayDet = dIdx >= 0 ? dList[dIdx] : null;
+    if (dIdx > 0) drillState.prevClose = dList[dIdx - 1].m;
+
+    // Pick highest-res intraday bundle available for this US trading date (5m -> 15m -> 1H)
+    let picked = [], pickedLbl = '';
+    for (const [tfKey, lbl] of [['5m','5分钟盘内(含盘前盘后)'], ['15m','15分钟盘内(含盘前盘后)'], ['1H','1小时盘内(含盘前盘后)']]) {
+      const src = DATA.charts[tfKey];
+      if (!src || !src.mnav_ohlc) continue;
+      const matched = [];
+      src.mnav_ohlc.forEach((b, i) => {
+        if (typeof b.time === 'number' && getEtDateFromUnix(b.time) === dateStr) {
+          const det = (src.details || [])[i] || {};
+          matched.push({ time: b.time, lbl: formatDrillTime(b.time), o: b.open, h: b.high, l: b.low, c: b.close, b: det.b, e: det.e });
+        }
+      });
+      if (matched.length >= 3) { picked = matched; pickedLbl = lbl; break; }
+    }
+    drillState.bars = picked;
+    if (picked.length) {
+      G('drillSub').textContent = `${dateStr} 美东交易日 · ${pickedLbl} · 共 ${picked.length} 根（北京时间轴）`;
+      renderDayDrillChart();
+    } else {
+      G('drillSub').textContent = `${dateStr} · 超出近 60 日分钟/小时级盘内缓存窗口`;
+      if (dayDet) renderDayDrillReadout({ lbl: `${dateStr} (日K汇总)`, o: dayDet.o || dayDet.m, h: dayDet.h || dayDet.m, l: dayDet.l || dayDet.m, c: dayDet.m, b: dayDet.b, e: dayDet.e }, true);
+      if (emptyEl) {
+        emptyEl.innerHTML = `<div style="font-size:14px;color:var(--text);">📅 ${dateStr} 超出近 60 个交易日分钟/小时盘内数据窗口</div><div>日K全天数据：开盘 ${(dayDet?(dayDet.o||dayDet.m).toFixed(4):'--')}× ｜ 最高 ${(dayDet?(dayDet.h||dayDet.m).toFixed(4):'--')}× ｜ 最低 ${(dayDet?(dayDet.l||dayDet.m).toFixed(4):'--')}× ｜ 收盘 ${(dayDet?dayDet.m.toFixed(4):'--')}×</div><div style="font-size:11.5px;opacity:0.8;">点击右上角「后一日 ▶」或回到最近 60 个交易日内的日K柱，即可查看完整盘前+盘中+盘后分时走势</div>`;
+        emptyEl.classList.add('show');
+      }
+    }
+  } else {
+    // ETH/BTC: Live-fetch ANY day from 2017->Now directly from Binance public CORS API!
+    const intv = drillState.ebInt || '15m';
+    G('drillTitle').textContent = `📊 ETH/BTC 单日 24H 全天走势 · ${dateStr}`;
+    G('drillSub').textContent = `正在从 Binance 实时拉取 ${dateStr} 全天 ${intv} 走势...`;
+    if (emptyEl) { emptyEl.innerHTML = `<div>⏳ 正在拉取 ${dateStr} 全天 24H ${intv} 行情...</div>`; emptyEl.classList.add('show'); }
+    const startMs = Date.UTC(...dateStr.split('-').map((v, i) => i === 1 ? Number(v) - 1 : Number(v)), 0, 0, 0);
+    const endMs = startMs + 86400000 - 1;
+    let fetched = [];
+    try {
+      const c = new AbortController(); const tid = setTimeout(() => c.abort(), 5000);
+      const r = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=ETHBTC&interval=${intv}&startTime=${startMs}&endTime=${endMs}&limit=300`, { signal: c.signal });
+      clearTimeout(tid);
+      if (r.ok) {
+        const arr = await r.json();
+        if (Array.isArray(arr) && arr.length) {
+          fetched = arr.map(x => ({
+            time: Math.floor(x[0] / 1000), lbl: formatDrillTime(Math.floor(x[0] / 1000)),
+            o: Number(x[1]), h: Number(x[2]), l: Number(x[3]), c: Number(x[4])
+          }));
+        }
+      }
+    } catch (e) {}
+    if (!fetched.length && DATA.ethbtc_charts) {
+      for (const k of ['5m', '15m', '1H']) {
+        const matched = (DATA.ethbtc_charts[k] || []).filter(x => typeof x[0] === 'number' && getUtcDateFromUnix(x[0]) === dateStr)
+          .map(x => ({ time: x[0], lbl: formatDrillTime(x[0]), o: x[1], h: x[2], l: x[3], c: x[4] }));
+        if (matched.length >= 2) { fetched = matched; break; }
+      }
+    }
+    drillState.bars = fetched;
+    if (fetched.length) {
+      drillState.prevClose = fetched[0].o;
+      G('drillSub').textContent = `${dateStr} (UTC 24H) · Binance ETHBTC ${intv} · 共 ${fetched.length} 根（北京时间轴）`;
+      renderDayDrillChart();
+    } else if (emptyEl) {
+      emptyEl.innerHTML = `<div>未能获取到 ${dateStr} 的分钟数据（请确认日期在 2017-07-14 之后且网络可访问 Binance）</div>`;
+      emptyEl.classList.add('show');
+    }
   }
 }
 
