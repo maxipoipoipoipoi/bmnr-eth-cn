@@ -104,6 +104,34 @@ def fetch_binance_klines(symbol: str, interval: str, limit: int = 1000):
     return []
 
 
+def fetch_ethbtc_all_timeframes():
+    """Fetch real Binance ETHBTC klines across ALL-time (2017->now) & intraday timeframes in compact [t,o,h,l,c] form."""
+    def pack(rows, is_date=False):
+        out, seen = [], set()
+        for r in rows or []:
+            tk = datetime.fromtimestamp(r["t"], tz=timezone.utc).strftime("%Y-%m-%d") if is_date else int(r["t"])
+            if tk in seen or r["c"] <= 0:
+                continue
+            seen.add(tk)
+            out.append([tk, round(r["o"], 6), round(r["h"], 6), round(r["l"], 6), round(r["c"], 6)])
+        return out
+
+    eb_1m_mo = fetch_binance_klines("ETHBTC", "1M", 200)
+    eb_1w = fetch_binance_klines("ETHBTC", "1w", 1000)
+    eb_1d = fetch_binance_klines("ETHBTC", "1d", 1000)
+    eb_1h = fetch_binance_klines("ETHBTC", "1h", 420)
+    eb_15m = fetch_binance_klines("ETHBTC", "15m", 260)
+    eb_5m = fetch_binance_klines("ETHBTC", "5m", 260)
+    return {
+        "1M": pack(eb_1m_mo, is_date=True),
+        "1W": pack(eb_1w, is_date=True),
+        "1D": pack(eb_1d, is_date=True),
+        "1H": pack(eb_1h, is_date=False),
+        "15m": pack(eb_15m, is_date=False),
+        "5m": pack(eb_5m, is_date=False),
+    }
+
+
 def fetch_deribit_dvol_1y():
     now_ms = int(datetime.now(timezone.utc).timestamp() * 1000)
     start_ms = now_ms - 370 * 86400 * 1000
@@ -656,7 +684,7 @@ def main():
     fx_rate = fetch_usd_cny_rate()
     print(f"      BMNR 1D={len(bmnr_1d)}, 1H={len(bmnr_1h)}, 15m={len(bmnr_15m)}, 5m={len(bmnr_5m)}, 1m={len(bmnr_1m)}, CNBC={list(cnbc_quotes.keys())}, USD/CNY={fx_rate}")
 
-    print("[2/5] Fetching Binance ETH (1m / 5m / 15m / 1H / 4H / 2Y-1D) & BTC...")
+    print("[2/5] Fetching Binance ETH (1m / 5m / 15m / 1H / 4H / 2Y-1D), BTC & ETHBTC ALL-Time...")
     eth_1d = fetch_binance_klines("ETHUSDT", "1d", 800)
     eth_4h = fetch_binance_klines("ETHUSDT", "4h", 500)
     eth_1h = fetch_binance_klines("ETHUSDT", "1h", 1000)
@@ -664,6 +692,8 @@ def main():
     eth_5m = fetch_binance_klines("ETHUSDT", "5m", 1000)
     eth_1m = fetch_binance_klines("ETHUSDT", "1m", 1000)
     btc_1d = fetch_binance_klines("BTCUSDT", "1d", 5)
+    ethbtc_charts = fetch_ethbtc_all_timeframes()
+    print(f"      ETHBTC ALL-Time: 1M={len(ethbtc_charts['1M'])}, 1W={len(ethbtc_charts['1W'])}, 1D={len(ethbtc_charts['1D'])}, 1H={len(ethbtc_charts['1H'])}, 15m={len(ethbtc_charts['15m'])}, 5m={len(ethbtc_charts['5m'])}")
     if not eth_1d:
         _, eth_1d = fetch_yahoo_chart("ETH-USD", "2y", "1d")
     if not eth_1h:
@@ -827,6 +857,7 @@ def main():
             "1D": tf_1d,
             "1W": tf_1w,
         },
+        "ethbtc_charts": ethbtc_charts,
     }
 
     with open(OUT_JSON, "w", encoding="utf-8") as f:
