@@ -14,5 +14,16 @@
   "beast_stake_usd": 180000000,
   "eightco_orbs_usd": 110000000,
   "cash_and_securities_usd": 185000000,
-  "shares_outstanding": 620000000
+  "shares_outstanding": 620000000,
+  "history": [
+    {
+      "effective_date": "2025-01-01",
+      "eth_held": 6117059,
+      "btc_held": 216,
+      "affiliated_stock_usd": 290000000,
+      "cash_and_securities_usd": 185000000,
+      "shares_outstanding": 620000000,
+      "note": "初始校准基准（未来增发/增持时往此数组末尾追加新的 effective_date，绝不改写历史K线）"
+    }
+  ]
 }
