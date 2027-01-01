@@ -904,6 +904,10 @@
     </div>
 
     <div id="assetDeckBody" class="bento-2" style="display:none;">
+      <div style="grid-column:1 / -1;display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;background:var(--blue-bg);border:1px solid var(--blue-bd);border-radius:11px;padding:8px 12px;font-size:11.5px;font-weight:700;color:var(--slate);">
+        <span data-i18n="deckLockNote">🔒 历史保护已开启：此处手动修改仅影响当前实时 mNAV、量化模型与今日最新柱，绝不篡改历史 K 线</span>
+        <button class="act-btn is-blue" id="copyTreasurySnapBtn" onclick="copyTreasurySnapshotEntry()" data-i18n="btnCopyTreasury">📋 复制为新日期持仓快照</button>
+      </div>
       <div style="display:flex;flex-direction:column;gap:10px;">
         <div class="sub-grid-2">
           <div class="param-box tint-blue">
@@ -1008,6 +1012,7 @@
               <div class="futu-popover" id="emaCfgMenu" style="min-width:255px;" onclick="event.stopPropagation()"></div>
             </div>
             <button class="ind-chip on-kdj" id="btnToggleKdj" onclick="toggleKdjMaster()"><span class="ind-dot"></span>KDJ</button>
+            <button class="ind-chip on-sig" id="btnToggleSignals" onclick="toggleSignalMarkers()"><span class="ind-dot"></span><span data-i18n="btnSigMark">拐点提示</span></button>
             <button class="ind-chip on" id="btnToggleMainAnchors" onclick="toggleMainAnchors()"><span class="ind-dot" style="background:#10b981;"></span><span data-i18n="ebAnchors">锚点线</span></button>
           </div>
         </div>
@@ -1445,6 +1450,7 @@
               <div class="futu-popover" id="ebEmaCfgMenu" style="min-width:255px;" onclick="event.stopPropagation()"></div>
             </div>
             <button class="ind-chip on-kdj" id="ebBtnToggleKdj" onclick="toggleKdjMaster()"><span class="ind-dot"></span>KDJ</button>
+            <button class="ind-chip on-sig" id="ebBtnSignals" onclick="toggleSignalMarkers()"><span class="ind-dot"></span><span data-i18n="btnSigMark">拐点提示</span></button>
             <button class="ind-chip on" id="ebBtnAnchors" onclick="toggleEbAnchors()" title="历史锚点线"><span class="ind-dot" style="background:#10b981;"></span><span data-i18n="ebAnchors">锚点线</span></button>
           </div>
         </div>
@@ -1582,6 +1588,8 @@ const I18N = {
     hlvCycleFmt: (p, d) => `周期 ${p.toFixed(1)}% · 已过 ${d} 天`,
     hlvLiveSrc: '🟢 链上同步', hlvCloudSrc: '🟡 云端快照',
     deckLbl: '🏛️ 底层资产底座', btnReset: '↺ 恢复默认', btnOpenDeck: '⚙️ 展开编辑资产参数', btnCloseDeck: '收起参数面板',
+    deckLockNote: '🔒 历史保护已开启：此处手动修改仅影响当前实时 mNAV、量化模型与今日最新柱，绝不篡改历史 K 线',
+    btnCopyTreasury: '📋 复制为新日期持仓快照',
     lblEthQty: 'ETH 持仓总额', lblEthVal: 'ETH 公允价值', lblBtcQty: 'BTC 持仓总额', lblBtcVal: 'BTC 公允价值',
     lblPureEth: '纯 ETH 账面价（剥离其他）', lblGrossEth: '全资产折算总价（含 NAV）',
     lblShares: '总流通股本', lblCash: '现金及负债 (USD)', lblAff: '关联公司股票 (USD)',
@@ -1593,14 +1601,14 @@ const I18N = {
     tf15m: '15分', tf1H: '1小时', tf4H: '4小时', tf1D: '1天', tf1W: '1周',
     tfMore: '更多', tfGrpSec: '秒（实时采样）', tfGrpMin: '分', tfGrpHr: '小时', tfGrpDay: '日 / 周 / 月',
     kdjZoneHint: '超买 80 · 超卖 20', emaReset: '↺ 恢复默认', emaCfgTitle: 'EMA 均线样式与周期',
-    btnSigMark: '信号标记', btnSoundOn: '🔔 声音开', btnSoundOff: '🔕 声音关', btnNotifyOn: '📣 通知开', btnNotifyOff: '📣 通知关', btnSigGuide: '💡 指标说明',
-    sigStrongBuy: '深度低估共振', sigBuyDip: '折价观察区', sigNeutral: '中性震荡', sigOverheat: '高位溢价预警',
-    sigGuideHtml: `<div style="font-weight:900;color:var(--text);margin-bottom:6px;">🎯 量化低估共振体系（0–100分）</div>
-      <div class="guide-item"><strong class="c-g">① 估值锚点 (+35分)</strong>：mNAV ≤ 0.78x（或 BMNR/ETH ≤ 0.0078 底线）进入深度折价区；≤ 0.85x (+20分)。</div>
-      <div class="guide-item"><strong class="c-b">② 均线/下轨偏离 (+25分)</strong>：K线急跌至 EMA30 下方 ≥ 4% 或触及 BOLL(20,2) 下轨（不受双轴缩放漂移影响）。</div>
-      <div class="guide-item"><strong class="c-p">③ KDJ(9,3,3) 动量反转 (+25分)</strong>：J ≤ 12 极度超卖，或 K 在 38 下方上穿 D 形成低位金叉。</div>
-      <div class="guide-item"><strong class="c-o">④ 逆向恐慌情绪 (+15分)</strong>：CMC 恐慌指数 ≤ 25（极度恐慌）叠加底部共振。</div>
-      <div class="guide-item"><strong>提醒方式</strong>：打开「声音」与「通知」即可在评分 ≥70 分或跌破预警 mNAV 时实时响铃与弹窗提醒。</div>`,
+    btnSigMark: '拐点提示', btnSoundOn: '🔔 声音开', btnSoundOff: '🔕 声音关', btnNotifyOn: '📣 通知开', btnNotifyOff: '📣 通知关', btnSigGuide: '💡 指标说明',
+    sigStrongBuy: '低估买点共振', sigBuyDip: '折价观察区', sigNeutral: '中性震荡', sigOverheat: '高位卖出预警',
+    sigBuyLbl: '买点分', sigSellLbl: '卖出分', sigDotBuy: '🟢 底部共振（低估买点）', sigDotSell: '🔴 顶部预警（高位卖出）',
+    sigGuideHtml: `<div style="font-weight:900;color:var(--text);margin-bottom:6px;">🎯 双向买卖点共振指标（无文字纯圆点）</div>
+      <div class="guide-item"><strong class="c-g">● 绿圆点（底部买点提示）</strong>：mNAV 深度折价（≤ 0.78×）+ 跌破 EMA30/布林下轨 + KDJ J ≤ 12 或低位金叉共振。</div>
+      <div class="guide-item"><strong class="c-r">● 红圆点（高位卖出提示）</strong>：mNAV 溢价偏高（≥ 1.02×/1.20×）+ 远离 EMA30/触及布林上轨 + KDJ J ≥ 88 或高位死叉共振。</div>
+      <div class="guide-item"><strong class="c-b">悬停查看明细</strong>：柱子上不堆文字，鼠标/手指点到带圆点的 K 线，悬浮卡自动给出当日买卖点诊断。</div>
+      <div class="guide-item"><strong>双向实时提醒</strong>：打开「声音」或「通知」，无论是买点共振还是卖出预警都会第一时间响铃弹窗。</div>`,
     tfLabels: { '5s':'5秒', '15s':'15秒', '30s':'30秒', '1m':'1分', '3m':'3分', '5m':'5分', '10m':'10分', '15m':'15分', '30m':'30分', '1H':'1小时', '2H':'2小时', '4H':'4小时', '1D':'日K', '1W':'周K', '1M':'月K', '1Q':'季K' },
     roTime: '时间(BJT)', roHigh: '最高 mNAV', roLow: '最低 mNAV', roClose: '收盘 mNAV', roOpen: '开盘', roDisc: '折溢价', roNav: '每股NAV',
     thHighMnav: '最高 mNAV', thLowMnav: '最低 mNAV', thCloseMnav: '收盘 mNAV',
@@ -1689,6 +1697,8 @@ const I18N = {
     hlvCycleFmt: (p, d) => `Cycle ${p.toFixed(1)}% · Day ${d}`,
     hlvLiveSrc: '🟢 On-Chain Live', hlvCloudSrc: '🟡 Cloud Snap',
     deckLbl: '🏛️ Treasury Baseline', btnReset: '↺ Reset Defaults', btnOpenDeck: '⚙️ Edit Asset Baseline', btnCloseDeck: 'Hide Baseline',
+    deckLockNote: '🔒 History Protected: Manual edits here only affect live mNAV, models & latest bar — past K-lines remain untouched',
+    btnCopyTreasury: '📋 Copy Dated Snapshot JSON',
     lblEthQty: 'ETH Holdings', lblEthVal: 'ETH Fair Value', lblBtcQty: 'BTC Holdings', lblBtcVal: 'BTC Fair Value',
     lblPureEth: 'Implied Pure ETH (Ex-Other)', lblGrossEth: 'Gross Implied ETH (Incl. NAV)',
     lblShares: 'Shares Outstanding', lblCash: 'Cash & Net Debt (USD)', lblAff: 'Affiliated Equities (USD)',
@@ -1700,8 +1710,9 @@ const I18N = {
     tf15m: '15m', tf1H: '1H', tf4H: '4H', tf1D: '1D', tf1W: '1W',
     tfMore: 'More', tfGrpSec: 'Sec (Live Tick)', tfGrpMin: 'Minute', tfGrpHr: 'Hour', tfGrpDay: 'Day / Week / Month',
     kdjZoneHint: 'OB 80 · OS 20', emaReset: '↺ Reset', emaCfgTitle: 'EMA Lines & Periods',
-    btnSigMark: 'Signals', btnSoundOn: '🔔 Sound ON', btnSoundOff: '🔕 Sound OFF', btnNotifyOn: '📣 Push ON', btnNotifyOff: '📣 Push OFF', btnSigGuide: '💡 Guide',
-    sigStrongBuy: 'Strong Buy Confluence', sigBuyDip: 'Accumulate Zone', sigNeutral: 'Neutral Range', sigOverheat: 'Overheated / Trim',
+    btnSigMark: 'Dots', btnSoundOn: '🔔 Sound ON', btnSoundOff: '🔕 Sound OFF', btnNotifyOn: '📣 Push ON', btnNotifyOff: '📣 Push OFF', btnSigGuide: '💡 Guide',
+    sigStrongBuy: 'Buy Confluence', sigBuyDip: 'Accumulate Zone', sigNeutral: 'Neutral Range', sigOverheat: 'Sell / Trim Alert',
+    sigBuyLbl: 'Buy', sigSellLbl: 'Sell', sigDotBuy: '🟢 Bottom Confluence (Buy Zone)', sigDotSell: '🔴 Top Overheat (Sell Zone)',
     sigGuideHtml: `<div style="font-weight:900;color:var(--text);margin-bottom:6px;">🎯 Multi-Factor Buy/Sell Confluence (0–100)</div>
       <div class="guide-item"><strong class="c-g">1. Valuation Anchor (+35)</strong>: mNAV ≤ 0.78x (or BMNR/ETH ≤ 0.0078 floor) deep discount; ≤ 0.85x (+20).</div>
       <div class="guide-item"><strong class="c-b">2. Oversold Stretch (+25)</strong>: Candle drops ≥ 4% below EMA30 or pierces BOLL(20,2) lower band (zoom-invariant bottom check).</div>
@@ -1795,6 +1806,8 @@ const I18N = {
     hlvCycleFmt: (p, d) => `Цикл ${p.toFixed(1)}% · День ${d}`,
     hlvLiveSrc: '🟢 Онлайн-цепь', hlvCloudSrc: '🟡 Облако',
     deckLbl: '🏛️ Баланс активов (Казначейство)', btnReset: '↺ Сброс', btnOpenDeck: '⚙️ Изменить параметры активов', btnCloseDeck: 'Скрыть параметры',
+    deckLockNote: '🔒 Защита истории: ручные правки меняют только текущий mNAV и последнюю свечу — история K-линий не меняется',
+    btnCopyTreasury: '📋 Копировать JSON на дату',
     lblEthQty: 'Запас ETH', lblEthVal: 'Оценка ETH', lblBtcQty: 'Запас BTC', lblBtcVal: 'Оценка BTC',
     lblPureEth: 'Чистая цена ETH (без прочего)', lblGrossEth: 'Полная оценка ETH (с NAV)',
     lblShares: 'Акций в обращении', lblCash: 'Кэш и долг (USD)', lblAff: 'Связанные акции (USD)',
@@ -1806,8 +1819,9 @@ const I18N = {
     tf15m: '15м', tf1H: '1Ч', tf4H: '4Ч', tf1D: '1Д', tf1W: '1Н',
     tfMore: 'Ещё', tfGrpSec: 'Сек (Онлайн)', tfGrpMin: 'Минуты', tfGrpHr: 'Часы', tfGrpDay: 'Дни / Недели / Мес.',
     kdjZoneHint: 'Перекупл. 80 · Перепрод. 20', emaReset: '↺ Сброс', emaCfgTitle: 'Настройки линий EMA',
-    btnSigMark: 'Сигналы', btnSoundOn: '🔔 Звук ВКЛ', btnSoundOff: '🔕 Звук ВЫКЛ', btnNotifyOn: '📣 Уведомл. ВКЛ', btnNotifyOff: '📣 Уведомл. ВЫКЛ', btnSigGuide: '💡 Индикаторы',
-    sigStrongBuy: 'Сильный сигнал покупки', sigBuyDip: 'Зона набора', sigNeutral: 'Нейтрально', sigOverheat: 'Перегрев / Фиксация',
+    btnSigMark: 'Точки', btnSoundOn: '🔔 Звук ВКЛ', btnSoundOff: '🔕 Звук ВЫКЛ', btnNotifyOn: '📣 Уведомл. ВКЛ', btnNotifyOff: '📣 Уведомл. ВЫКЛ', btnSigGuide: '💡 Индикаторы',
+    sigStrongBuy: 'Сигнал покупки', sigBuyDip: 'Зона набора', sigNeutral: 'Нейтрально', sigOverheat: 'Сигнал продажи',
+    sigBuyLbl: 'Покупка', sigSellLbl: 'Продажа', sigDotBuy: '🟢 Дно (зона покупки)', sigDotSell: '🔴 Перегрев (зона продажи)',
     sigGuideHtml: `<div style="font-weight:900;color:var(--text);margin-bottom:6px;">🎯 Мультифакторный рейтинг входа (0–100)</div>
       <div class="guide-item"><strong class="c-g">1. Оценка (+35)</strong>: mNAV ≤ 0.78x (или BMNR/ETH ≤ 0.0078) — глубокий дисконт.</div>
       <div class="guide-item"><strong class="c-b">2. Пробой вниз (+25)</strong>: Свеча ниже EMA30 на ≥4% или касание нижней границы BOLL(20,2).</div>
@@ -2004,6 +2018,8 @@ let showKdjMaster = true;
 let showSignalMarkers = true;
 let showMainAnchors = true;
 let mainAnchorLines = [];
+let mainSignalByTime = new Map();
+let ebSignalByTime = new Map();
 let soundAlertOn = false;
 let browserNotifyOn = false;
 let lastBuyAlertFiredMs = 0;
@@ -3448,8 +3464,29 @@ function applyMainAnchorLines() {
   }
 }
 
+function copyTreasurySnapshotEntry() {
+  const todayEt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date());
+  const entry = {
+    effective_date: todayEt,
+    eth_held: Math.round(gN('pEthQty')),
+    btc_held: Number(gN('pBtcQty')),
+    affiliated_stock_usd: Math.round(gN('pAffStock')),
+    cash_and_securities_usd: Math.round(gN('pCash')),
+    shares_outstanding: Math.round(gN('pShares') + gN('pAtmNew')),
+    note: `Manual snapshot ${todayEt}`
+  };
+  const txt = JSON.stringify(entry, null, 2);
+  const done = () => {
+    const b = G('copyTreasurySnapBtn');
+    if (b) { b.textContent = T('btnCopied'); setTimeout(() => { b.textContent = T('btnCopyTreasury'); }, 2000); }
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(done).catch(() => fallbackCopy(txt, done));
+  else fallbackCopy(txt, done);
+}
+
 function buildMainSignals(ohlc, mnavBars, kdjObj) {
-  if (!ohlc || ohlc.length < 10) return { markers: [], latestScore: 50, factors: [], status: 'neutral' };
+  mainSignalByTime = new Map();
+  if (!ohlc || ohlc.length < 10) return { markers: [], latestScore: 50, latestSellScore: 0, factors: [], status: 'neutral' };
   const ema30 = computeEmaSeries(ohlc, 30);
   const { lower, upper } = computeBollLowerUpper(ohlc, 20, 2.0);
   const { kArr, dArr, jArr } = kdjObj;
@@ -3459,7 +3496,7 @@ function buildMainSignals(ohlc, mnavBars, kdjObj) {
   const alertLow = parseFloat(G('pAlertLow') ? G('pAlertLow').value : '') || 0.78;
   const alertHigh = parseFloat(G('pAlertHigh') ? G('pAlertHigh').value : '') || 1.20;
 
-  let latestScore = 0, latestFactors = [], latestStatus = 'neutral';
+  let latestScore = 0, latestSellScore = 0, latestFactors = [], latestStatus = 'neutral';
 
   for (let i = 9; i < ohlc.length; i++) {
     const c = ohlc[i].close, l = ohlc[i].low, h = ohlc[i].high;
@@ -3486,34 +3523,36 @@ function buildMainSignals(ohlc, mnavBars, kdjObj) {
     if (m >= alertHigh) sellScore += 35;
     else if (m >= 1.02) sellScore += 20;
     if (distE30 >= 5.0 || hitBollHi) sellScore += 25;
-    if (j >= 90 || highDeath) sellScore += 25;
+    else if (distE30 >= 2.5) sellScore += 12;
+    if (j >= 88 || highDeath) sellScore += 25;
+    else if (j >= 76) sellScore += 12;
+    if (i === ohlc.length - 1 && fngScore >= 75) sellScore += 15;
 
+    // Clean pure geometric dots (ZERO text clutter on candles!)
     if (buyScore >= 60 && (i - lastBuyIdx >= 4)) {
-      markers.push({
-        time: ohlc[i].time, position: 'belowBar', color: '#10b981', shape: 'arrowUp',
-        text: buyScore >= 75 ? (LANG === 'zh' ? '抄底' : 'BUY★') : (LANG === 'zh' ? '买' : 'BUY')
-      });
+      markers.push({ time: ohlc[i].time, position: 'belowBar', color: '#10b981', shape: 'circle', size: 1, text: '' });
+      mainSignalByTime.set(normTimeKey(ohlc[i].time), { kind: 'buy', score: Math.min(100, buyScore) });
       lastBuyIdx = i;
     } else if (sellScore >= 60 && (i - lastSellIdx >= 4)) {
-      markers.push({
-        time: ohlc[i].time, position: 'aboveBar', color: '#e11d48', shape: 'arrowDown',
-        text: LANG === 'zh' ? '减仓' : 'TRIM'
-      });
+      markers.push({ time: ohlc[i].time, position: 'aboveBar', color: '#e11d48', shape: 'circle', size: 1, text: '' });
+      mainSignalByTime.set(normTimeKey(ohlc[i].time), { kind: 'sell', score: Math.min(100, sellScore) });
       lastSellIdx = i;
     }
 
     if (i === ohlc.length - 1) {
       latestScore = Math.min(100, buyScore);
-      latestStatus = sellScore >= 60 ? 'sell' : (latestScore >= 70 ? 'buy' : latestScore >= 45 ? 'watch' : 'neutral');
+      latestSellScore = Math.min(100, sellScore);
+      latestStatus = latestSellScore >= 60 ? 'sell' : (latestScore >= 70 ? 'buy' : latestScore >= 45 ? 'watch' : 'neutral');
       latestFactors = [
+        { txt: `${T('sigBuyLbl')} ${latestScore} / ${T('sigSellLbl')} ${latestSellScore}`, hit: latestStatus === 'buy' ? 'g' : latestStatus === 'sell' ? 'r' : '' },
         { txt: `mNAV ${m.toFixed(3)}×${m <= alertLow ? ' (深折价)' : m >= alertHigh ? ' (高溢价)' : ''}`, hit: m <= alertLow ? 'g' : (m >= alertHigh ? 'r' : '') },
-        { txt: `EMA30 ${distE30>=0?'+':''}${distE30.toFixed(1)}%${hitBollLo?' · 破下轨':''}`, hit: (distE30 <= -4 || hitBollLo) ? 'g' : (distE30 >= 5 ? 'r' : '') },
-        { txt: `KDJ J=${j.toFixed(1)}${lowGolden?' 金叉':(j<=12?' 超卖':(j>=88?' 超买':''))}`, hit: (j <= 12 || lowGolden) ? 'g' : (j >= 88 ? 'r' : '') },
+        { txt: `EMA30 ${distE30>=0?'+':''}${distE30.toFixed(1)}%${hitBollLo?' · 下轨':hitBollHi?' · 上轨':''}`, hit: (distE30 <= -4 || hitBollLo) ? 'g' : (distE30 >= 5 || hitBollHi) ? 'r' : '' },
+        { txt: `KDJ J=${j.toFixed(1)}${lowGolden?' 金叉':highDeath?' 死叉':(j<=12?' 超卖':(j>=88?' 超买':''))}`, hit: (j <= 12 || lowGolden) ? 'g' : (j >= 88 || highDeath) ? 'r' : '' },
         { txt: `恐慌 ${fngScore}`, hit: fngScore <= 25 ? 'g' : (fngScore >= 75 ? 'r' : '') }
       ];
     }
   }
-  return { markers, latestScore, factors: latestFactors, status: latestStatus };
+  return { markers, latestScore, latestSellScore, factors: latestFactors, status: latestStatus };
 }
 
 function renderMainSignalRadar(sig) {
@@ -3522,36 +3561,36 @@ function renderMainSignalRadar(sig) {
   bar.className = `signal-radar${sig.status === 'buy' ? ' sig-buy' : sig.status === 'watch' ? ' sig-watch' : sig.status === 'sell' ? ' sig-sell' : ''}`;
   const lbl = sig.status === 'buy' ? `🟢 ${T('sigStrongBuy')} ${sig.latestScore}/100`
             : sig.status === 'watch' ? `🔵 ${T('sigBuyDip')} ${sig.latestScore}/100`
-            : sig.status === 'sell' ? `🔴 ${T('sigOverheat')}`
-            : `⚪ ${T('sigNeutral')} ${sig.latestScore}/100`;
+            : sig.status === 'sell' ? `🔴 ${T('sigOverheat')} ${sig.latestSellScore}/100`
+            : `⚪ ${T('sigNeutral')}`;
   badge.className = `sig-badge mono ${sig.status}`;
   badge.textContent = lbl;
   fac.innerHTML = (sig.factors || []).map(f =>
     `<span class="sig-chip${f.hit === 'g' ? ' hit-g' : f.hit === 'r' ? ' hit-r' : ''}">${f.txt}</span>`
   ).join('');
 
-  // Trigger optional real-time sound / browser desktop alert (10-min anti-spam cooldown)
-  if (sig.status === 'buy' && Date.now() - lastBuyAlertFiredMs > 600000) {
+  // Trigger optional real-time sound / desktop notification for BOTH strong Buy AND strong Sell (10-min cooldown)
+  if ((sig.status === 'buy' || sig.status === 'sell') && Date.now() - lastBuyAlertFiredMs > 600000) {
     lastBuyAlertFiredMs = Date.now();
     if (soundAlertOn) playBuyChime();
     if (browserNotifyOn && typeof Notification !== 'undefined' && Notification.permission === 'granted') {
       try {
-        new Notification(`BMNR 买点共振 (${sig.latestScore}/100)`, {
-          body: (sig.factors || []).map(x => x.txt).join(' · ')
-        });
+        const title = sig.status === 'buy' ? `BMNR 买点共振 (${sig.latestScore}/100)` : `BMNR 卖出预警 (${sig.latestSellScore}/100)`;
+        new Notification(title, { body: (sig.factors || []).map(x => x.txt).join(' · ') });
       } catch (e) {}
     }
   }
 }
 
 function buildEbSignals(bars, kdjObj) {
-  if (!bars || bars.length < 10) return { markers: [], score: 50, factors: [], status: 'neutral' };
+  ebSignalByTime = new Map();
+  if (!bars || bars.length < 10) return { markers: [], score: 50, sellScore: 0, factors: [], status: 'neutral' };
   const ema30 = computeEmaSeries(bars, 30);
   const { lower, upper } = computeBollLowerUpper(bars, 20, 2.0);
   const { kArr, dArr, jArr } = kdjObj;
   const markers = [];
   let lastBuy = -99, lastSell = -99;
-  let score = 0, factors = [], status = 'neutral';
+  let score = 0, sellScore = 0, factors = [], status = 'neutral';
   for (let i = 9; i < bars.length; i++) {
     const c = bars[i].close, l = bars[i].low, h = bars[i].high;
     const e30 = ema30[i] ? ema30[i].value : c;
@@ -3573,23 +3612,27 @@ function buildEbSignals(bars, kdjObj) {
     if (j >= 88 || highDead) sS += 25;
 
     if (bS >= 60 && (i - lastBuy >= 5)) {
-      markers.push({ time: bars[i].time, position: 'belowBar', color: '#10b981', shape: 'arrowUp', text: bS >= 75 ? (LANG==='zh'?'抄底':'BUY★') : (LANG==='zh'?'买':'BUY') });
+      markers.push({ time: bars[i].time, position: 'belowBar', color: '#10b981', shape: 'circle', size: 1, text: '' });
+      ebSignalByTime.set(normTimeKey(bars[i].time), { kind: 'buy', score: Math.min(100, bS) });
       lastBuy = i;
     } else if (sS >= 60 && (i - lastSell >= 5)) {
-      markers.push({ time: bars[i].time, position: 'aboveBar', color: '#e11d48', shape: 'arrowDown', text: LANG==='zh'?'止盈':'SELL' });
+      markers.push({ time: bars[i].time, position: 'aboveBar', color: '#e11d48', shape: 'circle', size: 1, text: '' });
+      ebSignalByTime.set(normTimeKey(bars[i].time), { kind: 'sell', score: Math.min(100, sS) });
       lastSell = i;
     }
     if (i === bars.length - 1) {
       score = Math.min(100, bS);
-      status = sS >= 60 ? 'sell' : (score >= 65 ? 'buy' : score >= 40 ? 'watch' : 'neutral');
+      sellScore = Math.min(100, sS);
+      status = sellScore >= 60 ? 'sell' : (score >= 65 ? 'buy' : score >= 40 ? 'watch' : 'neutral');
       factors = [
+        { txt: `${T('sigBuyLbl')} ${score} / ${T('sigSellLbl')} ${sellScore}`, hit: status === 'buy' ? 'g' : status === 'sell' ? 'r' : '' },
         { txt: `ETH/BTC ${c.toFixed(5)}${c<=0.036?' (历史低位)':c>=0.075?' (牛市高位)':''}`, hit: c<=0.036?'g':c>=0.075?'r':'' },
-        { txt: `EMA30 ${dist>=0?'+':''}${dist.toFixed(1)}%${hitLo?' · 下轨':''}`, hit: (dist<=-5||hitLo)?'g':dist>=8?'r':'' },
-        { txt: `KDJ J=${j.toFixed(1)}${lowGold?' 金叉':j<=14?' 超卖':j>=88?' 超买':''}`, hit: (j<=14||lowGold)?'g':j>=88?'r':'' }
+        { txt: `EMA30 ${dist>=0?'+':''}${dist.toFixed(1)}%${hitLo?' · 下轨':hitHi?' · 上轨':''}`, hit: (dist<=-5||hitLo)?'g':(dist>=8||hitHi)?'r':'' },
+        { txt: `KDJ J=${j.toFixed(1)}${lowGold?' 金叉':highDead?' 死叉':j<=14?' 超卖':j>=88?' 超买':''}`, hit: (j<=14||lowGold)?'g':(j>=88||highDead)?'r':'' }
       ];
     }
   }
-  return { markers, score, factors, status };
+  return { markers, score, sellScore, factors, status };
 }
 
 function updateIndicatorLegends(timeKey) {
@@ -3633,13 +3676,17 @@ function updateChartFloatCard(r, show) {
   const el = G('chartFloatCard'); if (!el) return;
   if (!show || !r) { el.classList.remove('show'); return; }
   const hVal = r.h != null ? r.h : r.m, lVal = r.l != null ? r.l : r.m, oVal = r.o != null ? r.o : r.m;
+  const sigPt = mainSignalByTime.get(String(r.t));
+  const sigHtml = sigPt
+    ? `<div style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border-soft);font-weight:900;" class="${sigPt.kind==='buy'?'c-g':'c-r'}">${sigPt.kind==='buy'?T('sigDotBuy'):T('sigDotSell')} (${sigPt.score})</div>`
+    : '';
   el.innerHTML = `<div style="font-weight:900;color:var(--text);margin-bottom:3px;border-bottom:1px solid var(--border-soft);padding-bottom:3px;">${r.lbl}</div>` +
     `<div class="cfc-row"><span class="cfc-k">${T('roHigh')}</span><span class="cfc-v c-g">${hVal.toFixed(4)}×</span></div>` +
     `<div class="cfc-row"><span class="cfc-k">${T('roLow')}</span><span class="cfc-v c-r">${lVal.toFixed(4)}×</span></div>` +
     `<div class="cfc-row"><span class="cfc-k">${T('roClose')}</span><span class="cfc-v">${r.m.toFixed(4)}×</span></div>` +
     `<div class="cfc-row"><span class="cfc-k">${T('roOpen')}</span><span class="cfc-v c-m">${oVal.toFixed(4)}×</span></div>` +
     `<div class="cfc-row"><span class="cfc-k">${T('roDisc')}</span><span class="cfc-v ${r.d>=0?'c-r':'c-g'}">${fmtPct2(r.d)}</span></div>` +
-    `<div class="cfc-row"><span class="cfc-k">BMNR / ETH</span><span class="cfc-v">$${r.b.toFixed(2)} / $${Math.round(r.e).toLocaleString()}</span></div>`;
+    `<div class="cfc-row"><span class="cfc-k">BMNR / ETH</span><span class="cfc-v">$${r.b.toFixed(2)} / $${Math.round(r.e).toLocaleString()}</span></div>${sigHtml}`;
   el.classList.add('show');
 }
 
@@ -3921,7 +3968,7 @@ function renderActiveTf(preserveRange = false) {
     }
     const sig = buildMainSignals(kdjSrc, ohlc, kdjObj);
     const activeSer = currentMode === 'mnav' ? mnavCandleSeries : ratioCandleSeries;
-    activeSer.setMarkers([]);
+    activeSer.setMarkers(showSignalMarkers ? sig.markers : []);
     renderMainSignalRadar(sig);
   }
   renderSignalUiState();
@@ -4458,12 +4505,16 @@ function updateEbReadout(bar, showFloat = false) {
   if (fc) {
     if (!showFloat) fc.classList.remove('show');
     else {
+      const ebSp = ebSignalByTime.get(key);
+      const ebSigHtml = ebSp
+        ? `<div style="margin-top:4px;padding-top:4px;border-top:1px solid var(--border-soft);font-weight:900;" class="${ebSp.kind==='buy'?'c-g':'c-r'}">${ebSp.kind==='buy'?T('sigDotBuy'):T('sigDotSell')} (${ebSp.score})</div>`
+        : '';
       fc.innerHTML = `<div style="font-weight:900;color:var(--text);margin-bottom:3px;border-bottom:1px solid var(--border-soft);padding-bottom:3px;">${lbl}</div>` +
         `<div class="cfc-row"><span class="cfc-k">${T('ebHigh')}</span><span class="cfc-v c-g">${bar.high.toFixed(5)}</span></div>` +
         `<div class="cfc-row"><span class="cfc-k">${T('ebLow')}</span><span class="cfc-v c-r">${bar.low.toFixed(5)}</span></div>` +
         `<div class="cfc-row"><span class="cfc-k">${T('ebClose')}</span><span class="cfc-v">${bar.close.toFixed(5)}</span></div>` +
         `<div class="cfc-row"><span class="cfc-k">${T('ebChg')}</span><span class="cfc-v ${chg>=0?'c-g':'c-r'}">${fmtPct2(chg)}</span></div>` +
-        `<div class="cfc-row"><span class="cfc-k">${T('ebImpEth')}</span><span class="cfc-v c-b">$${impEth.toLocaleString()}</span></div>`;
+        `<div class="cfc-row"><span class="cfc-k">${T('ebImpEth')}</span><span class="cfc-v c-b">$${impEth.toLocaleString()}</span></div>${ebSigHtml}`;
       fc.classList.add('show');
     }
   }
@@ -4637,15 +4688,15 @@ function renderEthBtcTf(preserveRange = false) {
       ebKdjByTime.set(normTimeKey(kdjObj.kArr[i].time), { k: kdjObj.kArr[i].value, d: kdjObj.dArr[i].value, j: kdjObj.jArr[i].value });
     }
     const ebSig = buildEbSignals(bars, kdjObj);
-    ebCandleSeries.setMarkers([]);
+    ebCandleSeries.setMarkers(showSignalMarkers ? ebSig.markers : []);
     const ebBar = G('ebSignalRadarBar'), ebBadge = G('ebSigBadge'), ebFac = G('ebSigFactors');
     if (ebBar && ebBadge && ebFac) {
       ebBar.className = `signal-radar${ebSig.status==='buy'?' sig-buy':ebSig.status==='watch'?' sig-watch':ebSig.status==='sell'?' sig-sell':''}`;
       ebBadge.className = `sig-badge mono ${ebSig.status}`;
       ebBadge.textContent = ebSig.status==='buy' ? `🟢 ${T('sigStrongBuy')} ${ebSig.score}/100`
                           : ebSig.status==='watch' ? `🔵 ${T('sigBuyDip')} ${ebSig.score}/100`
-                          : ebSig.status==='sell' ? `🔴 ${T('sigOverheat')}`
-                          : `⚪ ${T('sigNeutral')} ${ebSig.score}/100`;
+                          : ebSig.status==='sell' ? `🔴 ${T('sigOverheat')} ${ebSig.sellScore}/100`
+                          : `⚪ ${T('sigNeutral')}`;
       ebFac.innerHTML = ebSig.factors.map(f => `<span class="sig-chip${f.hit==='g'?' hit-g':f.hit==='r'?' hit-r':''}">${f.txt}</span>`).join('');
     }
   }
